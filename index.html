@@ -244,7 +244,7 @@
       { id: 'FC', title: 'Future Continuous', subtitle: 'Процесс в будущем' },
       { id: 'FPerf', title: 'Future Perfect', subtitle: 'Завершится к моменту' },
       { id: 'FPerfC', title: 'Future Perfect Cont.', subtitle: 'Будет длиться к моменту', requiredFriends: 2 },
-      { id: 'MIXED', title: 'MIXED', subtitle: 'Все 12 времён', requiredFriends: 5 }
+      { id: 'MIX', title: 'MIX', subtitle: 'Все 12 времён', requiredFriends: 5 }
     ];
 
     const MISTAKES_LEVEL_ID = 'MISTAKES';
@@ -1521,7 +1521,7 @@
     const TENSE_BANK = createTenseBank();
 
     function getAllowedCountsForCategory(category, levelId) {
-      if (category === 'tenses' || TENSE_BANK[levelId] || levelId === 'MIXED') {
+      if (category === 'tenses' || TENSE_BANK[levelId] || levelId === 'MIX') {
         return TENSE_QUESTION_COUNTS;
       }
       return WORD_QUESTION_COUNTS;
@@ -1678,7 +1678,7 @@
       if (TENSE_BANK[levelId]) {
         return TENSE_BANK[levelId].map(item => ({ ...item, mode: 'tense', tenseId: levelId, level: levelId }));
       }
-      if (levelId === 'MIXED') {
+      if (levelId === 'MIX' && TENSE_NAME_BY_ID && Object.keys(TENSE_NAME_BY_ID).length > 0) {
         return Object.entries(TENSE_BANK).flatMap(([tId, items]) =>
           items.map(item => ({ ...item, mode: 'tense', tenseId: tId, level: tId }))
         );
@@ -1927,7 +1927,7 @@
       const tenseCardsHtml = TENSES.map((t) => {
         const unlocked = isLevelUnlocked(t.id);
         const isSelected = isTensesTab && state.selectedTense === t.id && unlocked;
-        const isMixed = t.id === 'MIXED';
+        const isMixed = t.id === 'MIX';
         const reqFriends = t.requiredFriends || 0;
 
         let rightBadge = '';
@@ -2527,7 +2527,7 @@
         startMistakesRound();
         return;
       }
-      if (TENSE_BANK[levelId] || levelId === 'MIXED') {
+      if (TENSE_BANK[levelId] || levelId === 'MIX') {
         handleTenseClick(levelId);
         return;
       }
@@ -2568,7 +2568,7 @@
         targetId = MISTAKES_LEVEL_ID;
       }
 
-      const isTenseTarget = Boolean(TENSE_BANK[targetId]) || targetId === 'MIXED';
+      const isTenseTarget = Boolean(TENSE_BANK[targetId]) || targetId === 'MIX';
       if (isTenseTarget) {
         if (!isLevelUnlocked(targetId)) {
           targetId = 'PS';

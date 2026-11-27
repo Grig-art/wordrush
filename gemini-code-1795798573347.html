@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>WORD RUSH — Telegram Mini App</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap');
+
+    :root {
+      --bg-primary: #090d16;
+      --bg-card: #111827;
+      --bg-card-hover: #172033;
+      --accent-lime: #a3e635;
+      --accent-mint: #34d399;
+      --danger: #f43f5e;
+      --warning: #f59e0b;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background-color: var(--bg-primary);
+      color: #f8fafc;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow-x: hidden;
+    }
+
+    .grid-bg {
+      background-color: #090d16;
+      background-image:
+        linear-gradient(to right, rgba(148, 163, 184, 0.05) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.05) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+
+    .logo-badge {
+      background: linear-gradient(135deg, #b8f137 0%, #5eead4 100%);
+      border-radius: 12px 6px 14px 6px;
+      box-shadow: 0 0 24px rgba(134, 239, 172, 0.28);
+    }
+
+    .btn-primary-gradient {
+      background: linear-gradient(90deg, #a3e635 0%, #4ade80 55%, #34d399 100%);
+      color: #061018;
+      box-shadow: 0 10px 28px rgba(74, 222, 128, 0.22);
+      transition: transform 0.14s ease, filter 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    .btn-primary-gradient:active {
+      transform: scale(0.98);
+      filter: brightness(0.96);
+    }
+
+    .level-card {
+      background: rgba(17, 24, 39, 0.88);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      transition: all 0.16s ease;
+    }
+
+    .level-card:hover {
+      border-color: rgba(148, 163, 184, 0.28);
+      background: rgba(23, 32, 51, 0.92);
+    }
+
+    .level-card.selected {
+      background: linear-gradient(180deg, rgba(163, 230, 53, 0.14) 0%, rgba(17, 24, 39, 0.95) 100%);
+      border: 1.5px solid #a3e635;
+      box-shadow: 0 0 20px rgba(163, 230, 53, 0.12);
+    }
+
+    .level-card.locked {
+      background: rgba(15, 21, 34, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.09);
+    }
+
+    .option-btn {
+      background: rgba(17, 24, 39, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      transition: transform 0.12s ease, border-color 0.16s ease, background 0.16s ease;
+    }
+
+    .option-btn:not(:disabled):active {
+      transform: scale(0.985);
+    }
+
+    .option-btn.correct {
+      background: rgba(16, 185, 129, 0.18);
+      border-color: #34d399;
+      box-shadow: 0 0 18px rgba(52, 211, 153, 0.16);
+    }
+
+    .option-btn.wrong {
+      background: rgba(244, 63, 94, 0.18);
+      border-color: #fb7185;
+      box-shadow: 0 0 18px rgba(251, 113, 133, 0.15);
+    }
+
+    .option-btn.dimmed {
+      opacity: 0.42;
+    }
+
+    .timer-bar-fill {
+      transition: width 50ms linear, background-color 0.25s ease;
+    }
+
+    .safe-bottom {
+      padding-bottom: max(18px, env(safe-area-inset-bottom));
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: translateY(8px) scale(0.98); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .animate-pop {
+      animation: popIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    ::-webkit-scrollbar {
+      width: 5px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.22);
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body class="grid-bg min-h-screen text-slate-100 flex flex-col">
+  <div id="app" class="w-full max-w-md mx-auto flex-1 flex flex-col relative"></div>
+
+  <!-- Модальное окно приглашения друзей -->
+  <div id="invite-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm p-3">
+    <div class="w-full max-w-md rounded-3xl bg-[#111827] border border-slate-700/70 p-5 shadow-2xl animate-pop">
+      <div class="flex items-center justify-between mb-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-lime-400/15 border border-lime-400/30 flex items-center justify-center text-lime-300 text-lg">
+            👥
+          </div>
+          <div>
+            <h3 class="font-extrabold text-base text-white">Открытие уровней за друзей</h3>
+            <p class="text-xs text-slate-400">Приглашено друзей: <span id="modal-friends-count" class="text-lime-400 font-bold">0</span></p>
+          </div>
+        </div>
+        <button onclick="closeInviteModal()" class="w-8 h-8 rounded-full bg-slate-800/90 text-slate-300 hover:text-white flex items-center justify-center text-sm">✕</button>
+      </div>
+
+      <p class="text-xs text-slate-300 leading-relaxed mb-3.5">
+        Новые уровни открываются только за приглашённых друзей. Поделись ссылкой с друзьями — когда они перейдут по ней и запустят мини-приложение, счётчик вырастет и уровни откроются.
+      </p>
+
+      <div class="rounded-2xl bg-[#0b101b] border border-slate-800 p-3 mb-4 space-y-2 text-xs">
+        <div class="flex items-center justify-between">
+          <span class="text-slate-300 font-semibold">B1 • Средний</span>
+          <span id="req-B1" class="font-bold text-amber-400">1 друг</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-slate-300 font-semibold">B2 • Выше среднего</span>
+          <span id="req-B2" class="font-bold text-amber-400">2 друга</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-slate-300 font-semibold">C1 • Продвинутый</span>
+          <span id="req-C1" class="font-bold text-amber-400">3 друга</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-slate-300 font-semibold">C2 • В совершенстве</span>
+          <span id="req-C2" class="font-bold text-amber-400">3 друга</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-slate-300 font-semibold">MIX • Все уровни</span>
+          <span id="req-MIX" class="font-bold text-amber-400">5 друзей</span>
+        </div>
+      </div>
+
+      <div class="rounded-xl bg-slate-900/90 border border-slate-800 px-3 py-2.5 mb-3 flex items-center justify-between gap-2">
+        <span id="referral-link-preview" class="text-[11px] text-slate-400 truncate font-mono">https://t.me/WordRushBot?start=ref_user</span>
+        <button onclick="copyReferralLink()" class="shrink-0 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-semibold text-lime-300 transition">
+          Копировать
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 gap-2">
+        <button onclick="shareInviteLink()" class="w-full py-3 rounded-2xl btn-primary-gradient font-extrabold text-sm flex items-center justify-center gap-2">
+          <span>📨</span>
+          <span>Пригласить друзей в Telegram</span>
+        </button>
+        <button onclick="simulateFriendJoined()" class="w-full py-2.5 rounded-2xl bg-slate-800/90 hover:bg-slate-800 border border-slate-700/70 text-xs font-semibold text-slate-200 transition">
+          +1 друг (тест разблокировки)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast уведомление -->
+  <div id="toast" class="fixed top-14 left-1/2 -translate-x-1/2 z-[60] pointer-events-none opacity-0 transition-all duration-200 px-4 py-2 rounded-full bg-slate-900/95 border border-lime-400/40 text-xs font-semibold text-lime-300 shadow-xl">
+    Ссылка скопирована
+  </div>
+
+  <script>
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+      try {
+        tg.setHeaderColor('#090d16');
+        tg.setBackgroundColor('#090d16');
+      } catch (e) {}
+    }
+
+    const LEVELS = [
+      { id: 'A1', title: 'A1', subtitle: 'Начальный', requiredFriends: 0 },
+      { id: 'A2', title: 'A2', subtitle: 'Базовый', requiredFriends: 0 },
+      { id: 'B1', title: 'B1', subtitle: 'Средний', requiredFriends: 1 },
+      { id: 'B2', title: 'B2', subtitle: 'Выше среднего', requiredFriends: 2 },
+      { id: 'C1', title: 'C1', subtitle: 'Продвинутый', requiredFriends: 3 },
+      { id: 'C2', title: 'C2', subtitle: 'В совершенстве', requiredFriends: 3 },
+      { id: 'MIX', title: 'MIX', subtitle: 'Все уровни', requiredFriends: 5 }
+    ];
+
+    const QUESTION_COUNTS = [5, 10, 20, 30, 40, 50];
+    const QUESTION_TIME_MS = 7000;
+
+    const WORD_BANK = {
+      A1: [
+        { en: 'Apple', ipa: '/ˈæp.əl/', ru: 'Яблоко', distractors: ['Груша', 'Вода', 'Хлеб'] },
+        { en: 'Water', ipa: '/ˈwɔː.tər/', ru: 'Вода', distractors: ['Огонь', 'Молоко', 'Соль'] },
+        { en: 'House', ipa: '/haʊs/', ru: 'Дом', distractors: ['Улица', 'Окно', 'Город'] },
+        { en: 'Book', ipa: '/bʊk/', ru: 'Книга', distractors: ['Тетрадь', 'Письмо', 'Газета'] },
+        { en: 'Friend', ipa: '/frend/', ru: 'Друг', distractors: ['Учитель', 'Сосед', 'Врач'] },
+        { en: 'Morning', ipa: '/ˈmɔː.nɪŋ/', ru: 'Утро', distractors: ['Вечер', 'Ночь', 'Полдень'] },
+        { en: 'Happy', ipa: '/ˈhæp.i/', ru: 'Счастливый', distractors: ['Грустный', 'Усталый', 'Злой'] },
+        { en: 'Big', ipa: '/bɪɡ/', ru: 'Большой', distractors: ['Маленький', 'Короткий', 'Тяжёлый'] },
+        { en: 'Work', ipa: '/wɜːk/', ru: 'Работать', distractors: ['Спать', 'Играть', 'Гулять'] },
+        { en: 'City', ipa: '/ˈsɪt.i/', ru: 'Город', distractors: ['Деревня', 'Страна', 'Остров'] },
+        { en: 'Sun', ipa: '/sʌn/', ru: 'Солнце', distractors: ['Луна', 'Звезда', 'Облако'] },
+        { en: 'Time', ipa: '/taɪm/', ru: 'Время', distractors: ['Деньги', 'Место', 'Дорога'] }
+      ],
+      A2: [
+        { en: 'Journey', ipa: '/ˈdʒɜː.ni/', ru: 'Путешествие', distractors: ['Встреча', 'Привычка', 'Покупка'] },
+        { en: 'Decision', ipa: '/dɪˈsɪʒ.ən/', ru: 'Решение', distractors: ['Вопрос', 'Ошибка', 'Проблема'] },
+        { en: 'Weather', ipa: '/ˈweð.ər/', ru: 'Погода', distractors: ['Климат', 'Сезон', 'Температура'] },
+        { en: 'Borrow', ipa: '/ˈbɒr.əʊ/', ru: 'Одалживать', distractors: ['Тратить', 'Продавать', 'Терять'] },
+        { en: 'Advice', ipa: '/ədˈvaɪs/', ru: 'Совет', distractors: ['Приказ', 'Жалоба', 'Обещание'] },
+        { en: 'Crowded', ipa: '/ˈkraʊ.dɪd/', ru: 'Многолюдный', distractors: ['Пустой', 'Тихий', 'Тёмный'] },
+        { en: 'Improve', ipa: '/ɪmˈpruːv/', ru: 'Улучшать', distractors: ['Ухудшать', 'Ломать', 'Скрывать'] },
+        { en: 'Schedule', ipa: '/ˈʃedʒ.uːl/', ru: 'Расписание', distractors: ['Маршрут', 'Отчёт', 'Правило'] },
+        { en: 'Notice', ipa: '/ˈnəʊ.tɪs/', ru: 'Замечать', distractors: ['Забывать', 'Прятать', 'Сомневаться'] },
+        { en: 'Health', ipa: '/helθ/', ru: 'Здоровье', distractors: ['Сила', 'Усталость', 'Бодрость'] },
+        { en: 'Neighbour', ipa: '/ˈneɪ.bər/', ru: 'Сосед', distractors: ['Гость', 'Клиент', 'Коллега'] },
+        { en: 'Prepare', ipa: '/prɪˈpeər/', ru: 'Готовить', distractors: ['Отменять', 'Завершать', 'Проверять'] }
+      ],
+      B1: [
+        { en: 'Achieve', ipa: '/əˈtʃiːv/', ru: 'Достигать', distractors: ['Терять', 'Откладывать', 'Избегать'] },
+        { en: 'Reliable', ipa: '/rɪˈlaɪ.ə.bəl/', ru: 'Надёжный', distractors: ['Хрупкий', 'Непредсказуемый', 'Ленивый'] },
+        { en: 'Avoid', ipa: '/əˈvɔɪd/', ru: 'Избегать', distractors: ['Встречать', 'Поддерживать', 'Выбирать'] },
+        { en: 'Challenge', ipa: '/ˈtʃæl.ɪndʒ/', ru: 'Вызов / сложная задача', distractors: ['Награда', 'Привычка', 'Помощь'] },
+        { en: 'Benefit', ipa: '/ˈben.ɪ.fɪt/', ru: 'Польза / выгода', distractors: ['Ущерб', 'Риск', 'Задержка'] },
+        { en: 'Require', ipa: '/rɪˈkwaɪər/', ru: 'Требовать', distractors: ['Разрешать', 'Предлагать', 'Отрицать'] },
+        { en: 'Behavior', ipa: '/bɪˈheɪ.vjər/', ru: 'Поведение', distractors: ['Настроение', 'Внешность', 'Мысль'] },
+        { en: 'Support', ipa: '/səˈpɔːt/', ru: 'Поддерживать', distractors: ['Критиковать', 'Ограничивать', 'Игнорировать'] },
+        { en: 'Mention', ipa: '/ˈmen.ʃən/', ru: 'Упоминать', distractors: ['Скрывать', 'Доказывать', 'Спорить'] },
+        { en: 'Effort', ipa: '/ˈef.ət/', ru: 'Усилие', distractors: ['Удача', 'Отдых', 'Причина'] },
+        { en: 'Influence', ipa: '/ˈɪn.flu.əns/', ru: 'Влияние', distractors: ['Сопротивление', 'Граница', 'Память'] },
+        { en: 'Surround', ipa: '/səˈraʊnd/', ru: 'Окружать', distractors: ['Покидать', 'Разделять', 'Направлять'] }
+      ],
+      B2: [
+        { en: 'Withstand', ipa: '/wɪðˈstænd/', ru: 'Выдерживать / противостоять', distractors: ['Сдаваться', 'Рушиться', 'Уступать'] },
+        { en: 'Ambiguous', ipa: '/æmˈbɪɡ.ju.əs/', ru: 'Двусмысленный', distractors: ['Очевидный', 'Точный', 'Прямолинейный'] },
+        { en: 'Deteriorate', ipa: '/dɪˈtɪə.ri.ə.reɪt/', ru: 'Ухудшаться', distractors: ['Процветать', 'Восстанавливаться', 'Укрепляться'] },
+        { en: 'Reluctant', ipa: '/rɪˈlʌk.tənt/', ru: 'Неохотный', distractors: ['Готовый', 'Энергичный', 'Уверенный'] },
+        { en: 'Acknowledge', ipa: '/əkˈnɒl.ɪdʒ/', ru: 'Признавать', distractors: ['Отрицать', 'Игнорировать', 'Скрывать'] },
+        { en: 'Substantial', ipa: '/səbˈstæn.ʃəl/', ru: 'Существенный', distractors: ['Ничтожный', 'Временный', 'Случайный'] },
+        { en: 'Constraint', ipa: '/kənˈstreɪnt/', ru: 'Ограничение', distractors: ['Свобода', 'Избыток', 'Возможность'] },
+        { en: 'Fluctuate', ipa: '/ˈflʌk.tʃu.eɪt/', ru: 'Колебаться', distractors: ['Стабилизироваться', 'Замирать', 'Накапливаться'] },
+        { en: 'Widespread', ipa: '/ˈwaɪd.spred/', ru: 'Широко распространённый', distractors: ['Редкий', 'Скрытый', 'Местный'] },
+        { en: 'Compel', ipa: '/kəmˈpel/', ru: 'Принуждать', distractors: ['Уговаривать', 'Освобождать', 'Позволять'] },
+        { en: 'Feasible', ipa: '/ˈfiː.zə.bəl/', ru: 'Выполнимый', distractors: ['Невозможный', 'Бесполезный', 'Опасный'] },
+        { en: 'Outcome', ipa: '/ˈaʊt.kʌm/', ru: 'Исход / результат', distractors: ['Начало', 'Намерение', 'Попытка'] }
+      ],
+      C1: [
+        { en: 'Ubiquitous', ipa: '/juːˈbɪk.wɪ.təs/', ru: 'Вездесущий', distractors: ['Редчайший', 'Устаревший', 'Скрытный'] },
+        { en: 'Mitigate', ipa: '/ˈmɪt.ɪ.ɡeɪt/', ru: 'Смягчать', distractors: ['Усугублять', 'Провоцировать', 'Усиливать'] },
+        { en: 'Corroborate', ipa: '/kəˈrɒb.ə.reɪt/', ru: 'Подтверждать', distractors: ['Опровергать', 'Ставить под сомнение', 'Искажать'] },
+        { en: 'Pragmatic', ipa: '/præɡˈmæt.ɪk/', ru: 'Прагматичный', distractors: ['Идеалистичный', 'Наивный', 'Импульсивный'] },
+        { en: 'Exacerbate', ipa: '/ɪɡˈzæs.ə.beɪt/', ru: 'Обострять / усугублять', distractors: ['Облегчать', 'Успокаивать', 'Устранять'] },
+        { en: 'Tenacious', ipa: '/təˈneɪ.ʃəs/', ru: 'Упорный / цепкий', distractors: ['Нерешительный', 'Слабовольный', 'Рассеянный'] },
+        { en: 'Resilient', ipa: '/rɪˈzɪl.i.ənt/', ru: 'Устойчивый / жизнестойкий', distractors: ['Хрупкий', 'Податливый', 'Уязвимый'] },
+        { en: 'Proliferate', ipa: '/prəˈlɪf.ər.eɪt/', ru: 'Быстро размножаться / расти', distractors: ['Сокращаться', 'Исчезать', 'Затухать'] },
+        { en: 'Scrutinize', ipa: '/ˈskruː.tɪ.naɪz/', ru: 'Пристально изучать', distractors: ['Просматривать мельком', 'Упускать', 'Отбрасывать'] },
+        { en: 'Ameliorate', ipa: '/əˈmiː.li.ə.reɪt/', ru: 'Улучшать положение', distractors: ['Портить', 'Затруднять', 'Разрушать'] },
+        { en: 'Candor', ipa: '/ˈkæn.dər/', ru: 'Прямота / искренность', distractors: ['Лицемерие', 'Уклончивость', 'Хитрость'] },
+        { en: 'Vindicate', ipa: '/ˈvɪn.dɪ.keɪt/', ru: 'Оправдывать / доказывать правоту', distractors: ['Обвинять', 'Осуждать', 'Дискредитировать'] }
+      ],
+      C2: [
+        { en: 'Ephemeral', ipa: '/ɪˈfem.ər.əl/', ru: 'Мимолётный / недолговечный', distractors: ['Вечный', 'Постоянный', 'Неизменный'] },
+        { en: 'Perspicacious', ipa: '/ˌpɜː.spɪˈkeɪ.ʃəs/', ru: 'Проницательный', distractors: ['Недальновидный', 'Наивный', 'Рассеянный'] },
+        { en: 'Obfuscate', ipa: '/ˈɒb.fʌs.keɪt/', ru: 'Запутывать / затемнять смысл', distractors: ['Прояснять', 'Упрощать', 'Объяснять'] },
+        { en: 'Syophant', ipa: '/ˈsɪk.ə.fænt/', ru: 'Подхалим / льстец', distractors: ['Критик', 'Бунтарь', 'Независимый судья'] },
+        { en: 'Pernicious', ipa: '/pəˈnɪʃ.əs/', ru: 'Пагубный / губительный', distractors: ['Благотворный', 'Безвредный', 'Целебный'] },
+        { en: 'Equivocal', ipa: '/ɪˈkwɪv.ə.kəl/', ru: 'Неоднозначный / уклончивый', distractors: ['Однозначный', 'Прямой', 'Бесспорный'] },
+        { en: 'Inchoate', ipa: '/ɪnˈkəʊ.ət/', ru: 'Начальный / неразвитый', distractors: ['Завершённый', 'Зрелый', 'Совершенный'] },
+        { en: 'Pusillanimous', ipa: '/ˌpjuː.sɪˈlæn.ɪ.məs/', ru: 'Малодушный / трусливый', distractors: ['Отважный', 'Великодушный', 'Смелый'] },
+        { en: 'Fastidious', ipa: '/fæˈstɪd.i.əs/', ru: 'Привередливый / скрупулёзный', distractors: ['Небрежный', 'Поверхностный', 'Безразличный'] },
+        { en: 'Recalcitrant', ipa: '/rɪˈkæl.sɪ.trənt/', ru: 'Непокорный / упрямый', distractors: ['Послушный', 'Покорный', 'Сговорчивый'] },
+        { en: 'Trenchant', ipa: '/ˈtrentʃ.ənt/', ru: 'Резкий / острый / меткий', distractors: ['Притуплённый', 'Расплывчатый', 'Слабый'] },
+        { en: 'Quixotic', ipa: '/kwɪkˈsɒt.ɪk/', ru: 'Нереалистично-идеалистичный', distractors: ['Практичный', 'Расчётливый', 'Приземлённый'] }
+      ]
+    };
+
+    const STORAGE_KEY = 'word_rush_state_v1';
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            invitedFriends: Number(parsed.invitedFriends) || 0,
+            selectedLevel: parsed.selectedLevel || 'A1',
+            questionCount: QUESTION_COUNTS.includes(Number(parsed.questionCount)) ? Number(parsed.questionCount) : 10,
+            refCode: parsed.refCode || generateRefCode()
+          };
+        }
+      } catch (e) {}
+      return {
+        invitedFriends: 0,
+        selectedLevel: 'A1',
+        questionCount: 10,
+        refCode: generateRefCode()
+      };
+    }
+
+    function generateRefCode() {
+      const tgUser = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
+      if (tgUser && tgUser.id) return `ref_${tgUser.id}`;
+      return 'ref_' + Math.random().toString(36).substring(2, 8);
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          invitedFriends: state.invitedFriends,
+          selectedLevel: state.selectedLevel,
+          questionCount: state.questionCount,
+          refCode: state.refCode
+        }));
+      } catch (e) {}
+    }
+
+    const state = {
+      ...loadState(),
+      screen: 'home',
+      questions: [],
+      currentIndex: 0,
+      score: 0,
+      history: [],
+      answered: false,
+      timedOut: false,
+      timerRaf: null,
+      questionStartTime: 0,
+      advanceTimeout: null
+    };
+
+    function isLevelUnlocked(levelId) {
+      const lvl = LEVELS.find(l => l.id === levelId);
+      if (!lvl) return false;
+      return state.invitedFriends >= lvl.requiredFriends;
+    }
+
+    function getPoolForLevel(levelId) {
+      if (levelId === 'MIX') {
+        return Object.entries(WORD_BANK).flatMap(([lvl, items]) =>
+          items.map(item => ({ ...item, level: lvl }))
+        );
+      }
+      return (WORD_BANK[levelId] || WORD_BANK.A1).map(item => ({ ...item, level: levelId }));
+    }
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function buildQuestions(levelId, count) {
+      const pool = getPoolForLevel(levelId);
+      const selectedWords = [];
+      while (selectedWords.length < count) {
+        const batch = shuffleArray(pool);
+        for (const w of batch) {
+          selectedWords.push(w);
+          if (selectedWords.length === count) break;
+        }
+      }
+
+      const letters = ['A', 'B', 'C', 'D'];
+      return selectedWords.map((wordObj) => {
+        const wrongOptions = shuffleArray(wordObj.distractors).slice(0, 3);
+        const optionsText = shuffleArray([wordObj.ru, ...wrongOptions]);
+        const options = optionsText.map((text, idx) => ({
+          key: letters[idx],
+          text,
+          isCorrect: text === wordObj.ru
+        }));
+        return {
+          en: wordObj.en,
+          ipa: wordObj.ipa,
+          ru: wordObj.ru,
+          level: wordObj.level,
+          options
+        };
+      });
+    }
+
+    function clearTimers() {
+      if (state.timerRaf) {
+        cancelAnimationFrame(state.timerRaf);
+        state.timerRaf = null;
+      }
+      if (state.advanceTimeout) {
+        clearTimeout(state.advanceTimeout);
+        state.advanceTimeout = null;
+      }
+    }
+
+    function renderLogoHeader(compact = false) {
+      return `
+        <div class="flex items-center justify-center ${compact ? 'gap-1' : 'gap-1.5'} select-none">
+          <div class="logo-badge ${compact ? 'w-8 h-7' : 'w-10 h-9'} flex items-center justify-center shrink-0">
+            <span class="font-black italic ${compact ? 'text-base' : 'text-xl'} text-[#070b14] leading-none" style="transform: translateX(-1px);">W</span>
+          </div>
+          <span class="font-extrabold tracking-tight text-white ${compact ? 'text-lg' : 'text-2xl'} leading-none">ORD RUSH</span>
+        </div>
+      `;
+    }
+
+    function render() {
+      const root = document.getElementById('app');
+      if (state.screen === 'home') {
+        root.innerHTML = renderHome();
+      } else if (state.screen === 'quiz') {
+        root.innerHTML = renderQuiz();
+        startQuestionTimer();
+      } else if (state.screen === 'result') {
+        root.innerHTML = renderResult();
+      }
+    }
+
+    function renderHome() {
+      const levelCardsHtml = LEVELS.map((lvl) => {
+        const unlocked = isLevelUnlocked(lvl.id);
+        const isSelected = state.selectedLevel === lvl.id && unlocked;
+        const isMix = lvl.id === 'MIX';
+
+        let rightBadge = '';
+        if (!unlocked) {
+          rightBadge = `
+            <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-slate-800/90 border border-slate-700/70 text-[10px] font-bold text-amber-300 shrink-0">
+              <span>🔒</span>
+              <span>${state.invitedFriends}/${lvl.requiredFriends}</span>
+            </span>
+          `;
+        } else if (isSelected) {
+          rightBadge = `
+            <span class="w-5 h-5 rounded-full bg-lime-400 text-[#071018] flex items-center justify-center text-[11px] font-black shrink-0">✓</span>
+          `;
+        } else {
+          rightBadge = `
+            <span class="w-2 h-2 rounded-full bg-slate-600 shrink-0"></span>
+          `;
+        }
+
+        return `
+          <button
+            type="button"
+            onclick="handleLevelClick('${lvl.id}')"
+            class="level-card ${isSelected ? 'selected' : ''} ${!unlocked ? 'locked' : ''} ${isMix ? 'col-span-2' : ''} rounded-2xl px-3.5 py-2.5 text-left flex items-center justify-between gap-2 w-full"
+          >
+            <div class="min-w-0">
+              <div class="font-extrabold ${isMix ? 'text-base' : 'text-lg'} tracking-tight ${unlocked ? 'text-white' : 'text-slate-300'} leading-tight">
+                ${lvl.title}
+              </div>
+              <div class="text-[11px] ${unlocked ? 'text-slate-400' : 'text-slate-500'} truncate mt-0.5">
+                ${lvl.subtitle}
+              </div>
+            </div>
+            ${rightBadge}
+          </button>
+        `;
+      }).join('');
+
+      const countButtonsHtml = QUESTION_COUNTS.map((cnt) => {
+        const active = state.questionCount === cnt;
+        return `
+          <button
+            type="button"
+            onclick="selectQuestionCount(${cnt})"
+            class="py-2 rounded-xl text-xs font-extrabold transition ${
+              active
+                ? 'bg-lime-400 text-[#071018] shadow-md shadow-lime-400/20'
+                : 'bg-[#111827] text-slate-300 border border-slate-800 hover:border-slate-700'
+            }"
+          >
+            ${cnt}
+          </button>
+        `;
+      }).join('');
+
+      return `
+        <div class="flex-1 flex flex-col justify-between px-4 pt-3 safe-bottom">
+          <div>
+            <!-- Верхняя панель -->
+            <div class="flex items-center justify-between mb-3">
+              <button
+                type="button"
+                onclick="closeMiniApp()"
+                class="w-9 h-9 rounded-full bg-slate-800/80 border border-slate-700/60 flex items-center justify-center text-slate-300 hover:text-white text-sm"
+                title="Закрыть"
+              >
+                ✕
+              </button>
+
+              <button
+                type="button"
+                onclick="openInviteModal()"
+                class="px-3 py-1.5 rounded-full bg-slate-800/85 border border-slate-700/70 hover:border-lime-400/40 flex items-center gap-1.5 text-xs font-bold text-slate-200 transition"
+              >
+                <span class="text-lime-400">👤+</span>
+                <span>Друзья: <span class="text-lime-400">${state.invitedFriends}</span></span>
+              </button>
+            </div>
+
+            <!-- Логотип и слоган -->
+            <div class="text-center mb-4">
+              ${renderLogoHeader(false)}
+              <p class="text-xs text-slate-400 mt-2">
+                Каждый раунд делает твой английский сильнее
+              </p>
+            </div>
+
+            <!-- Выбор уровня -->
+            <div class="mb-3.5">
+              <div class="flex items-center justify-between mb-2 px-0.5">
+                <span class="text-[11px] font-extrabold tracking-wider uppercase text-slate-400">Уровень слов</span>
+                <button
+                  type="button"
+                  onclick="openInviteModal()"
+                  class="text-[11px] font-bold text-lime-400 hover:text-lime-300 transition"
+                >
+                  Как открыть уровни?
+                </button>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                ${levelCardsHtml}
+              </div>
+            </div>
+
+            <!-- Выбор количества вопросов -->
+            <div class="mb-3">
+              <div class="flex items-center justify-between mb-2 px-0.5">
+                <span class="text-[11px] font-extrabold tracking-wider uppercase text-slate-400">Количество вопросов</span>
+              </div>
+              <div class="grid grid-cols-6 gap-1.5">
+                ${countButtonsHtml}
+              </div>
+            </div>
+          </div>
+
+          <!-- Нижние кнопки -->
+          <div class="space-y-2 pt-1">
+            <button
+              type="button"
+              onclick="startRound()"
+              class="w-full py-3.5 rounded-2xl btn-primary-gradient font-extrabold text-sm tracking-wide flex items-center justify-center gap-2"
+            >
+              <span>НАЧАТЬ РАУНД</span>
+              <span>→</span>
+            </button>
+
+            <button
+              type="button"
+              onclick="openInviteModal()"
+              class="w-full py-2.5 rounded-2xl bg-[#111827]/90 hover:bg-[#172033] border border-slate-800 text-xs font-bold text-slate-200 flex items-center justify-center gap-2 transition"
+            >
+              <span>👥</span>
+              <span>Пригласить друзей и открыть уровни</span>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderQuiz() {
+      const q = state.questions[state.currentIndex];
+      const total = state.questions.length;
+      const currentNum = state.currentIndex + 1;
+
+      const optionsHtml = q.options.map((opt) => {
+        let extraClass = '';
+        let rightIcon = '';
+
+        if (state.answered) {
+          if (opt.isCorrect) {
+            extraClass = 'correct';
+            rightIcon = `<span class="text-emerald-400 font-black text-sm">✓</span>`;
+          } else if (opt.key === state.selectedOptionKey && !state.timedOut) {
+            extraClass = 'wrong';
+            rightIcon = `<span class="text-rose-400 font-black text-sm">✕</span>`;
+          } else {
+            extraClass = 'dimmed';
+          }
+        }
+
+        return `
+          <button
+            type="button"
+            ${state.answered ? 'disabled' : ''}
+            onclick="selectAnswer('${opt.key}')"
+            class="option-btn ${extraClass} w-full rounded-2xl px-3.5 py-3 flex items-center justify-between gap-3 text-left"
+          >
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="w-7 h-7 rounded-lg bg-slate-800/90 border border-slate-700/70 flex items-center justify-center text-xs font-extrabold text-slate-300 shrink-0">
+                ${opt.key}
+              </span>
+              <span class="font-bold text-sm text-white truncate">${opt.text}</span>
+            </div>
+            ${rightIcon}
+          </button>
+        `;
+      }).join('');
+
+      const timeoutBanner = state.timedOut
+        ? `
+          <div class="mt-2.5 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-500/15 border border-rose-500/40 text-rose-300 text-xs font-bold">
+            <span>⏱</span>
+            <span>Время вышло!</span>
+          </div>
+        `
+        : '';
+
+      return `
+        <div class="flex-1 flex flex-col justify-start px-4 pt-3 safe-bottom">
+          <!-- Верхняя панель -->
+          <div class="flex items-center justify-between mb-2.5">
+            <button
+              type="button"
+              onclick="quitToHome()"
+              class="w-9 h-9 rounded-full bg-slate-800/80 border border-slate-700/60 flex items-center justify-center text-slate-300 hover:text-white text-sm"
+            >
+              ✕
+            </button>
+
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-1 rounded-full bg-lime-400/15 border border-lime-400/40 text-lime-300 text-xs font-extrabold">
+                ${q.level}
+              </span>
+              <span class="text-xs font-extrabold text-slate-300">
+                ${currentNum} /${total}
+              </span>
+            </div>
+
+            <div class="px-2.5 py-1 rounded-full bg-slate-800/85 border border-slate-700/60 text-xs font-extrabold text-emerald-400">
+              ✓ ${state.score}
+            </div>
+          </div>
+
+          <!-- Линия таймера -->
+          <div class="w-full h-2 rounded-full bg-slate-800/90 overflow-hidden mb-4">
+            <div id="timer-bar" class="timer-bar-fill h-full w-full bg-lime-400 rounded-full"></div>
+          </div>
+
+          <!-- Карточка слова -->
+          <div class="rounded-3xl bg-[#111827]/95 border border-slate-800 px-5 py-6 text-center mb-5 shadow-lg">
+            <div class="inline-block px-2.5 py-0.5 rounded-full bg-slate-800/90 border border-slate-700/60 text-[11px] font-extrabold tracking-wider text-slate-300 mb-3">
+              ${q.level}
+            </div>
+            <div class="text-3xl font-extrabold text-white tracking-tight">
+              ${q.en}
+            </div>
+            <div class="text-sm text-slate-400 font-medium mt-1">
+              ${q.ipa}
+            </div>
+            ${timeoutBanner}
+          </div>
+
+          <!-- Варианты ответа -->
+          <div class="space-y-2.5">
+            ${optionsHtml}
+          </div>
+        </div>
+      `;
+    }
+
+    function startQuestionTimer() {
+      clearTimers();
+      state.questionStartTime = performance.now();
+
+      const step = (now) => {
+        if (state.screen !== 'quiz' || state.answered) return;
+        const elapsed = now - state.questionStartTime;
+        const remainingRatio = Math.max(0, 1 - elapsed / QUESTION_TIME_MS);
+
+        const bar = document.getElementById('timer-bar');
+        if (bar) {
+          bar.style.width = `${(remainingRatio * 100).toFixed(2)}\%`; if (remainingRatio > 0.5) { bar.style.backgroundColor = '#a3e635'; } else if (remainingRatio > 0.22) { bar.style.backgroundColor = '#f59e0b'; } else { bar.style.backgroundColor = '#f43f5e'; } }  if (elapsed >= QUESTION_TIME_MS) { handleTimeout(); return; }  state.timerRaf = requestAnimationFrame(step); };  state.timerRaf = requestAnimationFrame(step); }  function handleTimeout() { if (state.answered) return; clearTimers(); state.answered = true; state.timedOut = true; state.selectedOptionKey = null;  const q = state.questions[state.currentIndex]; state.history.push({ en: q.en, ru: q.ru, level: q.level, isCorrect: false, timedOut: true });  render(); scheduleNextQuestion(); }  function selectAnswer(optionKey) { if (state.answered \vert{}\vert{} state.screen !== 'quiz') return; clearTimers(); state.answered = true; state.timedOut = false; state.selectedOptionKey = optionKey;  const q = state.questions[state.currentIndex]; const chosen = q.options.find(o => o.key === optionKey); const isCorrect = Boolean(chosen && chosen.isCorrect);  if (isCorrect) { state.score += 1; }  state.history.push({ en: q.en, ru: q.ru, level: q.level, isCorrect, timedOut: false });  render(); scheduleNextQuestion(); }  function scheduleNextQuestion() { state.advanceTimeout = setTimeout(() => { if (state.currentIndex + 1 < state.questions.length) { state.currentIndex += 1; state.answered = false; state.timedOut = false; state.selectedOptionKey = null; render(); } else { state.screen = 'result'; render(); } }, 950); }  function getHeadlineAndMotivation(score, total) { const accuracy = total > 0 ? Math.round((score / total) * 100) : 0; if (score === 0) { return { emoji: '⚡', headline: `0 из ${total} — время разогнаться!`,
+          motivation: 'Ничего страшного, первый раз всегда пристрелочный. Выбери перевод быстрее — следующий раунд пойдёт увереннее.'
+        };
+      }
+      if (accuracy < 50) {
+        return {
+          emoji: '🔥',
+          headline: `Есть ${score} из ${total} — отличный старт!`,
+          motivation: 'Ты уже зацепил часть слов. Повтори отмеченные переводы и попробуй ещё раз, чтобы поднять точность.'
+        };
+      }
+      if (accuracy < 90) {
+        return {
+          emoji: '💪',
+          headline: `Сильный раунд: ${score} из ${total}!`,
+          motivation: 'Темп хороший, слова запоминаются. Ещё пара коротких заходов — и реакция станет молниеносной.'
+        };
+      }
+      return {
+        emoji: '🏆',
+        headline: `Почти максимум: ${score} из ${total}!`,
+        motivation: 'Отличная скорость и точность. Можно закрепить результат или открыть новый уровень за друзей.'
+      };
+    }
+
+    function renderResult() {
+      const total = state.questions.length;
+      const accuracy = total > 0 ? Math.round((state.score / total) * 100) : 0;
+      const { emoji, headline, motivation } = getHeadlineAndMotivation(state.score, total);
+
+      const wordsHtml = state.history.map((item) => {
+        const cardStyle = item.isCorrect
+          ? 'bg-emerald-500/10 border-emerald-500/35'
+          : 'bg-rose-500/10 border-rose-500/35';
+
+        const statusDot = item.isCorrect
+          ? `<span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>`
+          : `<span class="w-2 h-2 rounded-full bg-rose-400 shrink-0"></span>`;
+
+        return `
+          <div class="rounded-2xl border ${cardStyle} px-3.5 py-2.5 flex items-center justify-between gap-2.5">
+            <div class="flex items-center gap-2.5 min-w-0">
+              ${statusDot}
+              <span class="font-extrabold text-sm text-white truncate

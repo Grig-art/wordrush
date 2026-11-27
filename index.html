@@ -76,25 +76,25 @@
     }
 
     .level-card {
-      background: rgba(17, 24, 39, 0.88);
-      border: 1px solid rgba(148, 163, 184, 0.14);
+      background: #111827;
+      border: 1px solid rgba(148, 163, 184, 0.16);
       transition: all 0.16s ease;
     }
 
     .level-card:hover {
-      border-color: rgba(148, 163, 184, 0.28);
-      background: rgba(23, 32, 51, 0.92);
+      border-color: rgba(148, 163, 184, 0.3);
+      background: #172033;
     }
 
     .level-card.selected {
-      background: linear-gradient(180deg, rgba(163, 230, 53, 0.14) 0%, rgba(17, 24, 39, 0.95) 100%);
+      background: linear-gradient(180deg, #223015 0%, #111827 100%);
       border: 1.5px solid #a3e635;
       box-shadow: 0 0 20px rgba(163, 230, 53, 0.12);
     }
 
     .level-card.locked {
-      background: rgba(15, 21, 34, 0.72);
-      border: 1px solid rgba(148, 163, 184, 0.09);
+      background: #0f1522;
+      border: 1px solid rgba(148, 163, 184, 0.1);
     }
 
     .option-btn {
@@ -121,7 +121,7 @@
 
     .option-btn.dimmed {
       background: #0e1422;
-      opacity: 0.72;
+      opacity: 1;
     }
 
     .timer-bar-fill {
@@ -1894,7 +1894,7 @@
         let rightBadge = '';
         if (!unlocked) {
           rightBadge = `
-            <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-slate-800/90 border border-slate-700/70 text-[10px] font-bold text-amber-300 self-start shrink-0">
+            <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-[#1e293b] border border-slate-700 text-[10px] font-bold text-amber-300 self-start shrink-0">
               <span>👥</span>
               <span>${state.invitedFriends}/${lvl.requiredFriends}</span>
             </span>
@@ -1933,7 +1933,7 @@
         let rightBadge = '';
         if (!unlocked) {
           rightBadge = `
-            <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-slate-800/90 border border-slate-700/70 text-[10px] font-bold text-amber-300 self-start shrink-0">
+            <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-[#1e293b] border border-slate-700 text-[10px] font-bold text-amber-300 self-start shrink-0">
               <span>👥</span>
               <span>${state.invitedFriends}/${reqFriends}</span>
             </span>
@@ -2005,7 +2005,7 @@
             </div>
 
             <!-- Переключатель режима: Слова или 12 Времён -->
-            <div class="grid grid-cols-2 gap-2 p-1 rounded-2xl bg-[#111827]/90 border border-slate-800/90">
+            <div class="grid grid-cols-2 gap-2 p-1 rounded-2xl bg-[#111827] border border-slate-800">
               <button
                 type="button"
                 onclick="switchCategory('words')"
@@ -2053,13 +2053,13 @@
             <button
               type="button"
               onclick="startMistakesRound()"
-              class="level-card ${isMistakesSelected ? 'selected' : ''} ${!mistakesUnlocked ? 'locked opacity-65 saturate-50 bg-slate-900/75 border-slate-800/80' : ''} w-full rounded-2xl px-3.5 py-3 text-left flex items-center justify-between gap-3"
+              class="level-card ${isMistakesSelected ? 'selected' : ''} ${!mistakesUnlocked ? 'locked bg-[#0f1522] border-slate-800' : ''} w-full rounded-2xl px-3.5 py-3 text-left flex items-center justify-between gap-3"
             >
               <div class="min-w-0">
                 <div class="text-sm font-extrabold ${mistakesUnlocked ? 'text-white' : 'text-slate-400'} leading-tight">Работа над ошибками</div>
                 <div class="text-[11px] text-slate-400 font-medium mt-0.5 truncate">${mistakesSubtext}</div>
               </div>
-              <span class="w-7 h-7 rounded-full ${mistakesCount > 0 ? 'bg-rose-500/20 border border-rose-400/50 text-rose-300' : 'bg-slate-800/90 border border-slate-700/60 text-slate-500'} text-xs font-black flex items-center justify-center shrink-0">
+              <span class="w-7 h-7 rounded-full ${mistakesCount > 0 ? 'bg-[#2c121d] border border-rose-400/50 text-rose-300' : 'bg-[#1e293b] border border-slate-700 text-slate-400'} text-xs font-black flex items-center justify-center shrink-0">
                 ${mistakesCount}
               </span>
             </button>
@@ -2152,7 +2152,7 @@
             </div>
 
             <!-- Карточка итогов -->
-            <div class="rounded-3xl bg-[#111827]/95 border border-slate-800/90 px-4 py-6 mb-4 text-center shadow-xl">
+            <div class="rounded-3xl bg-[#111827] border border-slate-800 px-4 py-6 mb-4 text-center shadow-xl">
               ${headerBlockHtml}
 
               <div class="grid grid-cols-2 gap-2.5 mt-4">
@@ -2324,7 +2324,7 @@
 
           <!-- Карточка слова или предложения с пропуском -->
           <div class="my-auto">
-            <div class="rounded-3xl bg-[#111827]/95 border border-slate-800/90 px-5 py-7 mb-5 text-center shadow-xl">
+            <div class="rounded-3xl bg-[#111827] border border-slate-800 px-5 py-7 mb-5 text-center shadow-xl">
               <div class="text-[11px] font-extrabold uppercase tracking-widest text-blue-400 mb-2">
                 ${promptLabel}
               </div>

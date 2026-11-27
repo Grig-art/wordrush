@@ -158,15 +158,15 @@
 
   <!-- Модальное окно приглашения друзей -->
   <div id="invite-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-3">
-    <div class="w-full max-w-md rounded-3xl bg-[#111827] border border-slate-700/70 p-5 shadow-2xl animate-pop">
-      <div class="flex items-center justify-end mb-2">
+    <div class="w-full max-w-md rounded-3xl bg-[#111827] border border-slate-700/70 p-4 shadow-2xl animate-pop">
+      <div class="flex items-center justify-end -mt-1 mb-1">
         <button onclick="closeInviteModal()" class="w-8 h-8 rounded-full bg-slate-800/90 text-slate-300 hover:text-white flex items-center justify-center text-sm">✕</button>
       </div>
-      <p class="text-xs text-slate-400 leading-relaxed mb-3.5">
+      <p class="text-xs text-slate-400 leading-relaxed mb-3">
         Чтобы открыть доступ к новым уровням, приглашай друзей! Чем больше друзей ты пригласишь, тем больше нового контента и возможностей появится в будущем!
       </p>
 
-      <div class="rounded-2xl bg-[#0b101b] border border-slate-800 p-3 mb-4 space-y-2 text-xs">
+      <div id="invite-requirements-list" class="rounded-2xl bg-[#0b101b] border border-slate-800 p-3 mb-4 space-y-2 text-xs">
         <div class="flex items-center justify-between">
           <span class="text-slate-300 font-semibold">B1 • Средний</span>
           <span id="req-B1" class="font-bold text-amber-400">1 друг</span>
@@ -231,9 +231,38 @@
       { id: 'MIX', title: 'MIX', subtitle: 'Все уровни', requiredFriends: 5 }
     ];
 
+    const TENSES = [
+      { id: 'PS', title: 'Present Simple', subtitle: 'Регулярное / факт' },
+      { id: 'PC', title: 'Present Continuous', subtitle: 'Сейчас / процесс' },
+      { id: 'PPerf', title: 'Present Perfect', subtitle: 'Результат к сейчас' },
+      { id: 'PPerfC', title: 'Present Perfect Cont.', subtitle: 'Длится до сейчас', requiredFriends: 2 },
+      { id: 'PastS', title: 'Past Simple', subtitle: 'Факт в прошлом' },
+      { id: 'PastC', title: 'Past Continuous', subtitle: 'Процесс в прошлом' },
+      { id: 'PastPerf', title: 'Past Perfect', subtitle: 'До другого в прошлом' },
+      { id: 'PastPerfC', title: 'Past Perfect Cont.', subtitle: 'Длилось до момента в прошлом', requiredFriends: 2 },
+      { id: 'FS', title: 'Future Simple', subtitle: 'Решение / прогноз' },
+      { id: 'FC', title: 'Future Continuous', subtitle: 'Процесс в будущем' },
+      { id: 'FPerf', title: 'Future Perfect', subtitle: 'Завершится к моменту' },
+      { id: 'FPerfC', title: 'Future Perfect Cont.', subtitle: 'Будет длиться к моменту', requiredFriends: 2 },
+      { id: 'MIXED', title: 'MIXED', subtitle: 'Все 12 времён', requiredFriends: 5 }
+    ];
+
     const MISTAKES_LEVEL_ID = 'MISTAKES';
-    const QUESTION_COUNTS = [5, 10, 20, 30, 40, 50];
+    const WORD_QUESTION_COUNTS = [5, 10, 20, 30, 40, 50];
+    const TENSE_QUESTION_COUNTS = [5, 10, 20];
+    const QUESTION_COUNTS = WORD_QUESTION_COUNTS;
     const QUESTION_TIME_MS = 7000;
+
+    const MISTAKE_QUOTES = [
+      { text: 'Единственная настоящая ошибка — не исправлять своих прошлых ошибок.', author: 'Конфуций' },
+      { text: 'Человек, который никогда не ошибался, никогда не пробовал ничего нового.', author: 'Альберт Эйнштейн' },
+      { text: 'Успех — это способность шагать от одной неудачи к другой, не теряя энтузиазма.', author: 'Уинстон Черчилль' },
+      { text: 'Я не терпел поражений. Я просто нашёл 10 000 способов, которые не работают.', author: 'Томас Эдисон' },
+      { text: 'Ошибки — это врата открытий.', author: 'Джеймс Джойс' },
+      { text: 'Не ошибается лишь тот, кто ничего не делает.', author: 'Теодор Рузвельт' },
+      { text: 'Наши ошибки — это наши лучшие учителя, если мы умеем извлекать из них уроки.', author: 'Джон Максвелл' },
+      { text: 'Опыт — это имя, которое каждый даёт своим ошибкам.', author: 'Оскар Уайльд' }
+    ];
 
     function makeWordList(levelTag, entries) {
       return entries.map(([en, ipa, ru, distractors]) => ({
@@ -1073,6 +1102,437 @@
       ])
     };
 
+    const TENSE_NAME_BY_ID = Object.fromEntries(TENSES.filter(t => t.id !== 'MIXED').map(t => [t.id, t.title]));
+
+    function createTenseBank() {
+      const templates = {
+        PS: [
+          ['She ___ coffee every morning.', ' drinks'],
+          ['They ___ to work by subway.', ' go'],
+          ['He ___ English very well.', ' speaks'],
+          ['We ___ dinner at seven.', ' have'],
+          ['The sun ___ in the east.', ' rises'],
+          ['I ___ books before sleep.', ' read'],
+          ['Cats ___ milk.', ' like'],
+          ['My brother ___ football on Sundays.', ' plays'],
+          ['This train ___ at 8:15.', ' leaves'],
+          ['You ___ hard every day.', ' work'],
+          ['Birds ___ south in winter.', ' fly'],
+          ['She ___ near the park.', ' lives'],
+          ['We ___ new words daily.', ' learn'],
+          ['He ___ tea with lemon.', ' drinks'],
+          ['They ___ in a big city.', ' live'],
+          ['The shop ___ at nine.', ' opens'],
+          ['I ___ early on weekdays.', ' wake'],
+          ['Anna ___ piano lessons twice a week.', ' takes'],
+          ['Water ___ at zero degrees.', ' freezes'],
+          ['Tom ___ his room every Saturday.', ' cleans'],
+          ['We ___ music while driving.', ' listen to'],
+          ['She ___ emails in the morning.', ' checks'],
+          ['Dogs ___ loyal friends.', ' are'],
+          ['He ___ a lot of questions.', ' asks'],
+          ['They ___ lunch at noon.', ' eat'],
+          ['My mom ___ great cakes.', ' bakes'],
+          ['It ___ often in autumn.', ' rains'],
+          ['We ___ tennis on Tuesdays.', ' play'],
+          ['He ___ always on time.', ' is'],
+          ['I ___ my keys every time.', ' find']
+        ],
+        PC: [
+          ['Listen! Someone ___ at the door.', ' is knocking'],
+          ['They ___ for the bus right now.', ' are waiting'],
+          ['I ___ a report at the moment.', ' am writing'],
+          ['She ___ on the phone now.', ' is talking'],
+          ['Look! It ___ heavily outside.', ' is raining'],
+          ['We ___ dinner right now.', ' are cooking'],
+          ['He ___ for his glasses.', ' is looking'],
+          ['The children ___ in the yard.', ' are playing'],
+          ['Are you ___ to me?', ' listening'],
+          ['She ___ a blue dress today.', ' is wearing'],
+          ['They ___ a new project this week.', ' are building'],
+          ['I ___ to call you right now.', ' am trying'],
+          ['The dog ___ on the sofa.', ' is sleeping'],
+          ['We ___ coffee in the kitchen.', ' are having'],
+          ['He ___ faster and faster.', ' is running'],
+          ['Why are you ___ so late?', ' working'],
+          ['She ___ for the exam tonight.', ' is studying'],
+          ['They ___ to music right now.', ' are listening'],
+          ['The wind ___ strongly today.', ' is blowing'],
+          ['I ___ my bag at the moment.', ' am packing'],
+          ['He ___ a letter to his friend.', ' is sending'],
+          ['We ___ forward to the trip.', ' are looking'],
+          ['She ___ tea instead of coffee.', ' is drinking'],
+          ['They ___ on the balcony now.', ' are sitting'],
+          ['The baby ___ quietly.', ' is sleeping'],
+          ['I ___ to understand the rule.', ' am learning'],
+          ['He ___ his car right now.', ' is washing'],
+          ['We ___ a movie at home.', ' are watching'],
+          ['She ___ dinner for guests.', ' is preparing'],
+          ['They ___ to Berlin tomorrow morning.', ' are flying']
+        ],
+        PPerf: [
+          ['I ___ my homework already.', ' have finished'],
+          ['She ___ to London three times.', ' has been'],
+          ['They ___ just ___ home.', ' have / arrived'],
+          ['We ___ never ___ sushi before.', ' have / eaten'],
+          ['He ___ his wallet.', ' has lost'],
+          ['Have you ___ this movie yet?', ' seen'],
+          ['The rain ___ stopped.', ' has'],
+          ['I ___ a new phone.', ' have bought'],
+          ['She ___ her keys — she cannot open the door.', ' has forgotten'],
+          ['We ___ here since morning.', ' have been'],
+          ['They ___ the project.', ' have completed'],
+          ['He ___ three cups of coffee today.', ' has had'],
+          ['I ___ never ___ such a view.', ' have / seen'],
+          ['She ___ just ___ the email.', ' has / sent'],
+          ['We ___ all the tickets.', ' have booked'],
+          ['The price ___ risen recently.', ' has'],
+          ['I ___ my promise.', ' have kept'],
+          ['He ___ to call me twice.', ' has tried'],
+          ['They ___ a great decision.', ' have made'],
+          ['She ___ English for five years.', ' has studied'],
+          ['We ___ already ___ lunch.', ' have / had'],
+          ['He ___ the window because it was hot.', ' has opened'],
+          ['I ___ never ___ a horse.', ' have / ridden'],
+          ['They ___ the news.', ' have heard'],
+          ['She ___ her mind.', ' has changed'],
+          ['We ___ to the manager.', ' have spoken'],
+          ['He ___ his leg.', ' has injured'],
+          ['I ___ the door.', ' have locked'],
+          ['They ___ in this town for ten years.', ' have lived'],
+          ['She ___ a wonderful story.', ' has written']
+        ],
+        PPerfC: [
+          ['She ___ for two hours.', ' has been waiting'],
+          ['I ___ English since 2022.', ' have been learning'],
+          ['They ___ on this task all morning.', ' have been working'],
+          ['It ___ since early morning.', ' has been raining'],
+          ['We ___ for a new apartment for months.', ' have been looking'],
+          ['He ___ too much lately.', ' has been overworking'],
+          ['How long have you ___ here?', ' been standing'],
+          ['She ___ the piano all afternoon.', ' has been practicing'],
+          ['They ___ to fix the car for an hour.', ' have been trying'],
+          ['I ___ for you since five.', ' have been calling'],
+          ['We ___ this idea for a long time.', ' have been discussing'],
+          ['He ___ at the gym recently.', ' has been training'],
+          ['She ___ tired all week.', ' has been feeling'],
+          ['They ___ emails since nine.', ' have been answering'],
+          ['I ___ a lot of water today.', ' have been drinking'],
+          ['We ___ for a reply all day.', ' have been waiting'],
+          ['He ___ to reach support.', ' has been attempting'],
+          ['She ___ notes during the lecture.', ' has been taking'],
+          ['They ___ in the garden since noon.', ' have been gardening'],
+          ['I ___ on this book for weeks.', ' have been reading'],
+          ['We ___ about the trip.', ' have been planning'],
+          ['He ___ louder than usual.', ' has been speaking'],
+          ['She ___ for the keys everywhere.', ' has been searching'],
+          ['They ___ the new app.', ' have been testing'],
+          ['I ___ well this week.', ' have been sleeping'],
+          ['We ___ changes to the plan.', ' have been making'],
+          ['He ___ his bike all morning.', ' has been riding'],
+          ['She ___ tea to stay warm.', ' has been drinking'],
+          ['They ___ together since college.', ' have been cooperating'],
+          ['I ___ to save money this year.', ' have been trying']
+        ],
+        PastS: [
+          ['Yesterday I ___ a great book.', ' read'],
+          ['She ___ to Paris last summer.', ' went'],
+          ['They ___ at six in the morning.', ' arrived'],
+          ['We ___ dinner at a small cafe.', ' had'],
+          ['He ___ his keys on the table.', ' left'],
+          ['Did you ___ the match last night?', ' watch'],
+          ['I ___ him at the station.', ' met'],
+          ['The train ___ on time.', ' departed'],
+          ['She ___ a letter yesterday.', ' wrote'],
+          ['They ___ their car last month.', ' sold'],
+          ['We ___ very tired after the walk.', ' were'],
+          ['He ___ the answer immediately.', ' knew'],
+          ['I ___ a cup of tea an hour ago.', ' drank'],
+          ['She ___ a new job last year.', ' got'],
+          ['They ___ the problem quickly.', ' solved'],
+          ['We ___ in the park all afternoon.', ' walked'],
+          ['He ___ to call you yesterday.', ' forgot'],
+          ['I ___ that song years ago.', ' heard'],
+          ['She ___ the window because it was stuffy.', ' opened'],
+          ['They ___ five miles yesterday.', ' ran'],
+          ['We ___ the museum on Sunday.', ' visited'],
+          ['He ___ a mistake in the test.', ' made'],
+          ['I ___ early yesterday morning.', ' woke up'],
+          ['She ___ very happy with the gift.', ' was'],
+          ['They ___ to the airport by taxi.', ' drove'],
+          ['We ___ the meeting at ten.', ' started'],
+          ['He ___ his bag in the hall.', ' put'],
+          ['I ___ the message this morning.', ' saw'],
+          ['She ___ to my question.', ' answered'],
+          ['They ___ a lot of photos.', ' took']
+        ],
+        PastC: [
+          ['I ___ when you called.', ' was sleeping'],
+          ['She ___ dinner at seven yesterday.', ' was cooking'],
+          ['They ___ TV when the lights went out.', ' were watching'],
+          ['We ___ along the river at sunset.', ' were walking'],
+          ['He ___ on his laptop all evening.', ' was working'],
+          ['It ___ heavily when we left.', ' was raining'],
+          ['What were you ___ at ten?', ' doing'],
+          ['She ___ a book while he was driving.', ' was reading'],
+          ['They ___ for the train at eight.', ' were waiting'],
+          ['I ___ to find my umbrella.', ' was trying'],
+          ['We ___ coffee when she arrived.', ' were having'],
+          ['He ___ loudly during the game.', ' was cheering'],
+          ['She ___ for the exam all night.', ' was studying'],
+          ['They ___ near the entrance.', ' were standing'],
+          ['I ___ notes during the meeting.', ' was taking'],
+          ['We ___ about our next trip.', ' were talking'],
+          ['He ___ his bike in the yard.', ' was fixing'],
+          ['She ___ a blue coat that day.', ' was wearing'],
+          ['They ___ to music in the car.', ' were listening'],
+          ['I ___ home when I saw him.', ' was going'],
+          ['We ___ lunch at noon yesterday.', ' were eating'],
+          ['He ___ for his passport.', ' was looking'],
+          ['She ___ at her desk.', ' was sitting'],
+          ['They ___ the room for the party.', ' were decorating'],
+          ['I ___ tea at that moment.', ' was drinking'],
+          ['We ___ faster to catch the bus.', ' were running'],
+          ['He ___ the new rules.', ' was explaining'],
+          ['She ___ calm during the storm.', ' was staying'],
+          ['They ___ a long discussion.', ' were having'],
+          ['I ___ about the same thing.', ' was thinking']
+        ],
+        PastPerf: [
+          ['By the time we arrived, the train ___ .', ' had left'],
+          ['She ___ never ___ snow before that winter.', ' had / seen'],
+          ['I realized I ___ my wallet at home.', ' had forgotten'],
+          ['They ___ the work before the deadline.', ' had finished'],
+          ['He ___ already ___ when I came.', ' had / gone'],
+          ['We ___ the tickets before the price rose.', ' had bought'],
+          ['She told me she ___ the book.', ' had read'],
+          ['After they ___ dinner, they went for a walk.', ' had eaten'],
+          ['I ___ never ___ such a difficult task.', ' had / faced'],
+          ['He ___ his keys, so he could not enter.', ' had lost'],
+          ['We ___ each other for years before we met.', ' had known'],
+          ['The movie ___ by the time we sat down.', ' had started'],
+          ['She ___ all the files before closing.', ' had saved'],
+          ['They ___ the city before moving.', ' had left'],
+          ['I ___ my choice before they asked.', ' had made'],
+          ['He ___ the news before anyone else.', ' had heard'],
+          ['We ___ the room before guests arrived.', ' had cleaned'],
+          ['She ___ never ___ abroad until then.', ' had / traveled'],
+          ['They ___ the agreement the day before.', ' had signed'],
+          ['I ___ my coffee before the meeting.', ' had drunk'],
+          ['He ___ his mind before the trip.', ' had changed'],
+          ['We ___ the problem earlier.', ' had noticed'],
+          ['She ___ the message before noon.', ' had sent'],
+          ['They ___ enough time to prepare.', ' had had'],
+          ['I ___ the password correctly.', ' had entered'],
+          ['He ___ the map before setting off.', ' had checked'],
+          ['We ___ there once before.', ' had been'],
+          ['She ___ her coat before going out.', ' had put on'],
+          ['They ___ the goal ahead of schedule.', ' had reached'],
+          ['I ___ all the details in advance.', ' had planned']
+        ],
+        PastPerfC: [
+          ['She ___ for two hours before the bus came.', ' had been waiting'],
+          ['They ___ on the project for months before launch.', ' had been working'],
+          ['I ___ for hours when I finally found it.', ' had been searching'],
+          ['It ___ all night before we set out.', ' had been raining'],
+          ['We ___ for a long time before we stopped.', ' had been walking'],
+          ['He ___ English for years before moving.', ' had been studying'],
+          ['She ___ tired because she ___ all day.', ' had been running'],
+          ['They ___ to reach him for an hour.', ' had been trying'],
+          ['I ___ there since morning before he arrived.', ' had been sitting'],
+          ['We ___ the issue before the meeting started.', ' had been discussing'],
+          ['He ___ too hard before the vacation.', ' had been working'],
+          ['She ___ for the exam all evening.', ' had been preparing'],
+          ['They ___ in that house for ten years before selling.', ' had been living'],
+          ['I ___ about the idea for weeks.', ' had been thinking'],
+          ['We ___ for a response all morning.', ' had been waiting'],
+          ['He ___ the car before the trip.', ' had been checking'],
+          ['She ___ practice sessions every day.', ' had been attending'],
+          ['They ___ for the best option.', ' had been looking'],
+          ['I ___ water after the long run.', ' had been drinking'],
+          ['We ___ the plan for several days.', ' had been refining'],
+          ['He ___ to solve the bug for hours.', ' had been trying'],
+          ['She ___ notes before the test.', ' had been reviewing'],
+          ['They ___ fast before the rain began.', ' had been driving'],
+          ['I ___ for a quiet place to read.', ' had been looking'],
+          ['We ___ together for a year by then.', ' had been collaborating'],
+          ['He ___ on the phone for half an hour.', ' had been talking'],
+          ['She ___ healthy habits for months.', ' had been keeping'],
+          ['They ___ the data before the report.', ' had been analyzing'],
+          ['I ___ sleep deprivation all week.', ' had been feeling'],
+          ['We ___ for the right moment.', ' had been waiting']
+        ],
+        FS: [
+          ['I think it ___ tomorrow.', ' will rain'],
+          ['She ___ you as soon as she arrives.', ' will call'],
+          ['We ___ happy to help you.', ' will be'],
+          ['They ___ the results next week.', ' will announce'],
+          ['Don’t worry, I ___ the door.', ' will lock'],
+          ['He ___ probably agree with us.', ' will'],
+          ['We ___ there on time.', ' will get'],
+          ['She ___ a great specialist.', ' will become'],
+          ['I ___ you with that heavy bag.', ' will help'],
+          ['They ___ this place very much.', ' will like'],
+          ['The meeting ___ at three.', ' will start'],
+          ['I promise I ___ late again.', ' will not be'],
+          ['He ___ us the truth.', ' will tell'],
+          ['We ___ a new topic next lesson.', ' will cover'],
+          ['She ___ back in ten minutes.', ' will be'],
+          ['They ___ the offer carefully.', ' will consider'],
+          ['I ___ a cup of tea, please.', ' will have'],
+          ['It ___ easier with practice.', ' will get'],
+          ['He ___ his best in the match.', ' will do'],
+          ['We ___ you know by Friday.', ' will let'],
+          ['She ___ the invitation.', ' will accept'],
+          ['They ___ ready soon.', ' will be'],
+          ['I ___ that in mind.', ' will keep'],
+          ['He ___ the problem tomorrow.', ' will fix'],
+          ['We ___ a lot of new things.', ' will discover'],
+          ['She ___ what to do.', ' will decide'],
+          ['They ___ the road next year.', ' will repair'],
+          ['I ___ for you at the entrance.', ' will wait'],
+          ['He ___ the package today.', ' will send'],
+          ['We ___ our goals together.', ' will achieve']
+        ],
+        FC: [
+          ['At this time tomorrow, I ___ to London.', ' will be flying'],
+          ['She ___ at 6 PM today.', ' will still be working'],
+          ['We ___ dinner when you arrive.', ' will be having'],
+          ['They ___ for us at the station.', ' will be waiting'],
+          ['He ___ on the project all next week.', ' will be focusing'],
+          ['What will you ___ at nine tonight?', ' be doing'],
+          ['I ___ near the main stage.', ' will be standing'],
+          ['She ___ for the exam tomorrow morning.', ' will be studying'],
+          ['They ___ a new course next month.', ' will be taking'],
+          ['We ___ through the mountains at noon.', ' will be driving'],
+          ['He ___ his speech at ten.', ' will be giving'],
+          ['I ___ from home on Friday.', ' will be working'],
+          ['She ___ tea in the garden.', ' will be drinking'],
+          ['They ___ the hall before the event.', ' will be preparing'],
+          ['We ___ the match at eight.', ' will be watching'],
+          ['He ___ in the office tomorrow.', ' will be staying'],
+          ['I ___ about your proposal.', ' will be thinking'],
+          ['She ___ her new book soon.', ' will be reading'],
+          ['They ___ north this weekend.', ' will be heading'],
+          ['We ___ on the call at four.', ' will be joining'],
+          ['He ___ his bike in the park.', ' will be riding'],
+          ['I ___ you at the airport.', ' will be meeting'],
+          ['She ___ on stage tonight.', ' will be performing'],
+          ['They ___ the system on Sunday.', ' will be updating'],
+          ['We ___ for a quiet evening.', ' will be hoping'],
+          ['He ___ the notes before class.', ' will be reviewing'],
+          ['I ___ by then.', ' will be resting'],
+          ['She ___ with the team tomorrow.', ' will be collaborating'],
+          ['They ___ lunch at one.', ' will be eating'],
+          ['We ___ the new route.', ' will be testing']
+        ],
+        FPerf: [
+          ['By next month, I ___ the course.', ' will have finished'],
+          ['She ___ the report by five o’clock.', ' will have completed'],
+          ['They ___ by the time we get there.', ' will have left'],
+          ['We ___ ten chapters by Friday.', ' will have read'],
+          ['He ___ his goal by the end of the year.', ' will have achieved'],
+          ['By eight, I ___ my work.', ' will have done'],
+          ['She ___ in the city for five years by June.', ' will have lived'],
+          ['They ___ the house before winter.', ' will have built'],
+          ['We ___ the problem before Monday.', ' will have solved'],
+          ['He ___ the message by now.', ' will have received'],
+          ['By noon, I ___ three meetings.', ' will have had'],
+          ['She ___ her exams by next week.', ' will have passed'],
+          ['They ___ the agreement by tomorrow.', ' will have signed'],
+          ['We ___ all the preparations by evening.', ' will have made'],
+          ['He ___ the book before the trip.', ' will have read'],
+          ['By 9 AM, the train ___ .', ' will have arrived'],
+          ['She ___ her decision by then.', ' will have made'],
+          ['They ___ the budget by Friday.', ' will have approved'],
+          ['We ___ enough data by next month.', ' will have gathered'],
+          ['He ___ the task before lunch.', ' will have wrapped up'],
+          ['By tomorrow, I ___ the file.', ' will have sent'],
+          ['She ___ all the rules by the test.', ' will have learned'],
+          ['They ___ the route before dark.', ' will have checked'],
+          ['We ___ the key milestones by Q4.', ' will have reached'],
+          ['He ___ his shift by six.', ' will have ended'],
+          ['By next week, I ___ the book.', ' will have returned'],
+          ['She ___ her presentation by morning.', ' will have prepared'],
+          ['They ___ the office by next year.', ' will have moved'],
+          ['We ___ the topic by the end of class.', ' will have covered'],
+          ['He ___ the payment by today.', ' will have made']
+        ],
+        FPerfC: [
+          ['By next month, she ___ here for two years.', ' will have been working'],
+          ['By six, I ___ for four hours.', ' will have been studying'],
+          ['They ___ on this for a week by Friday.', ' will have been building'],
+          ['By noon, we ___ for three hours.', ' will have been driving'],
+          ['He ___ English for ten years by 2027.', ' will have been learning'],
+          ['By evening, she ___ all day.', ' will have been traveling'],
+          ['They ___ the system for months by launch.', ' will have been testing'],
+          ['By eight, I ___ on this task for hours.', ' will have been focusing'],
+          ['We ___ for two hours by the time it starts.', ' will have been waiting'],
+          ['He ___ in that role for five years by June.', ' will have been serving'],
+          ['By Friday, she ___ the plan for days.', ' will have been refining'],
+          ['They ___ together for a decade by next year.', ' will have been cooperating'],
+          ['By ten, I ___ for an hour.', ' will have been exercising'],
+          ['We ___ the area for weeks by then.', ' will have been exploring'],
+          ['He ___ on the call for two hours by five.', ' will have been talking'],
+          ['By tomorrow, she ___ on it for three days.', ' will have been working'],
+          ['They ___ for a solution all week by Sunday.', ' will have been searching'],
+          ['By midnight, I ___ for six hours.', ' will have been reading'],
+          ['We ___ the draft for days by deadline.', ' will have been editing'],
+          ['He ___ the car for ten years by next month.', ' will have been driving'],
+          ['By four, she ___ for five hours.', ' will have been teaching'],
+          ['They ___ the campaign for a month by then.', ' will have been running'],
+          ['By morning, it ___ for twelve hours.', ' will have been raining'],
+          ['We ___ the data for weeks by Friday.', ' will have been analyzing'],
+          ['He ___ for the team for three years by autumn.', ' will have been playing'],
+          ['By next week, I ___ on this for a month.', ' will have been practicing'],
+          ['By five, she ___ at the desk since nine.', ' will have been sitting'],
+          ['They ___ the project for six months by May.', ' will have been developing'],
+          ['By noon, we ___ for four hours.', ' will have been walking'],
+          ['He ___ the course for two terms by June.', ' will have been attending']
+        ]
+      };
+
+      const allFormPool = Array.from(
+        new Set(
+          Object.values(templates).flatMap(list => list.map(([, ans]) => ans.trim()))
+        )
+      );
+
+      const bank = {};
+      for (const [tenseId, list] of Object.entries(templates)) {
+        const tenseTitle = TENSE_NAME_BY_ID[tenseId] || tenseId;
+        bank[tenseId] = list.map(([sentence, correctRaw]) => {
+          const correct = correctRaw.trim();
+          const wrongPool = shuffleArray(allFormPool.filter(f => f !== correct));
+          return {
+            mode: 'tense',
+            tenseId,
+            en: sentence,
+            ipa: tenseTitle,
+            ru: correct,
+            distractors: wrongPool.slice(0, 3),
+            level: tenseId
+          };
+        });
+      }
+      return bank;
+    }
+
+    const TENSE_BANK = createTenseBank();
+
+    function getAllowedCountsForCategory(category, levelId) {
+      if (category === 'tenses' || TENSE_BANK[levelId] || levelId === 'MIXED') {
+        return TENSE_QUESTION_COUNTS;
+      }
+      return WORD_QUESTION_COUNTS;
+    }
+
+    function normalizeQuestionCount(cnt, category, levelId) {
+      const allowed = getAllowedCountsForCategory(category, levelId);
+      const numeric = Number(cnt);
+      return allowed.includes(numeric) ? numeric : allowed[1] || allowed[0];
+    }
+
     const STORAGE_KEY = 'word_rush_state_v1';
 
     function loadState() {
@@ -1083,7 +1543,8 @@
           return {
             invitedFriends: Number(parsed.invitedFriends) || 0,
             selectedLevel: parsed.selectedLevel || 'A1',
-            questionCount: QUESTION_COUNTS.includes(Number(parsed.questionCount)) ? Number(parsed.questionCount) : 10,
+            selectedTense: TENSES.some(t => t.id === parsed.selectedTense) ? parsed.selectedTense : 'PS',
+            questionCount: WORD_QUESTION_COUNTS.includes(Number(parsed.questionCount)) ? Number(parsed.questionCount) : 10,
             refCode: parsed.refCode || generateRefCode(),
             lastRoundWordsByLevel: parsed.lastRoundWordsByLevel && typeof parsed.lastRoundWordsByLevel === 'object'
               ? parsed.lastRoundWordsByLevel
@@ -1098,6 +1559,7 @@
       return {
         invitedFriends: 0,
         selectedLevel: 'A1',
+        selectedTense: 'PS',
         questionCount: 10,
         refCode: generateRefCode(),
         lastRoundWordsByLevel: {},
@@ -1117,6 +1579,7 @@
         localStorage.setItem(STORAGE_KEY, JSON.stringify({
           invitedFriends: state.invitedFriends,
           selectedLevel: state.selectedLevel,
+          selectedTense: state.selectedTense,
           questionCount: state.questionCount,
           refCode: state.refCode,
           lastRoundWordsByLevel: state.lastRoundWordsByLevel,
@@ -1129,6 +1592,8 @@
     const state = {
       ...loadState(),
       screen: 'home',
+      activeCategory: 'words', // 'words' | 'tenses'
+      isMistakesRound: false,
       questions: [],
       currentIndex: 0,
       score: 0,
@@ -1143,11 +1608,19 @@
     function findWordInBank(en, preferredLevel) {
       if (preferredLevel && WORD_BANK[preferredLevel]) {
         const found = WORD_BANK[preferredLevel].find(item => item.en === en);
-        if (found) return { ...found, level: preferredLevel };
+        if (found) return { ...found, mode: 'word', level: preferredLevel };
       }
       for (const [lvl, items] of Object.entries(WORD_BANK)) {
         const found = items.find(item => item.en === en);
-        if (found) return { ...found, level: lvl };
+        if (found) return { ...found, mode: 'word', level: lvl };
+      }
+      if (preferredLevel && TENSE_BANK[preferredLevel]) {
+        const found = TENSE_BANK[preferredLevel].find(item => item.en === en);
+        if (found) return { ...found, mode: 'tense', level: preferredLevel };
+      }
+      for (const [tId, items] of Object.entries(TENSE_BANK)) {
+        const found = items.find(item => item.en === en);
+        if (found) return { ...found, mode: 'tense', level: tId };
       }
       return null;
     }
@@ -1157,6 +1630,8 @@
       const exists = state.wrongWords.some(w => w.en === wordObj.en);
       if (!exists) {
         state.wrongWords.push({
+          mode: wordObj.mode || 'word',
+          tenseId: wordObj.tenseId || null,
           en: wordObj.en,
           ipa: wordObj.ipa,
           ru: wordObj.ru,
@@ -1182,6 +1657,10 @@
       if (levelId === MISTAKES_LEVEL_ID) {
         return state.wrongWords.length > 0;
       }
+      const tenseObj = TENSES.find(t => t.id === levelId);
+      if (tenseObj) {
+        return state.invitedFriends >= (tenseObj.requiredFriends || 0);
+      }
       const lvl = LEVELS.find(l => l.id === levelId);
       if (!lvl) return false;
       return state.invitedFriends >= lvl.requiredFriends;
@@ -1191,15 +1670,25 @@
       if (levelId === MISTAKES_LEVEL_ID) {
         return state.wrongWords.map(item => {
           const full = findWordInBank(item.en, item.level);
-          return full ? { ...full, level: item.level || full.level } : { ...item };
+          return full
+            ? { ...full, mode: item.mode || full.mode, level: item.level || full.level }
+            : { ...item };
         });
+      }
+      if (TENSE_BANK[levelId]) {
+        return TENSE_BANK[levelId].map(item => ({ ...item, mode: 'tense', tenseId: levelId, level: levelId }));
+      }
+      if (levelId === 'MIXED') {
+        return Object.entries(TENSE_BANK).flatMap(([tId, items]) =>
+          items.map(item => ({ ...item, mode: 'tense', tenseId: tId, level: tId }))
+        );
       }
       if (levelId === 'MIX') {
         return Object.entries(WORD_BANK).flatMap(([lvl, items]) =>
-          items.map(item => ({ ...item, level: lvl }))
+          items.map(item => ({ ...item, mode: 'word', level: lvl }))
         );
       }
-      return (WORD_BANK[levelId] || WORD_BANK.A1).map(item => ({ ...item, level: levelId }));
+      return (WORD_BANK[levelId] || WORD_BANK.A1).map(item => ({ ...item, mode: 'word', level: levelId }));
     }
 
     function shuffleArray(arr) {
@@ -1214,7 +1703,7 @@
     function buildQuestions(levelId, count) {
       const pool = getPoolForLevel(levelId);
 
-      // В режиме ошибок тестируем все накопленные неправильные слова
+      // В режиме ошибок тестируем все накопленные неправильные ответы (слова + времена)
       if (levelId === MISTAKES_LEVEL_ID) {
         const mistakesList = shuffleArray(pool);
         const letters = ['A', 'B', 'C', 'D'];
@@ -1227,6 +1716,8 @@
             isCorrect: text === wordObj.ru
           }));
           return {
+            mode: wordObj.mode || 'word',
+            tenseId: wordObj.tenseId || null,
             en: wordObj.en,
             ipa: wordObj.ipa,
             ru: wordObj.ru,
@@ -1299,7 +1790,7 @@
 
       const finalWords = shuffleArray(chosenWords).slice(0, count);
 
-      // Сохраняем слова текущего раунда для следующего повтора (20%) и обновляем список увиденных
+      // Сохраняем элементы текущего раунда для следующего повтора (20%) и обновляем список увиденных
       const roundEnList = finalWords.map(w => w.en);
       state.lastRoundWordsByLevel[levelId] = roundEnList;
       roundEnList.forEach(en => seenWords.add(en));
@@ -1320,6 +1811,8 @@
           isCorrect: text === wordObj.ru
         }));
         return {
+          mode: wordObj.mode || 'word',
+          tenseId: wordObj.tenseId || null,
           en: wordObj.en,
           ipa: wordObj.ipa,
           ru: wordObj.ru,
@@ -1342,10 +1835,10 @@
     }
 
     function renderLogoHeader(compact = false) {
-      const iconSize = compact ? 'w-8 h-8' : 'w-11 h-11';
-      const titleClass = compact ? 'text-lg' : 'text-2xl';
+      const iconSize = compact ? 'w-6 h-6' : 'w-8 h-8';
+      const titleClass = compact ? 'text-base' : 'text-xl';
       return `
-        <div class="flex items-center justify-center ${compact ? 'gap-2' : 'gap-2.5'} select-none">
+        <div class="flex items-center justify-center ${compact ? 'gap-1.5' : 'gap-2'} select-none">
           <div class="logo-badge ${iconSize} flex items-center justify-center shrink-0 overflow-hidden">
             <svg viewBox="0 0 64 64" class="w-full h-full p-1" fill="none" xmlns="http://www.w3.org/2000/svg">
               <circle cx="32" cy="32" r="27" stroke="#3b82f6" stroke-opacity="0.45" stroke-width="2" />
@@ -1370,13 +1863,18 @@
 
     function render() {
       const root = document.getElementById('app');
-      if (state.screen === 'home') {
-        root.innerHTML = renderHome();
-      } else if (state.screen === 'quiz') {
-        root.innerHTML = renderQuiz();
-        startQuestionTimer();
-      } else if (state.screen === 'result') {
-        root.innerHTML = renderResult();
+      if (!root) return;
+      try {
+        if (state.screen === 'home') {
+          root.innerHTML = renderHome();
+        } else if (state.screen === 'quiz') {
+          root.innerHTML = renderQuiz();
+          startQuestionTimer();
+        } else if (state.screen === 'result') {
+          root.innerHTML = renderResult();
+        }
+      } catch (err) {
+        root.innerHTML = `<div class="p-4 text-sm text-rose-300">Ошибка отрисовки: ${err.message}</div>`;
       }
     }
 
@@ -1384,17 +1882,20 @@
       const mistakesCount = state.wrongWords.length;
       const mistakesUnlocked = mistakesCount > 0;
       const isMistakesSelected = state.selectedLevel === MISTAKES_LEVEL_ID && mistakesUnlocked;
+      const isTensesTab = state.activeCategory === 'tenses';
+      const activeCounts = getAllowedCountsForCategory(state.activeCategory, state.selectedLevel);
+      const effectiveCount = normalizeQuestionCount(state.questionCount, state.activeCategory, state.selectedLevel);
 
       const levelCardsHtml = LEVELS.map((lvl) => {
         const unlocked = isLevelUnlocked(lvl.id);
-        const isSelected = state.selectedLevel === lvl.id && unlocked;
+        const isSelected = !isTensesTab && state.selectedLevel === lvl.id && unlocked;
         const isMix = lvl.id === 'MIX';
 
         let rightBadge = '';
         if (!unlocked) {
           rightBadge = `
             <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-slate-800/90 border border-slate-700/70 text-[10px] font-bold text-amber-300 self-start shrink-0">
-              <span>🔒</span>
+              <span>👥</span>
               <span>${state.invitedFriends}/${lvl.requiredFriends}</span>
             </span>
           `;
@@ -1412,30 +1913,65 @@
           <button
             type="button"
             onclick="handleLevelClick('${lvl.id}')"
-            class="level-card ${isSelected ? 'selected' : ''} ${!unlocked ? 'locked' : ''} ${isMix ? 'col-span-2' : ''} rounded-2xl px-4 py-3 text-left flex flex-col gap-1 w-full"
+            class="level-card ${isSelected ? 'selected' : ''} ${!unlocked ? 'locked' : ''} ${isMix ? 'col-span-2' : ''} rounded-2xl px-3.5 py-3 text-left flex items-start justify-between gap-2"
           >
-            <div class="flex items-center justify-between gap-2 w-full">
-              <div class="font-extrabold ${isMix ? 'text-lg' : 'text-xl'} tracking-tight ${unlocked ? 'text-white' : 'text-slate-300'} leading-tight">
-                ${lvl.title}
-              </div>
-              ${rightBadge}
+            <div class="min-w-0">
+              <div class="text-base font-extrabold text-white leading-tight">${lvl.title}</div>
+              <div class="text-xs text-slate-400 font-medium mt-0.5 truncate">${lvl.subtitle}</div>
             </div>
-            <div class="text-xs ${unlocked ? 'text-slate-400' : 'text-slate-500'} leading-snug">
-              ${lvl.subtitle}
-            </div>
+            ${rightBadge}
           </button>
         `;
       }).join('');
 
-      const countButtonsHtml = QUESTION_COUNTS.map((cnt) => {
-        const active = state.questionCount === cnt;
+      const tenseCardsHtml = TENSES.map((t) => {
+        const unlocked = isLevelUnlocked(t.id);
+        const isSelected = isTensesTab && state.selectedTense === t.id && unlocked;
+        const isMixed = t.id === 'MIXED';
+        const reqFriends = t.requiredFriends || 0;
+
+        let rightBadge = '';
+        if (!unlocked) {
+          rightBadge = `
+            <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-slate-800/90 border border-slate-700/70 text-[10px] font-bold text-amber-300 self-start shrink-0">
+              <span>👥</span>
+              <span>${state.invitedFriends}/${reqFriends}</span>
+            </span>
+          `;
+        } else if (isSelected) {
+          rightBadge = `
+            <span class="w-5 h-5 rounded-full bg-lime-400 text-[#071018] flex items-center justify-center text-[11px] font-black self-start shrink-0">✓</span>
+          `;
+        } else {
+          rightBadge = `
+            <span class="w-2 h-2 rounded-full bg-slate-600 mt-1 shrink-0"></span>
+          `;
+        }
+
+        return `
+          <button
+            type="button"
+            onclick="handleTenseClick('${t.id}')"
+            class="level-card ${isSelected ? 'selected' : ''} ${!unlocked ? 'locked' : ''} ${isMixed ? 'col-span-2' : ''} rounded-2xl px-3.5 py-3 text-left flex items-start justify-between gap-2"
+          >
+            <div class="min-w-0">
+              <div class="text-sm font-extrabold text-white leading-tight truncate">${t.title}</div>
+              <div class="text-[11px] text-slate-400 font-medium mt-0.5 truncate">${t.subtitle}</div>
+            </div>
+            ${rightBadge}
+          </button>
+        `;
+      }).join('');
+
+      const countsHtml = activeCounts.map((cnt) => {
+        const active = effectiveCount === cnt;
         return `
           <button
             type="button"
             onclick="selectQuestionCount(${cnt})"
-            class="py-2.5 rounded-xl text-sm font-extrabold transition ${
+            class="py-2.5 rounded-xl text-xs font-extrabold transition ${
               active
-                ? 'bg-blue-500 text-white shadow-md shadow-blue-500/25'
+                ? 'bg-blue-600 text-white shadow-lg shadow-blue-600/30'
                 : 'bg-[#111827] text-slate-300 border border-slate-800 hover:border-slate-700'
             }"
           >
@@ -1444,102 +1980,218 @@
         `;
       }).join('');
 
-      const mistakesSectionHtml = `
-        <div class="mb-4">
-          <div class="flex items-center justify-between mb-2 px-0.5">
-            <span class="text-xs font-extrabold tracking-wider uppercase text-slate-400">Ошибки</span>
-            <span class="text-xs font-extrabold ${mistakesCount > 0 ? 'text-rose-400' : 'text-slate-500'}">${mistakesCount}</span>
-          </div>
-          <button
-            type="button"
-            onclick="handleLevelClick('${MISTAKES_LEVEL_ID}')"
-            class="level-card ${isMistakesSelected ? 'selected' : ''} ${!mistakesUnlocked ? 'locked opacity-80' : ''} rounded-2xl px-4 py-3 text-left flex items-center justify-between gap-3 w-full"
-          >
-            <div class="min-w-0">
-              <div class="font-extrabold text-base tracking-tight ${mistakesUnlocked ? 'text-white' : 'text-slate-400'} leading-tight">
-                Работа над ошибками
-              </div>
-              <div class="text-xs ${mistakesUnlocked ? 'text-slate-400' : 'text-slate-500'} leading-snug mt-0.5">
-                ${mistakesUnlocked ? 'Повтор слов, в которых ты ошибся' : 'Ошибок пока нет — так держать!'}
-              </div>
-            </div>
-            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl ${mistakesCount > 0 ? 'bg-rose-500/15 border border-rose-500/35 text-rose-300' : 'bg-slate-800/90 border border-slate-700/70 text-slate-400'} text-xs font-extrabold shrink-0">
-              <span>${mistakesCount}</span>
-            </span>
-          </button>
-        </div>
-      `;
+      const countsGridClass = activeCounts.length === 3 ? 'grid-cols-3 gap-2' : 'grid-cols-6 gap-1.5';
+
+      const mistakesSubtext = mistakesUnlocked
+        ? `Повтор всех накопленных ошибок (${mistakesCount})`
+        : 'Ошибок пока нет — так держать!';
+
+      const startButtonText = isMistakesSelected
+        ? `РАБОТА НАД ОШИБКАМИ (${mistakesCount}) →`
+        : 'НАЧАТЬ РАУНД →';
 
       return `
-        <div class="flex-1 flex flex-col justify-start px-4 pt-3 safe-bottom">
-          <div>
-            <!-- Верхняя панель -->
-            <div class="flex items-center justify-end mb-2.5">
+        <div class="flex-1 flex flex-col justify-between px-4 pt-2 pb-4 safe-bottom min-h-screen">
+          <div class="space-y-4">
+            <!-- Шапка -->
+            <div class="flex items-center justify-between">
+              ${renderLogoHeader(false)}
               <button
                 type="button"
-                onclick="openInviteModal()"
-                class="px-3.5 py-1.5 rounded-full bg-slate-800/85 border border-slate-700/70 hover:border-lime-400/40 flex items-center justify-center text-xs font-bold text-slate-200 transition"
+                class="px-3 py-1.5 rounded-full bg-[#111827] border border-slate-800 text-xs font-bold text-slate-300 cursor-default"
               >
-                <span>Друзья: <span class="text-lime-400">${state.invitedFriends}</span></span>
+                👥 ${state.invitedFriends}
               </button>
             </div>
 
-            <!-- Логотип и слоган -->
-            <div class="text-center mb-5">
-              ${renderLogoHeader(false)}
-              <p class="text-sm text-slate-400 mt-4">
-                Каждый раунд делает твой английский сильнее
-              </p>
+            <!-- Переключатель режима: Слова или 12 Времён -->
+            <div class="grid grid-cols-2 gap-2 p-1 rounded-2xl bg-[#111827]/90 border border-slate-800/90">
+              <button
+                type="button"
+                onclick="switchCategory('words')"
+                class="py-2 rounded-xl text-xs font-extrabold transition ${
+                  !isTensesTab ? 'bg-blue-600 text-white shadow' : 'text-slate-400 hover:text-white'
+                }"
+              >
+                СЛОВА (A1–C2)
+              </button>
+              <button
+                type="button"
+                onclick="switchCategory('tenses')"
+                class="py-2 rounded-xl text-xs font-extrabold transition ${
+                  isTensesTab ? 'bg-blue-600 text-white shadow' : 'text-slate-400 hover:text-white'
+                }"
+              >
+                ВРЕМЕНА (12)
+              </button>
             </div>
 
-            <!-- Выбор уровня -->
-            <div class="mb-3">
-              <div class="flex items-center justify-between mb-2 px-0.5">
-                <span class="text-xs font-extrabold tracking-wider uppercase text-slate-400">Уровень слов</span>
-                <button
-                  type="button"
-                  onclick="openInviteModal()"
-                  class="text-xs font-bold text-blue-400 hover:text-blue-300 transition"
-                >
-                  Как открыть уровни?
-                </button>
+            <!-- Заголовок выбора -->
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">
+                  ${isTensesTab ? 'ВЫБЕРИ ВРЕМЯ' : 'УРОВЕНЬ СЛОВ'}
+                </span>
+                ${!isTensesTab ? `
+                  <button
+                    type="button"
+                    onclick="openInviteModal()"
+                    class="text-[11px] font-bold text-blue-400 hover:text-blue-300"
+                  >
+                    Как открыть уровни?
+                  </button>
+                ` : ''}
               </div>
-              <div class="grid grid-cols-2 gap-2">
-                ${levelCardsHtml}
+
+              <!-- Сетка отделов (слова или 12 времён) -->
+              <div class="grid grid-cols-2 gap-2.5">
+                ${isTensesTab ? tenseCardsHtml : levelCardsHtml}
               </div>
             </div>
 
-            <!-- Отдел неправильных ответов -->
-            ${mistakesSectionHtml}
+            <!-- Единый отдел работы над ошибками -->
+            <button
+              type="button"
+              onclick="startMistakesRound()"
+              class="level-card ${isMistakesSelected ? 'selected' : ''} ${!mistakesUnlocked ? 'locked opacity-65 saturate-50 bg-slate-900/75 border-slate-800/80' : ''} w-full rounded-2xl px-3.5 py-3 text-left flex items-center justify-between gap-3"
+            >
+              <div class="min-w-0">
+                <div class="text-sm font-extrabold ${mistakesUnlocked ? 'text-white' : 'text-slate-400'} leading-tight">Работа над ошибками</div>
+                <div class="text-[11px] text-slate-400 font-medium mt-0.5 truncate">${mistakesSubtext}</div>
+              </div>
+              <span class="w-7 h-7 rounded-full ${mistakesCount > 0 ? 'bg-rose-500/20 border border-rose-400/50 text-rose-300' : 'bg-slate-800/90 border border-slate-700/60 text-slate-500'} text-xs font-black flex items-center justify-center shrink-0">
+                ${mistakesCount}
+              </span>
+            </button>
 
             <!-- Выбор количества вопросов -->
-            <div class="mb-7">
-              <div class="flex items-center justify-between mb-2 px-0.5">
-                <span class="text-xs font-extrabold tracking-wider uppercase text-slate-400">Количество вопросов</span>
+            <div>
+              <div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 mb-2">
+                КОЛИЧЕСТВО ВОПРОСОВ
               </div>
-              <div class="grid grid-cols-6 gap-1.5">
-                ${countButtonsHtml}
+              <div class="grid ${countsGridClass}">
+                ${countsHtml}
               </div>
             </div>
-          </div>
 
-          <!-- Нижние кнопки -->
-          <div class="space-y-2.5 pt-1">
+            <!-- Кнопка старта -->
             <button
               type="button"
               onclick="startRound()"
-              class="w-full py-4 rounded-2xl btn-primary-gradient font-extrabold text-base tracking-wide flex items-center justify-center gap-2"
+              class="w-full py-3.5 rounded-2xl btn-primary-gradient font-extrabold text-sm tracking-wide transition"
             >
-              <span>НАЧАТЬ РАУНД</span>
-              <span>→</span>
+              ${startButtonText}
             </button>
+          </div>
+          <div class="h-2"></div>
+        </div>
+      `;
+    }
 
+    function renderResult() {
+      const total = state.questions.length;
+      const accuracy = total > 0 ? Math.round((state.score / total) * 100) : 0;
+      const isMistakesMode = Boolean(state.isMistakesRound);
+      const { emoji, headline, motivation } = getHeadlineAndMotivation(state.score, total);
+      const randomQuote = MISTAKE_QUOTES[Math.floor(Math.random() * MISTAKE_QUOTES.length)];
+
+      const headerBlockHtml = isMistakesMode
+        ? `
+          <div class="mb-3 max-w-xs mx-auto">
+            <p class="text-sm text-slate-200 italic leading-snug">«${randomQuote.text}»</p>
+            <p class="text-xs font-bold text-lime-400 mt-1.5">${randomQuote.author}</p>
+          </div>
+        `
+        : `
+          <div class="text-3xl leading-none mb-1.5">${emoji}</div>
+          <div class="text-xl font-extrabold text-white tracking-tight leading-snug">
+            ${headline}
+          </div>
+          <p class="text-sm text-slate-400 leading-snug mt-1 mb-3 max-w-xs mx-auto">
+            ${motivation}
+          </p>
+        `;
+
+      const wordsHtml = state.history.map((item) => {
+        const cardStyle = item.isCorrect
+          ? 'bg-[#0b231d] border-emerald-500/45'
+          : 'bg-[#260e19] border-rose-500/45';
+
+        const statusDot = item.isCorrect
+          ? `<span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>`
+          : `<span class="w-2 h-2 rounded-full bg-rose-400 shrink-0"></span>`;
+
+        return `
+          <div class="rounded-2xl ${cardStyle} border px-3.5 py-2.5 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              ${statusDot}
+              <span class="text-sm font-bold text-white truncate">${item.en}</span>
+            </div>
+            <span class="text-xs font-extrabold ${item.isCorrect ? 'text-emerald-300' : 'text-rose-300'} shrink-0">
+              ${item.timedOut ? 'Время вышло' : item.ru}
+            </span>
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <div class="flex-1 flex flex-col justify-between px-4 pt-3 safe-bottom min-h-screen">
+          <div>
+            <!-- Верхняя панель с логотипом и выходом -->
+            <div class="flex items-center justify-between mb-6">
+              <button
+                type="button"
+                onclick="closeMiniApp()"
+                class="w-9 h-9 rounded-full bg-slate-800/90 hover:bg-slate-800 border border-slate-700/70 flex items-center justify-center text-slate-300 text-sm font-bold transition"
+                aria-label="Закрыть"
+              >
+                ✕
+              </button>
+              ${renderLogoHeader(true)}
+              <div class="w-9"></div>
+            </div>
+
+            <!-- Карточка итогов -->
+            <div class="rounded-3xl bg-[#111827]/95 border border-slate-800/90 px-4 py-6 mb-4 text-center shadow-xl">
+              ${headerBlockHtml}
+
+              <div class="grid grid-cols-2 gap-2.5 mt-4">
+                <div class="rounded-2xl bg-[#0b101b] border border-slate-800/90 p-3">
+                  <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Правильно</div>
+                  <div class="text-2xl font-black tracking-tight">
+                    <span class="text-lime-400">${state.score}</span><span class="text-slate-500">/${total}</span>
+                  </div>
+                </div>
+                <div class="rounded-2xl bg-[#0b101b] border border-slate-800/90 p-3">
+                  <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Точность</div>
+                  <div class="text-2xl font-black tracking-tight ${accuracy >= 50 ? 'text-emerald-400' : 'text-rose-400'}">
+                    ${accuracy}%
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- История слов / предложений раунда -->
+            <div class="space-y-2 mb-5 max-h-60 overflow-y-auto pr-0.5">
+              ${wordsHtml}
+            </div>
+          </div>
+
+          <!-- Кнопки после раунда -->
+          <div class="space-y-2.5">
             <button
               type="button"
-              onclick="shareInviteLink()"
-              class="w-full py-3 rounded-2xl bg-[#111827]/90 hover:bg-[#172033] border border-slate-800 text-sm font-bold text-slate-200 flex items-center justify-center gap-2 transition"
+              onclick="${isMistakesMode ? 'startMistakesRound()' : 'startRound()'}"
+              class="w-full py-3.5 rounded-2xl btn-primary-gradient font-extrabold text-sm tracking-wide transition"
             >
-              <span>Пригласить друзей</span>
+              ${isMistakesMode && state.wrongWords.length === 0 ? 'НОВЫЙ РАУНД (A1)' : 'СЫГРАТЬ ЕЩЁ РАЗ'}
+            </button>
+            <button
+              type="button"
+              onclick="quitToHome()"
+              class="w-full py-3 rounded-2xl bg-[#111827] hover:bg-[#172033] border border-slate-800 text-sm font-bold text-slate-200 transition"
+            >
+              В МЕНЮ
             </button>
           </div>
         </div>
@@ -1548,20 +2200,25 @@
 
     function renderQuiz() {
       const q = state.questions[state.currentIndex];
-      const total = state.questions.length;
-      const currentNum = state.currentIndex + 1;
+      if (!q) {
+        state.screen = 'home';
+        return renderHome();
+      }
 
       const optionsHtml = q.options.map((opt) => {
         let extraClass = '';
-        let rightIcon = '';
+        let badgeHtml = `<span class="w-6 h-6 rounded-lg bg-slate-800 text-slate-300 text-xs font-extrabold flex items-center justify-center shrink-0">${opt.key}</span>`;
+        let rightTag = '';
 
         if (state.answered) {
           if (opt.isCorrect) {
             extraClass = 'correct';
-            rightIcon = `<span class="text-emerald-400 font-black text-base">✓</span>`;
-          } else if (opt.key === state.selectedOptionKey && !state.timedOut) {
+            badgeHtml = `<span class="w-6 h-6 rounded-lg bg-emerald-500 text-slate-950 text-xs font-black flex items-center justify-center shrink-0">✓</span>`;
+            rightTag = `<span class="text-xs font-extrabold text-emerald-300 shrink-0">✓ ${opt.text}</span>`;
+          } else if (opt.key === state.selectedOptionKey) {
             extraClass = 'wrong';
-            rightIcon = `<span class="text-rose-400 font-black text-base">✕</span>`;
+            badgeHtml = `<span class="w-6 h-6 rounded-lg bg-rose-500 text-white text-xs font-black flex items-center justify-center shrink-0">✕</span>`;
+            rightTag = `<span class="text-xs font-bold text-rose-300 shrink-0">${opt.text}</span>`;
           } else {
             extraClass = 'dimmed';
           }
@@ -1572,72 +2229,129 @@
             type="button"
             ${state.answered ? 'disabled' : ''}
             onclick="selectAnswer('${opt.key}')"
-            class="option-btn ${extraClass} w-full rounded-2xl px-4 py-3.5 flex items-center justify-between gap-3 text-left"
+            class="option-btn ${extraClass} w-full rounded-2xl px-3.5 py-3 text-left flex items-center justify-between gap-3"
           >
             <div class="flex items-center gap-3 min-w-0">
-              <span class="w-8 h-8 rounded-lg bg-slate-800/90 border border-slate-700/70 flex items-center justify-center text-sm font-extrabold text-slate-300 shrink-0">
-                ${opt.key}
-              </span>
-              <span class="font-bold text-base text-white truncate">${opt.text}</span>
+              ${badgeHtml}
+              <span class="text-sm font-bold text-white truncate">${opt.text}</span>
             </div>
-            ${rightIcon}
+            ${rightTag}
           </button>
         `;
       }).join('');
 
-      const timeoutBanner = state.timedOut
+      const isSentenceMode = q.mode === 'tense';
+      const filledSentence = isSentenceMode && state.answered
+        ? q.en.replace('___', `<span class="underline decoration-emerald-400 text-emerald-300 font-extrabold">${q.ru}</span>`)
+        : q.en;
+      const promptLabel = isSentenceMode
+        ? `${q.ipa || 'ГЛАГОЛ'}`
+        : `УРОВЕНЬ ${q.level || state.selectedLevel}`;
+      const wordClass = isSentenceMode
+        ? 'text-xl sm:text-2xl font-bold text-white leading-snug mb-1.5'
+        : 'text-3xl font-extrabold text-white tracking-tight leading-tight mb-1';
+      const subClass = isSentenceMode
+        ? 'text-xs font-bold text-lime-400/90 h-5 flex items-center justify-center'
+        : 'text-sm text-slate-400 font-medium h-5 flex items-center justify-center';
+
+      const nextButtonHtml = isSentenceMode && state.answered
         ? `
-          <div class="mt-2.5 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-500/15 border border-rose-500/40 text-rose-300 text-xs font-bold">
-            <span>⏱</span>
-            <span>Время вышло!</span>
-          </div>
+          <button
+            type="button"
+            onclick="advanceToNextQuestion()"
+            class="w-full mt-4 py-3.5 rounded-2xl btn-primary-gradient font-extrabold text-sm tracking-wide transition animate-pop"
+          >
+            ${state.currentIndex + 1 < state.questions.length ? 'ДАЛЬШЕ →' : 'ЗАВЕРШИТЬ →'}
+          </button>
         `
         : '';
 
-      return `
-        <div class="flex-1 flex flex-col justify-start px-4 pt-3 safe-bottom">
-          <!-- Верхняя панель -->
-          <div class="flex items-center justify-between mb-2.5">
+      const topBarHtml = isSentenceMode
+        ? `
+          <div class="flex items-center justify-between gap-2 mb-5">
+            <button
+              type="button"
+              onclick="quitToHome()"
+              class="w-9 h-9 rounded-full bg-slate-800/90 hover:bg-slate-800 border border-slate-700/70 flex items-center justify-center text-slate-300 text-sm font-bold transition"
+              aria-label="Назад"
+            >
+              ←
+            </button>
+
             <div class="flex items-center gap-2">
-              <span class="text-sm font-extrabold text-slate-300">
-                ${currentNum} / ${total}
+              <span class="px-2.5 py-1 rounded-full bg-slate-800/90 border border-slate-700/70 text-xs font-extrabold text-slate-200">
+                ${state.currentIndex + 1} / ${state.questions.length}
+              </span>
+              <span class="px-2.5 py-1 rounded-full bg-lime-400/15 border border-lime-400/35 text-xs font-extrabold text-lime-300">
+                ✓ ${state.score}
               </span>
             </div>
+          </div>
+        `
+        : `
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <button
+              type="button"
+              onclick="quitToHome()"
+              class="w-9 h-9 rounded-full bg-slate-800/90 hover:bg-slate-800 border border-slate-700/70 flex items-center justify-center text-slate-300 text-sm font-bold transition"
+              aria-label="Назад"
+            >
+              ←
+            </button>
 
-            <div class="px-3 py-1 rounded-full bg-slate-800/85 border border-slate-700/60 text-sm font-extrabold text-emerald-400">
-              ✓ ${state.score}
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-1 rounded-full bg-slate-800/90 border border-slate-700/70 text-xs font-extrabold text-slate-200">
+                ${state.currentIndex + 1} / ${state.questions.length}
+              </span>
+              <span class="px-2.5 py-1 rounded-full bg-lime-400/15 border border-lime-400/35 text-xs font-extrabold text-lime-300">
+                ✓ ${state.score}
+              </span>
             </div>
           </div>
 
-          <!-- Линия таймера -->
-          <div class="w-full h-2.5 rounded-full bg-slate-800/90 overflow-hidden mb-4">
-            <div id="timer-bar" class="timer-bar-fill h-full w-full bg-blue-500 rounded-full"></div>
+          <!-- Полоса таймера -->
+          <div class="w-full h-2 rounded-full bg-slate-800/90 overflow-hidden mb-5">
+            <div id="timer-bar" class="timer-bar-fill h-full rounded-full" style="width: 100%; background-color: #3b82f6;"></div>
+          </div>
+        `;
+
+      return `
+        <div class="flex-1 flex flex-col justify-between px-4 pt-3 safe-bottom min-h-screen">
+          <!-- Верхняя шапка квиза -->
+          <div>
+            ${topBarHtml}
           </div>
 
-          <!-- Карточка слова -->
-          <div class="rounded-3xl bg-[#111827]/95 border border-slate-800 px-5 py-6 text-center mb-5 shadow-lg">
-            <div class="inline-block px-3 py-0.5 rounded-full bg-slate-800/90 border border-slate-700/60 text-xs font-extrabold tracking-wider text-slate-300 mb-3">
-              ${q.level}
+          <!-- Карточка слова или предложения с пропуском -->
+          <div class="my-auto">
+            <div class="rounded-3xl bg-[#111827]/95 border border-slate-800/90 px-5 py-7 mb-5 text-center shadow-xl">
+              <div class="text-[11px] font-extrabold uppercase tracking-widest text-blue-400 mb-2">
+                ${promptLabel}
+              </div>
+              <div class="${wordClass}">
+                ${filledSentence}
+              </div>
+              ${isSentenceMode ? '' : `<div class="${subClass}">${q.ipa}</div>`}
             </div>
-            <div class="text-4xl font-extrabold text-white tracking-tight">
-              ${q.en}
+
+            <!-- Варианты ответа -->
+            <div class="space-y-2.5">
+              ${optionsHtml}
             </div>
-            <div class="text-base text-slate-400 font-medium mt-1">
-              ${q.ipa}
-            </div>
-            ${timeoutBanner}
+            ${nextButtonHtml}
           </div>
 
-          <!-- Варианты ответа -->
-          <div class="space-y-2.5">
-            ${optionsHtml}
-          </div>
+          <div class="h-3"></div>
         </div>
       `;
     }
 
     function startQuestionTimer() {
       clearTimers();
+      const currentQ = state.questions[state.currentIndex];
+      if (!currentQ || currentQ.mode === 'tense') {
+        return;
+      }
       state.questionStartTime = performance.now();
 
       const step = (now) => {
@@ -1668,6 +2382,43 @@
       state.timerRaf = requestAnimationFrame(step);
     }
 
+    function selectAnswer(optionKey) {
+      if (state.answered) return;
+      clearTimers();
+
+      const q = state.questions[state.currentIndex];
+      if (!q) return;
+
+      const chosen = q.options.find(opt => opt.key === optionKey);
+      if (!chosen) return;
+
+      state.answered = true;
+      state.timedOut = false;
+      state.selectedOptionKey = optionKey;
+
+      if (chosen.isCorrect) {
+        state.score += 1;
+        if (state.isMistakesRound) {
+          removeWrongWord(q.en);
+        }
+      } else {
+        addWrongWord(q);
+      }
+
+      state.history.push({
+        en: q.en,
+        ru: q.ru,
+        level: q.level,
+        isCorrect: Boolean(chosen.isCorrect),
+        timedOut: false
+      });
+
+      render();
+      if (q.mode !== 'tense') {
+        scheduleNextQuestion();
+      }
+    }
+
     function handleTimeout() {
       if (state.answered) return;
       clearTimers();
@@ -1686,51 +2437,28 @@
       });
 
       render();
-      scheduleNextQuestion();
+      if (q.mode !== 'tense') {
+        scheduleNextQuestion();
+      }
     }
 
-    function selectAnswer(optionKey) {
-      if (state.answered || state.screen !== 'quiz') return;
+    function advanceToNextQuestion() {
       clearTimers();
-      state.answered = true;
-      state.timedOut = false;
-      state.selectedOptionKey = optionKey;
-
-      const q = state.questions[state.currentIndex];
-      const chosen = q.options.find(o => o.key === optionKey);
-      const isCorrect = Boolean(chosen && chosen.isCorrect);
-
-      if (isCorrect) {
-        state.score += 1;
-        removeWrongWord(q.en);
+      if (state.currentIndex + 1 < state.questions.length) {
+        state.currentIndex += 1;
+        state.answered = false;
+        state.timedOut = false;
+        state.selectedOptionKey = null;
+        render();
       } else {
-        addWrongWord(q);
+        state.screen = 'result';
+        render();
       }
-
-      state.history.push({
-        en: q.en,
-        ru: q.ru,
-        level: q.level,
-        isCorrect,
-        timedOut: false
-      });
-
-      render();
-      scheduleNextQuestion();
     }
 
     function scheduleNextQuestion() {
       state.advanceTimeout = setTimeout(() => {
-        if (state.currentIndex + 1 < state.questions.length) {
-          state.currentIndex += 1;
-          state.answered = false;
-          state.timedOut = false;
-          state.selectedOptionKey = null;
-          render();
-        } else {
-          state.screen = 'result';
-          render();
-        }
+        advanceToNextQuestion();
       }, 950);
     }
 
@@ -1757,6 +2485,13 @@
           motivation: 'Ты уже уверенно узнаёшь большую часть слов. Ещё пару раундов — и будет максимум.'
         };
       }
+      if (score === total && total > 0) {
+        return {
+          emoji: '🏆',
+          headline: 'Максимум!',
+          motivation: 'Идеальный результат — все ответы верные! Можешь закрепить успех или перейти дальше.'
+        };
+      }
       return {
         emoji: '🏆',
         headline: 'Почти максимум!',
@@ -1764,100 +2499,42 @@
       };
     }
 
-    function renderResult() {
-      const total = state.questions.length;
-      const accuracy = total > 0 ? Math.round((state.score / total) * 100) : 0;
-      const { emoji, headline, motivation } = getHeadlineAndMotivation(state.score, total);
+    function switchCategory(category) {
+      if (category === 'words' || category === 'tenses') {
+        state.activeCategory = category;
+        const levelForCount = category === 'tenses' ? state.selectedTense : state.selectedLevel;
+        state.questionCount = normalizeQuestionCount(state.questionCount, category, levelForCount);
+        saveState();
+        render();
+      }
+    }
 
-      const wordsHtml = state.history.map((item) => {
-        const cardStyle = item.isCorrect
-          ? 'bg-[#0b231d] border-emerald-500/45'
-          : 'bg-[#260e19] border-rose-500/45';
-
-        const statusDot = item.isCorrect
-          ? `<span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>`
-          : `<span class="w-2 h-2 rounded-full bg-rose-400 shrink-0"></span>`;
-
-        return `
-          <div class="rounded-2xl border ${cardStyle} px-4 py-2.5 flex items-center justify-between gap-2.5">
-            <div class="flex items-center gap-2.5 min-w-0">
-              ${statusDot}
-              <span class="font-extrabold text-base text-white truncate">${item.en}</span>
-            </div>
-            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-emerald-500/15 border border-emerald-400/35 text-emerald-300 text-sm font-bold shrink-0">
-              <span class="text-xs font-black">✓</span>
-              <span>${item.ru}</span>
-            </div>
-          </div>
-        `;
-      }).join('');
-
-      return `
-        <div class="flex-1 flex flex-col justify-start px-4 pt-2.5 safe-bottom min-h-screen">
-          <!-- Верхняя шапка -->
-          <div class="flex items-center justify-center mb-2">
-            ${renderLogoHeader(true)}
-          </div>
-
-          <!-- Карточка итогов в прежнем стиле -->
-          <div class="rounded-3xl bg-[#111827]/95 border border-slate-800 p-4 mb-3 text-center">
-            <div class="text-3xl leading-none mb-1.5">${emoji}</div>
-            <div class="text-xl font-extrabold text-white tracking-tight leading-snug">
-              ${headline}
-            </div>
-            <p class="text-sm text-slate-400 leading-snug mt-1 mb-3 max-w-xs mx-auto">
-              ${motivation}
-            </p>
-
-            <div class="grid grid-cols-2 gap-2.5">
-              <div class="rounded-2xl bg-[#0b101b]/90 border border-slate-800/90 py-2.5 px-3">
-                <div class="text-xs font-semibold text-slate-400">Правильно</div>
-                <div class="text-2xl font-black leading-tight mt-0.5">
-                  <span class="text-lime-400">${state.score}</span><span class="text-slate-500">/${total}</span>
-                </div>
-              </div>
-              <div class="rounded-2xl bg-[#0b101b]/90 border border-slate-800/90 py-2.5 px-3">
-                <div class="text-xs font-semibold text-slate-400">Точность</div>
-                <div class="text-2xl font-black leading-tight mt-0.5 ${accuracy >= 50 ? 'text-emerald-400' : 'text-rose-400'}">
-                  ${accuracy}%
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Область слов -->
-          <div class="max-h-[38vh] overflow-y-auto space-y-2 pr-0.5 mb-3">
-            ${wordsHtml}
-          </div>
-
-          <!-- Кнопки под словами -->
-          <div class="flex flex-col gap-2.5 pt-0.5 shrink-0">
-            <button
-              type="button"
-              onclick="startRound()"
-              class="w-full py-4 rounded-2xl btn-primary-gradient text-base font-extrabold tracking-wide"
-            >
-              СЫГРАТЬ ЕЩЁ РАЗ
-            </button>
-            <button
-              type="button"
-              onclick="quitToHome()"
-              class="w-full py-4 rounded-2xl bg-slate-800/90 hover:bg-slate-800 border border-slate-700/70 text-base font-extrabold text-slate-200 transition"
-            >
-              В МЕНЮ
-            </button>
-          </div>
-        </div>
-      `;
+    function handleTenseClick(tenseId) {
+      if (!isLevelUnlocked(tenseId)) {
+        openInviteModal();
+        return;
+      }
+      state.activeCategory = 'tenses';
+      state.selectedTense = tenseId;
+      state.selectedLevel = tenseId;
+      state.questionCount = normalizeQuestionCount(state.questionCount, 'tenses', tenseId);
+      saveState();
+      render();
     }
 
     function handleLevelClick(levelId) {
-      if (levelId === MISTAKES_LEVEL_ID && state.wrongWords.length === 0) {
-        showToast('Неправильных ответов пока нет');
+      if (levelId === MISTAKES_LEVEL_ID) {
+        startMistakesRound();
+        return;
+      }
+      if (TENSE_BANK[levelId] || levelId === 'MIXED') {
+        handleTenseClick(levelId);
         return;
       }
       if (isLevelUnlocked(levelId)) {
+        state.activeCategory = 'words';
         state.selectedLevel = levelId;
+        state.questionCount = normalizeQuestionCount(state.questionCount, 'words', levelId);
         saveState();
         render();
       } else {
@@ -1865,20 +2542,56 @@
       }
     }
 
+    function startMistakesRound() {
+      if (state.wrongWords.length === 0) {
+        return;
+      }
+      state.selectedLevel = MISTAKES_LEVEL_ID;
+      saveState();
+      startRound();
+    }
+
     function selectQuestionCount(cnt) {
-      state.questionCount = cnt;
+      const levelForCount = state.activeCategory === 'tenses' ? state.selectedTense : state.selectedLevel;
+      state.questionCount = normalizeQuestionCount(cnt, state.activeCategory, levelForCount);
       saveState();
       render();
     }
 
     function startRound() {
       clearTimers();
-      if (!isLevelUnlocked(state.selectedLevel)) {
+      let targetId = state.activeCategory === 'tenses'
+        ? (state.selectedTense || 'PS')
+        : state.selectedLevel;
+
+      if (state.selectedLevel === MISTAKES_LEVEL_ID && isLevelUnlocked(MISTAKES_LEVEL_ID)) {
+        targetId = MISTAKES_LEVEL_ID;
+      }
+
+      const isTenseTarget = Boolean(TENSE_BANK[targetId]) || targetId === 'MIXED';
+      if (isTenseTarget) {
+        if (!isLevelUnlocked(targetId)) {
+          targetId = 'PS';
+          state.selectedTense = 'PS';
+        }
+        state.activeCategory = 'tenses';
+        state.selectedTense = targetId;
+      } else if (!isLevelUnlocked(targetId)) {
+        targetId = 'A1';
+        state.activeCategory = 'words';
         state.selectedLevel = 'A1';
       }
-      state.questions = buildQuestions(state.selectedLevel, state.questionCount);
+
+      state.selectedLevel = targetId;
+      state.isMistakesRound = targetId === MISTAKES_LEVEL_ID;
+      const effectiveCount = normalizeQuestionCount(state.questionCount, state.activeCategory, targetId);
+      state.questionCount = effectiveCount;
+      state.questions = buildQuestions(targetId, effectiveCount).map((item) =>
+        isTenseTarget ? { ...item, mode: 'tense', tenseId: item.tenseId || targetId } : item
+      );
       if (state.questions.length === 0) {
         state.selectedLevel = 'A1';
+        state.isMistakesRound = false;
         state.questions = buildQuestions('A1', state.questionCount);
       }
       state.currentIndex = 0;
@@ -1915,24 +2628,72 @@
       return `https://t.me/share/url?url=${encodeURIComponent(appUrl)}&text=${encodeURIComponent('Заходи в WORD RUSH — прокачивай английский в быстрых раундах!')}`;
     }
 
+    function formatFriendsWord(count) {
+      if (count === 1) return 'друг';
+      if (count >= 2 && count <= 4) return 'друга';
+      return 'друзей';
+    }
+
     function openInviteModal() {
       const modal = document.getElementById('invite-modal');
       const directLink = getDirectMiniAppLink();
       document.getElementById('referral-link-preview').textContent = directLink;
 
-      ['B1', 'B2', 'C1', 'C2', 'MIX'].forEach((id) => {
-        const lvl = LEVELS.find(l => l.id === id);
-        const el = document.getElementById(`req-${id}`);
-        if (!lvl || !el) return;
-        if (state.invitedFriends >= lvl.requiredFriends) {
-          el.textContent = 'Открыто ✓';
-          el.className = 'font-bold text-emerald-400';
-        } else {
-          const word = lvl.requiredFriends === 1 ? 'друг' : (lvl.requiredFriends < 5 ? 'друга' : 'друзей');
-          el.textContent = `${lvl.requiredFriends} ${word}`;
-          el.className = 'font-bold text-amber-400';
-        }
-      });
+      const listEl = document.getElementById('invite-requirements-list');
+      if (state.activeCategory === 'tenses') {
+        const lockedTenses = TENSES.filter(t => (t.requiredFriends || 0) > 0);
+        listEl.innerHTML = lockedTenses.map((t) => {
+          const req = t.requiredFriends || 0;
+          const unlocked = state.invitedFriends >= req;
+          const statusText = unlocked ? 'Открыто ✓' : `${req} ${formatFriendsWord(req)}`;
+          const statusClass = unlocked ? 'font-bold text-emerald-400 whitespace-nowrap shrink-0' : 'font-bold text-amber-400 whitespace-nowrap shrink-0';
+          return `
+            <div class="flex items-start justify-between gap-3">
+              <div class="min-w-0">
+                <div class="text-slate-200 font-semibold leading-snug">${t.title}</div>
+                <div class="text-[11px] text-slate-400 leading-snug mt-0.5">${t.subtitle}</div>
+              </div>
+              <span class="${statusClass}">${statusText}</span>
+            </div>
+          `;
+        }).join('');
+      } else {
+        listEl.innerHTML = `
+          <div class="flex items-center justify-between">
+            <span class="text-slate-300 font-semibold">B1 • Средний</span>
+            <span id="req-B1" class="font-bold text-amber-400">1 друг</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-slate-300 font-semibold">B2 • Выше среднего</span>
+            <span id="req-B2" class="font-bold text-amber-400">2 друга</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-slate-300 font-semibold">C1 • Продвинутый</span>
+            <span id="req-C1" class="font-bold text-amber-400">3 друга</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-slate-300 font-semibold">C2 • В совершенстве</span>
+            <span id="req-C2" class="font-bold text-amber-400">3 друга</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-slate-300 font-semibold">MIX • Все уровни</span>
+            <span id="req-MIX" class="font-bold text-amber-400">5 друзей</span>
+          </div>
+        `;
+
+        ['B1', 'B2', 'C1', 'C2', 'MIX'].forEach((id) => {
+          const lvl = LEVELS.find(l => l.id === id);
+          const el = document.getElementById(`req-${id}`);
+          if (!lvl || !el) return;
+          if (state.invitedFriends >= lvl.requiredFriends) {
+            el.textContent = 'Открыто ✓';
+            el.className = 'font-bold text-emerald-400';
+          } else {
+            el.textContent = `${lvl.requiredFriends} ${formatFriendsWord(lvl.requiredFriends)}`;
+            el.className = 'font-bold text-amber-400';
+          }
+        });
+      }
 
       modal.classList.remove('hidden');
       modal.classList.add('flex');

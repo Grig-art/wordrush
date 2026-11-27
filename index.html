@@ -5,61 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Английский Быстро — Telegram Mini App</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<script>
-  const SUPABASE_FUNCTION_URL = "https://muednpimuftfevnbffsh.supabase.co/functions/v1/sync-session";
-  const BOT_USERNAME = "ТВОЙ_БОТ"; // без @
-  const APP_NAME = "ТВОЕ_APP"; // короткое имя Mini App из BotFather
-
-  function getLocalFriendsFallback() {
-    const saved = Number(localStorage.getItem("elora_local_friends") || "0");
-    return Number.isFinite(saved) && saved >= 0 ? saved : 0;
-  }
-
-  async function syncFriendsWithSupabase() {
-    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
-    if (tg) {
-      tg.ready();
-      tg.expand();
-    }
-
-    const initData = tg ? tg.initData : "";
-    const startParam =
-      (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) ||
-      new URLSearchParams(window.location.search).get("tgWebAppStartParam") ||
-      null;
-
-    if (!initData) {
-      invitedFriends = getLocalFriendsFallback();
-      return;
-    }
-
-    try {
-      const res = await fetch(SUPABASE_FUNCTION_URL, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          init_data: initData,
-          start_param: startParam,
-        }),
-      });
-
-      if (!res.ok) {
-        throw new Error(`HTTP ${res.status}`);
-      }
-
-      const data = await res.json();
-      invitedFriends = Number(data.friends_count) || 0;
-
-      if (data.tg_id && BOT_USERNAME && APP_NAME) {
-        window.userInviteLink = `https://t.me/${BOT_USERNAME}/${APP_NAME}?startapp=ref_${data.tg_id}`;
-      }
-    } catch (e) {
-      console.warn("Ошибка синхронизации с Supabase:", e);
-      invitedFriends = getLocalFriendsFallback();
-    }
-  }
-</script>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap');
@@ -275,6 +220,55 @@
         tg.setBackgroundColor('#090d16');
       } catch (e) {}
     }
+
+    // [SUPABASE-REF-START] Конфигурация и синхронизация рефералов через Supabase Edge Function
+    const SUPABASE_FUNCTION_URL = "https://muednpimuftfevnbffsh.supabase.co/functions/v1/sync-session";
+
+    async function syncFriendsWithSupabase() {
+      const tgClient = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+      const initData = tgClient && typeof tgClient.initData === "string" ? tgClient.initData : "";
+      const startParam =
+        (tgClient && tgClient.initDataUnsafe && tgClient.initDataUnsafe.start_param) ||
+        new URLSearchParams(window.location.search).get("tgWebAppStartParam") ||
+        null;
+
+      // Вне Telegram оставляем локальное значение из state (для тестов в браузере)
+      if (!initData) {
+        return;
+      }
+
+      try {
+        const res = await fetch(SUPABASE_FUNCTION_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            init_data: initData,
+            start_param: startParam,
+          }),
+        });
+
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status}`);
+        }
+
+        const data = await res.json();
+        if (typeof state !== "undefined") {
+          const serverFriends = Number(data.friends_count);
+          if (Number.isFinite(serverFriends) && serverFriends >= 0) {
+            state.invitedFriends = serverFriends;
+          }
+          if (data.tg_id) {
+            state.refCode = `ref_${data.tg_id}`;
+          }
+          if (typeof saveState === "function") {
+            saveState();
+          }
+        }
+      } catch (err) {
+        console.warn("[SUPABASE-REF] Ошибка синхронизации с Supabase:", err);
+      }
+    }
+    // [SUPABASE-REF-END]
 
     const LEVELS = [
       { id: 'A1', title: 'A1', subtitle: 'Начальный', requiredFriends: 0 },
@@ -2674,9 +2668,12 @@
       }
     }
 
+    // [SUPABASE-REF-START] Реферальная ссылка использует актуальный state.refCode (ref_<tg_id>)
     function getDirectMiniAppLink() {
-      return `https://t.me/word_rush_app_bot/rush?startapp=${encodeURIComponent(state.refCode)}`;
+      const code = (typeof state !== "undefined" && state.refCode) ? state.refCode : generateRefCode();
+      return `https://t.me/word_rush_app_bot/rush?startapp=${encodeURIComponent(code)}`;
     }
+    // [SUPABASE-REF-END]
 
     function getInviteUrl() {
       const appUrl = getDirectMiniAppLink();
@@ -2799,7 +2796,15 @@
       }, 1800);
     }
 
+    // [SUPABASE-REF-START] Запуск с подгрузкой данных друзей из Supabase
     render();
+    (async function initAfterSupabaseSync() {
+      await syncFriendsWithSupabase();
+      if (state.screen === 'home') {
+        render();
+      }
+    })();
+    // [SUPABASE-REF-END]
   </script>
 </body>
 </html>

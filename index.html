@@ -2179,7 +2179,7 @@
       const countsGridClass = activeCounts.length === 3 ? 'grid-cols-3 gap-2' : 'grid-cols-6 gap-1.5';
 
       const mistakesSubtext = mistakesUnlocked
-        ? `Повтор всех накопленных ошибок (${mistakesCount})`
+        ? 'Самое время разобраться с ошибками!'
         : 'Ошибок пока нет — так держать!';
 
       const startButtonText = isMistakesSelected
@@ -2240,19 +2240,24 @@
               </div>
             </div>
 
-            <button
-              type="button"
-              onclick="startMistakesRound()"
-              class="level-card ${isMistakesSelected ? 'selected' : ''} ${!mistakesUnlocked ? 'locked bg-[#0f1522] border-slate-800' : ''} w-full rounded-2xl px-3.5 py-3 text-left flex items-center justify-between gap-3"
-            >
-              <div class="min-w-0">
-                <div class="text-sm font-extrabold ${mistakesUnlocked ? 'text-white' : 'text-slate-400'} leading-tight">Работа над ошибками</div>
-                <div class="text-[11px] text-slate-400 font-medium mt-0.5 truncate">${mistakesSubtext}</div>
+            <div>
+              <div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 mb-2">
+                ОШИБКИ
               </div>
-              <span class="w-7 h-7 rounded-full ${mistakesCount > 0 ? 'bg-[#2c121d] border border-rose-400/50 text-rose-300' : 'bg-[#1e293b] border border-slate-700 text-slate-400'} text-xs font-black flex items-center justify-center shrink-0">
-                ${mistakesCount}
-              </span>
-            </button>
+              <button
+                type="button"
+                onclick="startMistakesRound()"
+                class="level-card ${isMistakesSelected ? 'selected' : ''} ${!mistakesUnlocked ? 'locked bg-[#0f1522] border-slate-800' : ''} w-full rounded-2xl px-3.5 py-3 text-left flex items-center justify-between gap-3"
+              >
+                <div class="min-w-0">
+                  <div class="text-sm font-extrabold ${mistakesUnlocked ? 'text-white' : 'text-slate-400'} leading-tight">Работа над ошибками</div>
+                  <div class="text-[11px] text-slate-400 font-medium mt-0.5 truncate">${mistakesSubtext}</div>
+                </div>
+                <span class="w-7 h-7 rounded-full ${mistakesCount > 0 ? 'bg-[#2c121d] border border-rose-400/50 text-rose-300' : 'bg-[#1e293b] border border-slate-700 text-slate-400'} text-xs font-black flex items-center justify-center shrink-0">
+                  ${mistakesCount}
+                </span>
+              </button>
+            </div>
 
             <div>
               <div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 mb-2">
@@ -2791,6 +2796,15 @@
 
     function quitToHome() {
       clearTimers();
+      state.isMistakesRound = false;
+      if (state.selectedLevel === MISTAKES_LEVEL_ID) {
+        if (state.activeCategory === 'tenses') {
+          state.selectedLevel = isLevelUnlocked(state.selectedTense) ? state.selectedTense : 'PS';
+        } else {
+          state.selectedLevel = isLevelUnlocked('A2') ? 'A2' : 'A1';
+        }
+        saveState();
+      }
       state.screen = 'home';
       render();
     }

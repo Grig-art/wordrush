@@ -2671,9 +2671,10 @@
 
     // [SUPABASE-REF-START] Реферальная ссылка использует актуальный state.refCode (ref_<tg_id>)
     function getDirectMiniAppLink() {
-      const code = (typeof state !== "undefined" && state.refCode) ? state.refCode : generateRefCode();
+      const uid = tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.id;
+      const code = uid ? `ref_${uid}` : (state.refCode || generateRefCode());
       return `https://t.me/word_rush_app_bot/rush?startapp=${encodeURIComponent(code)}`;
-    }
+}
     // [SUPABASE-REF-END]
 
     function getInviteUrl() {

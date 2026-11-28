@@ -282,7 +282,7 @@
       </div>
 
       <div class="rounded-xl bg-slate-900/90 border border-slate-800 px-3 py-2.5 mb-3 flex items-center justify-between gap-2">
-        <span id="referral-link-preview" class="text-[11px] text-slate-400 truncate font-mono">https://t.me/word_rush_app_bot/rush</span>
+        <span id="referral-link-preview" class="text-[11px] text-slate-400 truncate font-mono">https://t.me/angliyskibystro_bot/rush</span>
         <button onclick="copyReferralLink()" class="shrink-0 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-semibold text-[#FBBF24] transition">
           Копировать
         </button>
@@ -2792,7 +2792,7 @@
       if (tg && typeof tg.close === 'function') {
         tg.close();
       } else {
-        showToast('Мини-приложение WORD RUSH');
+        showToast('Мини-приложение Английский Быстро');
       }
     }
 
@@ -2800,14 +2800,14 @@
     function getDirectMiniAppLink() {
       const uid = tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.id;
       const code = uid ? `ref_${uid}` : (state.refCode || generateRefCode());
-      return `https://t.me/word_rush_app_bot/rush?startapp=${encodeURIComponent(code)}`;
+      return `https://t.me/angliyskibystro_bot/rush?startapp=${encodeURIComponent(code)}`;
     }
     // [SUPABASE-REF-END]
 
     function getInviteUrl() {
       const appUrl = getDirectMiniAppLink();
-      return `https://t.me/share/url?url=${encodeURIComponent(appUrl)}&text=${encodeURIComponent('Заходи в WORD RUSH — прокачивай английский в быстрых раундах!')}`;
-    }
+      return `https://t.me/share/url?url=${encodeURIComponent(appUrl)}`;
+}
 
     function formatFriendsWord(count) {
       if (count === 1) return 'друг';

@@ -249,7 +249,7 @@
         });
 
         if (!res.ok) {
-          throw new Error(`HTTP ${res.status}`);
+          throw new Error(`HTTP ${res.status} ${await res.text()}`);
         }
 
         const data = await res.json();

@@ -222,7 +222,8 @@
     }
 
     // [SUPABASE-REF-START] Конфигурация и синхронизация рефералов через Supabase Edge Function
-    const SUPABASE_FUNCTION_URL = "https://muednplmuftfevnbffssh.supabase.co/functions/v1/sync-session";
+    const SUPABASE_FUNCTION_URL = "https://muednplmuftfevnbfssh.supabase.co/functions/v1/sync-session";
+    
 
     async function syncFriendsWithSupabase() {
       const tgClient = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;

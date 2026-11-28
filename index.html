@@ -2047,13 +2047,13 @@
           <button
             type="button"
             onclick="handleTenseClick('${t.id}')"
-            class="level-card ${isSelected ? 'selected' : ''} ${!unlocked ? 'locked' : ''} rounded-2xl px-3.5 py-3 text-left flex items-center justify-between gap-2"
+            class="level-card ${isSelected ? 'selected' : ''} ${!unlocked ? 'locked' : ''} rounded-2xl px-3.5 py-3 text-left flex flex-col justify-between gap-1"
           >
-            <div class="min-w-0 flex-1">
-              <div class="text-sm font-extrabold text-white leading-tight break-words">${t.title}</div>
-              <div class="text-[11px] text-slate-400 font-medium mt-0.5 break-words">${t.subtitle}</div>
+            <div class="w-full flex items-center justify-between gap-2">
+              <div class="text-base font-extrabold text-white leading-tight break-words">${t.title}</div>
+              ${rightBadge}
             </div>
-            ${rightBadge}
+            <div class="w-full text-xs text-slate-400 font-medium break-words">${t.subtitle}</div>
           </button>
         `;
       }).join('');

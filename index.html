@@ -286,6 +286,14 @@
           <span class="text-slate-300 font-semibold">MIX</span>
           <span id="req-MIX" class="font-bold text-amber-400">5 друзей</span>
         </div>
+        <div class="flex items-center justify-between pt-2 border-t border-slate-800/80">
+          <span class="text-slate-300 font-semibold">Предлоги: движение</span>
+          <span id="req-PREP_MOVE" class="font-bold text-amber-400">1 друг</span>
+        </div>
+        <div class="flex items-center justify-between pt-2 border-t border-slate-800/80">
+          <span class="text-slate-300 font-semibold">Предлоги: микс</span>
+          <span id="req-PREP_MIX" class="font-bold text-amber-400">3 друга</span>
+        </div>
       </div>
 
       <div class="rounded-xl bg-slate-900/90 border border-slate-800 px-3 py-2.5 mb-3 flex items-center justify-between gap-2">
@@ -418,10 +426,17 @@
     ];
 
     const ARTICLE_SETS = [
-      { id: 'ART_INDEF', title: 'Неопределённый: a / an', subtitle: 'Ед. число, согласный и гласный звук', requiredFriends: 0 },
-      { id: 'ART_DEF', title: 'Определённый: the', subtitle: 'Конкретный объект, повтор, уникальность', requiredFriends: 0 },
+      { id: 'ART_THE_A', title: 'Артикли: a / the', subtitle: 'Неопределённый (a) и определённый (the) артикли', requiredFriends: 0 },
+      { id: 'ART_A_AN', title: 'Неопределённый: a / an', subtitle: 'Ед. число, согласный и гласный звук', requiredFriends: 0 },
       { id: 'ART_ZERO', title: 'Нулевой артикль', subtitle: 'Мн. число в общем смысле, абстракции, названия', requiredFriends: 1 },
       { id: 'ART_MIX', title: 'Смешанный микс', subtitle: 'Все правила: a / an / the / без артикля', requiredFriends: 2 }
+    ];
+
+    const PREPOSITION_SETS = [
+      { id: 'PREP_TIME', title: 'Предлоги времени', subtitle: 'at, on, in, since, for, by, during', requiredFriends: 0 },
+      { id: 'PREP_PLACE', title: 'Предлоги места', subtitle: 'in, on, at, under, between, next to', requiredFriends: 0 },
+      { id: 'PREP_MOVE', title: 'Предлоги движения', subtitle: 'to, into, onto, through, across, along', requiredFriends: 1 },
+      { id: 'PREP_MIX', title: 'Смешанный микс', subtitle: 'Все предлоги и выражения', requiredFriends: 3 }
     ];
 
     const MISTAKES_LEVEL_ID = 'MISTAKES';
@@ -429,6 +444,7 @@
     const TENSE_QUESTION_COUNTS = [5, 10, 20];
     const PHRASE_QUESTION_COUNTS = [5, 10, 20];
     const ARTICLE_QUESTION_COUNTS = [5, 10, 20];
+    const PREPOSITION_QUESTION_COUNTS = [5, 10, 20];
     const QUESTION_COUNTS = WORD_QUESTION_COUNTS;
     const QUESTION_TIME_MS = 7000;
 
@@ -2289,7 +2305,7 @@
 
     function createArticleBank() {
       const sets = {
-        ART_INDEF: [
+        ART_A_AN: [
           ['I saw ___ eagle flying over the valley.', 'an', ['a', 'the', '— (без артикля)']],
           ['She wants to buy ___ new laptop.', 'a', ['an', 'the', '— (без артикля)']],
           ['He is ___ honest lawyer.', 'an', ['a', 'the', '— (без артикля)']],
@@ -2391,107 +2407,107 @@
           ['There is ___ bird singing in the tree.', 'a', ['an', 'the', '— (без артикля)']],
           ['I need ___ explanation for this delay.', 'an', ['a', 'the', '— (без артикля)']]
         ],
-        ART_DEF: [
+        ART_THE_A: [
           ['Could you close ___ door behind you?', 'the', ['a', 'an', '— (без артикля)']],
+          ['I need ___ quiet place to study tonight.', 'a', ['the', 'an', '— (без артикля)']],
           ['___ sun was shining brightly in the sky.', 'the', ['a', 'an', '— (без артикля)']],
+          ['She bought ___ new notebook for class.', 'a', ['the', 'an', '— (без артикля)']],
           ['This is ___ best restaurant in our city.', 'the', ['a', 'an', '— (без артикля)']],
+          ['We saw ___ stray dog near the park.', 'a', ['the', 'an', '— (без артикля)']],
           ['We walked along ___ river at sunset.', 'the', ['a', 'an', '— (без артикля)']],
+          ['He wants to rent ___ small studio downtown.', 'a', ['the', 'an', '— (без артикля)']],
           ['Where is ___ report I left on your desk?', 'the', ['a', 'an', '— (без артикля)']],
-          ['She plays ___ violin in a youth orchestra.', 'the', ['a', 'an', '— (без артикля)']],
+          ['Can you lend me ___ pen for a moment?', 'a', ['the', 'an', '— (без артикля)']],
           ['___ Pacific Ocean is the deepest on Earth.', 'the', ['a', 'an', '— (без артикля)']],
+          ['They had ___ quick coffee before the train.', 'a', ['the', 'an', '— (без артикля)']],
           ['He is ___ first person to arrive today.', 'the', ['a', 'an', '— (без артикля)']],
+          ['She found ___ silver ring in the garden.', 'a', ['the', 'an', '— (без артикля)']],
           ['Turn left at ___ traffic lights ahead.', 'the', ['a', 'an', '— (без артикля)']],
+          ['We need ___ bigger table for six guests.', 'a', ['the', 'an', '— (без артикля)']],
           ['I read ___ book you recommended last week.', 'the', ['a', 'an', '— (без артикля)']],
+          ['He wrote ___ short note on the fridge.', 'a', ['the', 'an', '— (без артикля)']],
           ['___ moon looks huge tonight.', 'the', ['a', 'an', '— (без артикля)']],
+          ['She picked ___ fresh lemon from the tree.', 'a', ['the', 'an', '— (без артикля)']],
           ['We visited ___ national museum on Sunday.', 'the', ['a', 'an', '— (без артикля)']],
+          ['I bought ___ warm scarf for winter.', 'a', ['the', 'an', '— (без артикля)']],
           ['Can you turn down ___ volume, please?', 'the', ['a', 'an', '— (без артикля)']],
+          ['They stayed at ___ cozy cabin by the lake.', 'a', ['the', 'an', '— (без артикля)']],
           ['He lives on ___ third floor of this building.', 'the', ['a', 'an', '— (без артикля)']],
+          ['She asked ___ simple question at the end.', 'a', ['the', 'an', '— (без артикля)']],
           ['___ answer to question four is tricky.', 'the', ['a', 'an', '— (без артикля)']],
-          ['They crossed ___ Alps by train.', 'the', ['a', 'an', '— (без артикля)']],
+          ['We took ___ short walk after dinner.', 'a', ['the', 'an', '— (без артикля)']],
           ['___ water in this kettle is boiling.', 'the', ['a', 'an', '— (без артикля)']],
+          ['He made ___ delicious soup for lunch.', 'a', ['the', 'an', '— (без артикля)']],
           ['She is ___ most attentive student in class.', 'the', ['a', 'an', '— (без артикля)']],
+          ['I need ___ ride to the station tomorrow.', 'a', ['the', 'an', '— (без артикля)']],
           ['We met near ___ main entrance of the park.', 'the', ['a', 'an', '— (без артикля)']],
+          ['They planted ___ young maple in the yard.', 'a', ['the', 'an', '— (без артикля)']],
           ['I forgot ___ password to my account.', 'the', ['a', 'an', '— (без артикля)']],
+          ['She ordered ___ slice of cake with tea.', 'a', ['the', 'an', '— (без артикля)']],
           ['___ sky turned dark before the storm.', 'the', ['a', 'an', '— (без артикля)']],
+          ['He bought ___ secondhand bike last week.', 'a', ['the', 'an', '— (без артикля)']],
           ['He broke ___ glass I bought yesterday.', 'the', ['a', 'an', '— (без артикля)']],
+          ['We had ___ wonderful time at the beach.', 'a', ['the', 'an', '— (без артикля)']],
           ['We arrived at ___ airport two hours early.', 'the', ['a', 'an', '— (без артикля)']],
-          ['___ Sahara is a vast desert in Africa.', 'the', ['a', 'an', '— (без артикля)']],
+          ['She drew ___ funny cartoon on the board.', 'a', ['the', 'an', '— (без артикля)']],
           ['She has ___ keys to the front gate.', 'the', ['a', 'an', '— (без артикля)']],
+          ['I saw ___ green parrot in the pet shop.', 'a', ['the', 'an', '— (без артикля)']],
           ['___ same thing happened to me last year.', 'the', ['a', 'an', '— (без артикля)']],
+          ['They built ___ wooden fence around the garden.', 'a', ['the', 'an', '— (без артикля)']],
           ['Open ___ window to let fresh air in.', 'the', ['a', 'an', '— (без артикля)']],
-          ['He is ___ director of the new campaign.', 'the', ['a', 'an', '— (без артикля)']],
+          ['He is ___ doctor at the local clinic.', 'a', ['the', 'an', '— (без артикля)']],
           ['We waited by ___ station clock.', 'the', ['a', 'an', '— (без артикля)']],
+          ['She packed ___ light bag for the trip.', 'a', ['the', 'an', '— (без артикля)']],
           ['___ coffee you made tastes wonderful.', 'the', ['a', 'an', '— (без артикля)']],
+          ['We need ___ clear plan before starting.', 'a', ['the', 'an', '— (без артикля)']],
           ['Please hand me ___ salt on the table.', 'the', ['a', 'an', '— (без артикля)']],
+          ['He told ___ funny story at the party.', 'a', ['the', 'an', '— (без артикля)']],
           ['___ Nile flows northward through Egypt.', 'the', ['a', 'an', '— (без артикля)']],
+          ['She is ___ teacher who loves her work.', 'a', ['the', 'an', '— (без артикля)']],
           ['This is ___ only way to solve the issue.', 'the', ['a', 'an', '— (без артикля)']],
+          ['I found ___ nice cafe near the square.', 'a', ['the', 'an', '— (без артикля)']],
           ['I loved ___ movie we watched last night.', 'the', ['a', 'an', '— (без артикля)']],
+          ['They took ___ photo of the lighthouse.', 'a', ['the', 'an', '— (без артикля)']],
           ['___ air in the mountains feels crisp.', 'the', ['a', 'an', '— (без артикля)']],
-          ['She plays ___ piano every evening.', 'the', ['a', 'an', '— (без артикля)']],
+          ['He bought ___ new pair of boots.', 'a', ['the', 'an', '— (без артикля)']],
           ['We stayed at ___ hotel near the harbor.', 'the', ['a', 'an', '— (без артикля)']],
+          ['She made ___ great point during the talk.', 'a', ['the', 'an', '— (без артикля)']],
           ['___ price of gas went up this week.', 'the', ['a', 'an', '— (без артикля)']],
+          ['We need ___ spare key for the shed.', 'a', ['the', 'an', '— (без артикля)']],
           ['He won ___ second prize in the race.', 'the', ['a', 'an', '— (без артикля)']],
+          ['I saw ___ bright light in the distance.', 'a', ['the', 'an', '— (без артикля)']],
           ['Look at ___ stars above the cabin.', 'the', ['a', 'an', '— (без артикля)']],
-          ['___ United Kingdom includes four nations.', 'the', ['a', 'an', '— (без артикля)']],
+          ['She bought ___ fresh loaf of bread.', 'a', ['the', 'an', '— (без артикля)']],
           ['Where did you put ___ car keys?', 'the', ['a', 'an', '— (без артикля)']],
+          ['He is ___ chef at a small bistro.', 'a', ['the', 'an', '— (без артикля)']],
           ['___ food at that cafe is always fresh.', 'the', ['a', 'an', '— (без артикля)']],
+          ['We rented ___ small boat for the afternoon.', 'a', ['the', 'an', '— (без артикля)']],
           ['He is ___ tallest player on the team.', 'the', ['a', 'an', '— (без артикля)']],
+          ['She gave me ___ useful tip for travel.', 'a', ['the', 'an', '— (без артикля)']],
           ['We walked across ___ old stone bridge.', 'the', ['a', 'an', '— (без артикля)']],
+          ['I need ___ quiet morning to catch up.', 'a', ['the', 'an', '— (без артикля)']],
           ['___ weather forecast predicts rain.', 'the', ['a', 'an', '— (без артикля)']],
+          ['They bought ___ new sofa for the living room.', 'a', ['the', 'an', '— (без артикля)']],
           ['I checked ___ schedule for tomorrow.', 'the', ['a', 'an', '— (без артикля)']],
-          ['___ Atlantic separates Europe and America.', 'the', ['a', 'an', '— (без артикля)']],
+          ['He found ___ lost wallet on the bench.', 'a', ['the', 'an', '— (без артикля)']],
           ['She turned off ___ light before sleeping.', 'the', ['a', 'an', '— (без артикля)']],
+          ['We had ___ long conversation by the fire.', 'a', ['the', 'an', '— (без артикля)']],
           ['___ information you sent was very helpful.', 'the', ['a', 'an', '— (без артикля)']],
+          ['She bought ___ cotton shirt on sale.', 'a', ['the', 'an', '— (без артикля)']],
           ['We sat on ___ bench by the fountain.', 'the', ['a', 'an', '— (без артикля)']],
+          ['He has ___ big collection of vinyl records.', 'a', ['the', 'an', '— (без артикля)']],
           ['___ last train leaves at midnight.', 'the', ['a', 'an', '— (без артикля)']],
+          ['I made ___ quick call before leaving.', 'a', ['the', 'an', '— (без артикля)']],
           ['He knows ___ street where she lives.', 'the', ['a', 'an', '— (без артикля)']],
+          ['We stayed in ___ lovely guesthouse in spring.', 'a', ['the', 'an', '— (без артикля)']],
           ['___ earth orbits around the sun.', 'the', ['a', 'an', '— (без артикля)']],
+          ['She baked ___ chocolate cake for her friend.', 'a', ['the', 'an', '— (без артикля)']],
           ['Could you turn on ___ heater?', 'the', ['a', 'an', '— (без артикля)']],
+          ['He bought ___ new backpack for hiking.', 'a', ['the', 'an', '— (без артикля)']],
           ['___ cake you baked looks delicious.', 'the', ['a', 'an', '— (без артикля)']],
+          ['We found ___ nice spot near the water.', 'a', ['the', 'an', '— (без артикля)']],
           ['We visited ___ capital city in spring.', 'the', ['a', 'an', '— (без артикля)']],
-          ['___ meeting starts in ten minutes.', 'the', ['a', 'an', '— (без артикля)']],
-          ['He plays ___ guitar in a local band.', 'the', ['a', 'an', '— (без артикля)']],
-          ['___ milk in the fridge expired today.', 'the', ['a', 'an', '— (без артикля)']],
-          ['I found ___ file you were looking for.', 'the', ['a', 'an', '— (без артикля)']],
-          ['___ Himalayas are covered in snow.', 'the', ['a', 'an', '— (без артикля)']],
-          ['She is ___ best cook in our family.', 'the', ['a', 'an', '— (без артикля)']],
-          ['We gathered in ___ living room.', 'the', ['a', 'an', '— (без артикля)']],
-          ['___ music at the party was great.', 'the', ['a', 'an', '— (без артикля)']],
-          ['He answered ___ phone on the first ring.', 'the', ['a', 'an', '— (без артикля)']],
-          ['___ problem was solved faster than expected.', 'the', ['a', 'an', '— (без артикля)']],
-          ['We took ___ bus to the city center.', 'the', ['a', 'an', '— (без артикля)']],
-          ['___ advice she gave me worked well.', 'the', ['a', 'an', '— (без артикля)']],
-          ['Look at ___ clouds on the horizon.', 'the', ['a', 'an', '— (без артикля)']],
-          ['___ Thames runs through London.', 'the', ['a', 'an', '— (без артикля)']],
-          ['I cannot find ___ charger for my phone.', 'the', ['a', 'an', '— (без артикля)']],
-          ['___ main idea of the text is clear.', 'the', ['a', 'an', '— (без артикля)']],
-          ['We met at ___ coffee shop on Elm Street.', 'the', ['a', 'an', '— (без артикля)']],
-          ['___ history of this castle is fascinating.', 'the', ['a', 'an', '— (без артикля)']],
-          ['He opened ___ envelope carefully.', 'the', ['a', 'an', '— (без артикля)']],
-          ['___ children in the yard were laughing.', 'the', ['a', 'an', '— (без артикля)']],
-          ['We watched ___ sunset from the hill.', 'the', ['a', 'an', '— (без артикля)']],
-          ['___ right side of the road is safer here.', 'the', ['a', 'an', '— (без артикля)']],
-          ['She saved ___ contact in her phone.', 'the', ['a', 'an', '— (без артикля)']],
-          ['___ Black Sea lies between Europe and Asia.', 'the', ['a', 'an', '— (без артикля)']],
-          ['He is ___ oldest member of the club.', 'the', ['a', 'an', '— (без артикля)']],
-          ['Please wash ___ dishes after dinner.', 'the', ['a', 'an', '— (без артикля)']],
-          ['___ journey took longer than we planned.', 'the', ['a', 'an', '— (без артикля)']],
-          ['I like ___ blue jacket in the window.', 'the', ['a', 'an', '— (без артикля)']],
-          ['___ wind blew leaves across the path.', 'the', ['a', 'an', '— (без артикля)']],
-          ['We reached ___ top of the mountain.', 'the', ['a', 'an', '— (без артикля)']],
-          ['___ results of the test are ready.', 'the', ['a', 'an', '— (без артикля)']],
-          ['She locked ___ front door and left.', 'the', ['a', 'an', '— (без артикля)']],
-          ['___ soup is too hot right now.', 'the', ['a', 'an', '— (без артикля)']],
-          ['He plays ___ cello in the ensemble.', 'the', ['a', 'an', '— (без артикля)']],
-          ['We waited in ___ lobby for twenty minutes.', 'the', ['a', 'an', '— (без артикля)']],
-          ['___ truth always comes out eventually.', 'the', ['a', 'an', '— (без артикля)']],
-          ['I borrowed ___ umbrella from my sister.', 'the', ['a', 'an', '— (без артикля)']],
-          ['___ bridge was built a century ago.', 'the', ['a', 'an', '— (без артикля)']],
-          ['She is ___ fastest runner in her grade.', 'the', ['a', 'an', '— (без артикля)']],
-          ['We walked through ___ quiet garden.', 'the', ['a', 'an', '— (без артикля)']],
-          ['___ tea in this mug is green tea.', 'the', ['a', 'an', '— (без артикля)']],
-          ['He checked ___ train timetable online.', 'the', ['a', 'an', '— (без артикля)']],
-          ['___ presentation ended right on schedule.', 'the', ['a', 'an', '— (без артикля)']]
+          ['She sent ___ short message to the group.', 'a', ['the', 'an', '— (без артикля)']]
         ],
         ART_ZERO: [
           ['___ water is essential for all living things.', '— (без артикля)', ['a', 'an', 'the']],
@@ -2717,7 +2733,440 @@
 
     const ARTICLE_BANK = createArticleBank();
 
+    function createPrepositionBank() {
+      const sets = {
+        PREP_TIME: [
+          ['The meeting starts ___ 9:30 AM sharp.', 'at', ['on', 'in', 'since']],
+          ['We have a family dinner ___ Sunday.', 'on', ['at', 'in', 'during']],
+          ['Cherry blossoms bloom ___ spring in Japan.', 'in', ['at', 'on', 'by']],
+          ['She has lived in this city ___ 2019.', 'since', ['for', 'during', 'by']],
+          ['They waited at the station ___ forty minutes.', 'for', ['since', 'at', 'by']],
+          ['Please submit the report ___ Friday evening.', 'by', ['since', 'at', 'in']],
+          ['Many people travel abroad ___ the summer holidays.', 'during', ['since', 'at', 'on']],
+          ['The train arrives ___ midnight.', 'at', ['on', 'in', 'for']],
+          ['My birthday is ___ October 14th.', 'on', ['at', 'in', 'since']],
+          ['He usually reads a chapter ___ bedtime.', 'at', ['on', 'in', 'for']],
+          ['We moved into our new flat ___ November.', 'in', ['at', 'on', 'since']],
+          ['I have known Daniel ___ five years.', 'for', ['since', 'at', 'on']],
+          ['She has been working on this draft ___ morning.', 'since', ['for', 'at', 'in']],
+          ['The package should arrive ___ tomorrow afternoon.', 'by', ['since', 'at', 'in']],
+          ['We heard strange noises ___ the night.', 'during', ['since', 'at', 'on']],
+          ['The shop closes ___ 8 PM on weekdays.', 'at', ['on', 'in', 'for']],
+          ['They got married ___ June.', 'in', ['at', 'on', 'since']],
+          ['I have a dentist appointment ___ Monday morning.', 'on', ['at', 'in', 'for']],
+          ['She has been here ___ two hours.', 'for', ['since', 'at', 'on']],
+          ['He has been awake ___ five o’clock.', 'since', ['for', 'at', 'in']],
+          ['Can you finish the task ___ noon?', 'by', ['since', 'at', 'on']],
+          ['The power went out ___ the storm.', 'during', ['since', 'at', 'on']],
+          ['We always celebrate New Year ___ December 31st.', 'on', ['at', 'in', 'for']],
+          ['Snow often falls ___ January here.', 'in', ['at', 'on', 'since']],
+          ['Let’s meet ___ lunchtime.', 'at', ['on', 'in', 'for']],
+          ['I have been learning Spanish ___ last autumn.', 'since', ['for', 'at', 'in']],
+          ['They stayed in Lisbon ___ a week.', 'for', ['since', 'at', 'on']],
+          ['You must register ___ the end of the month.', 'by', ['since', 'at', 'on']],
+          ['Nobody spoke ___ the presentation.', 'during', ['since', 'at', 'on']],
+          ['The concert begins ___ eight o’clock.', 'at', ['on', 'in', 'for']],
+          ['We have a team call ___ Thursday.', 'on', ['at', 'in', 'since']],
+          ['He was born ___ 1996.', 'in', ['at', 'on', 'for']],
+          ['She has played the piano ___ she was seven.', 'since', ['for', 'at', 'on']],
+          ['We walked along the beach ___ sunset.', 'at', ['on', 'in', 'for']],
+          ['I will be in Rome ___ two weeks.', 'for', ['since', 'at', 'on']],
+          ['Please reply ___ Wednesday if possible.', 'by', ['since', 'at', 'in']],
+          ['The café gets busy ___ the rush hour.', 'during', ['since', 'at', 'on']],
+          ['My flight departs ___ 6:15 AM.', 'at', ['on', 'in', 'for']],
+          ['We visited the museum ___ a rainy Saturday.', 'on', ['at', 'in', 'for']],
+          ['Leaves turn golden ___ autumn.', 'in', ['at', 'on', 'since']],
+          ['They have owned this cottage ___ 2015.', 'since', ['for', 'at', 'on']],
+          ['He has been resting ___ a few minutes.', 'for', ['since', 'at', 'on']],
+          ['The project must be ready ___ next Monday.', 'by', ['since', 'at', 'in']],
+          ['She took many photos ___ her trip to Iceland.', 'during', ['since', 'at', 'on']],
+          ['We had a quick coffee break ___ 11 AM.', 'at', ['on', 'in', 'for']],
+          ['I’m going to the gym ___ Friday afternoon.', 'on', ['at', 'in', 'for']],
+          ['The city looks peaceful ___ night.', 'at', ['on', 'in', 'for']],
+          ['We are planning a trip ___ August.', 'in', ['at', 'on', 'since']],
+          ['She has been a teacher ___ ten years.', 'for', ['since', 'at', 'on']],
+          ['I haven’t seen him ___ yesterday.', 'since', ['for', 'at', 'in']],
+          ['Make sure you book the tickets ___ tomorrow.', 'by', ['since', 'at', 'in']],
+          ['The phone rang twice ___ dinner.', 'during', ['since', 'at', 'on']],
+          ['They arrived ___ dawn.', 'at', ['on', 'in', 'for']],
+          ['The workshop takes place ___ March 20th.', 'on', ['at', 'in', 'since']],
+          ['He usually goes jogging ___ the morning.', 'in', ['at', 'on', 'for']],
+          ['We have been waiting ___ half an hour.', 'for', ['since', 'at', 'on']],
+          ['She has lived in that house ___ childhood.', 'since', ['for', 'at', 'on']],
+          ['I’ll send you the link ___ tonight.', 'by', ['since', 'at', 'in']],
+          ['We saw fireworks ___ the festival.', 'during', ['since', 'at', 'on']],
+          ['The bus leaves ___ 7:45.', 'at', ['on', 'in', 'for']],
+          ['There is a market here ___ Tuesdays.', 'on', ['at', 'in', 'since']],
+          ['The weather is warm ___ the afternoon.', 'in', ['at', 'on', 'for']],
+          ['They have worked together ___ three months.', 'for', ['since', 'at', 'on']],
+          ['He has been busy ___ early this morning.', 'since', ['for', 'at', 'in']],
+          ['We should reach the cabin ___ dark.', 'by', ['since', 'at', 'on']],
+          ['She fell asleep ___ the long flight.', 'during', ['since', 'at', 'on']],
+          ['I wake up ___ six thirty every day.', 'at', ['on', 'in', 'for']],
+          ['We have a holiday ___ New Year’s Day.', 'on', ['at', 'in', 'since']],
+          ['She started her new job ___ April.', 'in', ['at', 'on', 'for']],
+          ['I have had this laptop ___ two years.', 'for', ['since', 'at', 'on']],
+          ['It hasn’t rained ___ last week.', 'since', ['for', 'at', 'in']],
+          ['Can you pay the bill ___ Friday?', 'by', ['since', 'at', 'on']],
+          ['We met several colleagues ___ the conference.', 'during', ['since', 'at', 'on']],
+          ['The movie ends ___ 10:20 PM.', 'at', ['on', 'in', 'for']],
+          ['She has a yoga class ___ Wednesday evening.', 'on', ['at', 'in', 'since']],
+          ['We went camping ___ the weekend in July.', 'in', ['at', 'on', 'for']],
+          ['They have lived in Berlin ___ six years.', 'for', ['since', 'at', 'on']],
+          ['He has been at the library ___ noon.', 'since', ['for', 'at', 'on']],
+          ['Please confirm your seat ___ 5 PM today.', 'by', ['since', 'at', 'in']],
+          ['The train stopped briefly ___ the tunnel.', 'during', ['since', 'at', 'on']],
+          ['We had a picnic ___ noon.', 'at', ['on', 'in', 'for']],
+          ['His birthday falls ___ a Friday this year.', 'on', ['at', 'in', 'since']],
+          ['The garden is full of flowers ___ May.', 'in', ['at', 'on', 'for']],
+          ['She has studied English ___ eight years.', 'for', ['since', 'at', 'on']],
+          ['We have known each other ___ college.', 'since', ['for', 'at', 'on']],
+          ['The repair will be done ___ Saturday morning.', 'by', ['since', 'at', 'in']],
+          ['It stayed cool ___ the evening.', 'during', ['since', 'at', 'on']],
+          ['They lock the gates ___ dusk.', 'at', ['on', 'in', 'for']],
+          ['We have a family brunch ___ Easter Sunday.', 'on', ['at', 'in', 'since']],
+          ['She often travels ___ winter.', 'in', ['at', 'on', 'for']],
+          ['I’ve been reading this book ___ three days.', 'for', ['since', 'at', 'on']],
+          ['He has been online ___ 2 PM.', 'since', ['for', 'at', 'on']],
+          ['We need to decide ___ the end of the week.', 'by', ['since', 'at', 'on']],
+          ['We saw dolphins ___ the boat tour.', 'during', ['since', 'at', 'on']],
+          ['The store opens ___ 9 AM.', 'at', ['on', 'in', 'for']],
+          ['They got the keys ___ October 1st.', 'on', ['at', 'in', 'since']],
+          ['The air feels fresh ___ early morning.', 'in', ['at', 'on', 'for']],
+          ['She has been in the team ___ January.', 'since', ['for', 'at', 'on']],
+          ['We rented a car ___ four days.', 'for', ['since', 'at', 'on']],
+          ['Please return the book ___ next Thursday.', 'by', ['since', 'at', 'on']]
+        ],
+        PREP_PLACE: [
+          ['The keys are ___ the top drawer.', 'in', ['on', 'at', 'under']],
+          ['There is a lamp ___ the bedside table.', 'on', ['in', 'under', 'between']],
+          ['She is waiting ___ the bus stop.', 'at', ['in', 'on', 'under']],
+          ['The cat is hiding ___ the sofa.', 'under', ['on', 'at', 'next to']],
+          ['The bakery is ___ the bank and the pharmacy.', 'between', ['in', 'on', 'under']],
+          ['Our office is right ___ the train station.', 'next to', ['in', 'under', 'between']],
+          ['We live ___ a quiet apartment building.', 'in', ['on', 'at', 'under']],
+          ['She hung the painting ___ the fireplace.', 'on', ['in', 'at', 'under']],
+          ['I’ll meet you ___ the entrance of the museum.', 'at', ['in', 'on', 'under']],
+          ['The shoes are kept ___ the stairs.', 'under', ['on', 'at', 'next to']],
+          ['Sit ___ me so you can see the screen.', 'next to', ['in', 'under', 'between']],
+          ['The park is ___ the river and the old bridge.', 'between', ['in', 'on', 'under']],
+          ['There is fresh milk ___ the fridge.', 'in', ['on', 'at', 'under']],
+          ['He left his notebook ___ the kitchen counter.', 'on', ['in', 'at', 'under']],
+          ['They are studying ___ the university library.', 'in', ['on', 'under', 'between']],
+          ['The dog fell asleep ___ the warm blanket.', 'under', ['on', 'at', 'next to']],
+          ['The pharmacy is ___ the supermarket.', 'next to', ['in', 'under', 'between']],
+          ['The garden is ___ the house and the garage.', 'between', ['in', 'on', 'under']],
+          ['You can find the instructions ___ the box.', 'in', ['on', 'at', 'under']],
+          ['There is a rug ___ the wooden floor.', 'on', ['in', 'at', 'under']],
+          ['Someone is knocking ___ the front door.', 'at', ['in', 'on', 'under']],
+          ['I dropped my pen ___ the desk.', 'under', ['on', 'at', 'next to']],
+          ['The café is ___ a small bookshop.', 'next to', ['in', 'under', 'between']],
+          ['The error is ___ line twelve of the script.', 'in', ['on', 'at', 'under']],
+          ['She put her glasses ___ the shelf.', 'on', ['in', 'at', 'under']],
+          ['We had a picnic ___ a big oak tree.', 'under', ['on', 'at', 'next to']],
+          ['The hotel sits ___ the beach and the pine forest.', 'between', ['in', 'on', 'under']],
+          ['He works ___ a tech company downtown.', 'at', ['on', 'under', 'between']],
+          ['There are clouds ___ the mountain peaks.', 'in', ['on', 'at', 'under']],
+          ['She placed a vase ___ the dining table.', 'on', ['in', 'at', 'under']],
+          ['The post office is ___ the town hall.', 'next to', ['in', 'under', 'between']],
+          ['I found a coin ___ the sofa cushion.', 'under', ['on', 'at', 'next to']],
+          ['They stood ___ the reception desk.', 'at', ['in', 'on', 'under']],
+          ['The playground is ___ two residential blocks.', 'between', ['in', 'on', 'under']],
+          ['There is a mirror ___ the bathroom wall.', 'on', ['in', 'at', 'under']],
+          ['We spent the afternoon ___ the garden.', 'in', ['on', 'at', 'under']],
+          ['The cat sits ___ the window every morning.', 'at', ['in', 'on', 'under']],
+          ['The suitcase is stored ___ the bed.', 'under', ['on', 'at', 'next to']],
+          ['Park your bike ___ the main gate.', 'next to', ['in', 'under', 'between']],
+          ['The folder is saved ___ the shared drive.', 'in', ['on', 'at', 'under']],
+          ['There are many cafés ___ this street.', 'on', ['in', 'under', 'between']],
+          ['She is currently ___ the airport terminal.', 'at', ['on', 'under', 'between']],
+          ['The river runs ___ the valley.', 'in', ['on', 'at', 'under']],
+          ['He wrote the date ___ the top of the page.', 'at', ['in', 'on', 'under']],
+          ['The charger is lying ___ the armchair.', 'under', ['on', 'at', 'next to']],
+          ['Our table is ___ the window.', 'next to', ['in', 'under', 'between']],
+          ['The cinema is ___ the mall and the theater.', 'between', ['in', 'on', 'under']],
+          ['There is a small boat ___ the lake.', 'on', ['in', 'at', 'under']],
+          ['She left her coat ___ the car.', 'in', ['on', 'at', 'under']],
+          ['We met ___ a cozy coffee shop.', 'in', ['on', 'under', 'between']],
+          ['The guard is standing ___ the gate.', 'at', ['in', 'on', 'under']],
+          ['The slippers are ___ the chair.', 'under', ['on', 'at', 'next to']],
+          ['The museum is ___ the central square.', 'on', ['in', 'at', 'under']],
+          ['He lives ___ the third floor.', 'on', ['in', 'at', 'under']],
+          ['There is a fountain ___ the middle of the yard.', 'in', ['on', 'at', 'under']],
+          ['I’ll wait for you ___ the corner.', 'at', ['in', 'on', 'under']],
+          ['The map is pinned ___ the noticeboard.', 'on', ['in', 'at', 'under']],
+          ['The ball rolled ___ the table.', 'under', ['on', 'at', 'next to']],
+          ['The gym is ___ the swimming pool.', 'next to', ['in', 'under', 'between']],
+          ['The island lies ___ the mainland and the reef.', 'between', ['in', 'on', 'under']],
+          ['There are apples ___ the basket.', 'in', ['on', 'at', 'under']],
+          ['She is sitting ___ the balcony.', 'on', ['in', 'at', 'under']],
+          ['We arrived ___ the hotel at noon.', 'at', ['in', 'on', 'under']],
+          ['The cables run ___ the floor mat.', 'under', ['on', 'at', 'next to']],
+          ['The station is ___ the old market.', 'next to', ['in', 'under', 'between']],
+          ['He has a house ___ the countryside.', 'in', ['on', 'at', 'under']],
+          ['The price tag is ___ the sleeve.', 'on', ['in', 'at', 'under']],
+          ['They had lunch ___ a small restaurant.', 'in', ['on', 'under', 'between']],
+          ['The clock is ___ the wall above the desk.', 'on', ['in', 'at', 'under']],
+          ['The puppy is sleeping ___ the stairs.', 'under', ['on', 'at', 'next to']],
+          ['The bench is ___ the fountain.', 'next to', ['in', 'under', 'between']],
+          ['The path winds ___ the woods.', 'in', ['on', 'at', 'under']],
+          ['She is standing ___ the podium.', 'at', ['in', 'on', 'under']],
+          ['The bridge connects the two banks ___ the stream.', 'between', ['in', 'on', 'under']],
+          ['There is ice ___ the pond.', 'on', ['in', 'at', 'under']],
+          ['I keep my passport ___ the safe.', 'in', ['on', 'at', 'under']],
+          ['The umbrellas are ___ the rack.', 'in', ['on', 'at', 'under']],
+          ['He was resting ___ the shade of a tree.', 'in', ['on', 'at', 'under']],
+          ['There is a stain ___ the carpet.', 'on', ['in', 'at', 'under']],
+          ['We stopped ___ a gas station on the way.', 'at', ['in', 'on', 'under']],
+          ['The kitten crawled ___ the porch.', 'under', ['on', 'at', 'next to']],
+          ['The florist is ___ the bakery.', 'next to', ['in', 'under', 'between']],
+          ['She sat ___ her brother and her cousin.', 'between', ['in', 'on', 'under']],
+          ['There are stamps ___ that envelope.', 'on', ['in', 'at', 'under']],
+          ['He works ___ the city hospital.', 'at', ['in', 'on', 'under']],
+          ['The fish are swimming ___ the pond.', 'in', ['on', 'at', 'under']],
+          ['The remote control is ___ the couch.', 'on', ['in', 'at', 'under']],
+          ['The toolboxes are ___ the workbench.', 'under', ['on', 'at', 'next to']],
+          ['The library is ___ the university.', 'at', ['in', 'on', 'under']],
+          ['There is a sign ___ the entrance.', 'at', ['in', 'on', 'under']],
+          ['The flowers are arranged ___ a glass bowl.', 'in', ['on', 'at', 'under']],
+          ['She put the stickers ___ her laptop.', 'on', ['in', 'at', 'under']],
+          ['The treasure is buried ___ the old ruins.', 'under', ['on', 'at', 'next to']],
+          ['The parking lot is ___ the stadium.', 'next to', ['in', 'under', 'between']],
+          ['The alley runs ___ two tall buildings.', 'between', ['in', 'on', 'under']],
+          ['There are towels ___ the bathroom cabinet.', 'in', ['on', 'at', 'under']],
+          ['He left a note ___ the fridge door.', 'on', ['in', 'at', 'under']],
+          ['We met ___ the train platform.', 'on', ['in', 'at', 'under']],
+          ['The shadow fell ___ the wall.', 'on', ['in', 'at', 'under']],
+          ['They are staying ___ a mountain cabin.', 'in', ['on', 'at', 'under']]
+        ],
+        PREP_MOVE: [
+          ['We are traveling ___ Madrid next week.', 'to', ['into', 'onto', 'through']],
+          ['She walked ___ the kitchen to make tea.', 'into', ['to', 'onto', 'along']],
+          ['He climbed ___ the roof to fix the antenna.', 'onto', ['to', 'into', 'through']],
+          ['We drove ___ a dark tunnel in the hills.', 'through', ['to', 'onto', 'along']],
+          ['They walked ___ the wooden bridge.', 'across', ['into', 'onto', 'through']],
+          ['We jogged ___ the river path at sunrise.', 'along', ['into', 'onto', 'through']],
+          ['Please send the file ___ the project manager.', 'to', ['into', 'onto', 'through']],
+          ['The cat jumped ___ the open window.', 'into', ['to', 'onto', 'along']],
+          ['She placed the heavy box ___ the table.', 'onto', ['to', 'into', 'through']],
+          ['Sunlight streamed ___ the tall windows.', 'through', ['to', 'onto', 'along']],
+          ['A ferry takes passengers ___ the bay.', 'across', ['into', 'onto', 'through']],
+          ['Trees line both sides ___ the boulevard.', 'along', ['into', 'onto', 'through']],
+          ['He goes ___ the gym three times a week.', 'to', ['into', 'onto', 'through']],
+          ['They stepped ___ the elevator on the first floor.', 'into', ['to', 'onto', 'along']],
+          ['The bird landed ___ the garden fence.', 'onto', ['to', 'into', 'through']],
+          ['We hiked ___ a dense pine forest.', 'through', ['to', 'onto', 'along']],
+          ['She ran ___ the street to catch the bus.', 'across', ['into', 'onto', 'through']],
+          ['We cycled ___ the coast for two hours.', 'along', ['into', 'onto', 'through']],
+          ['She moved ___ London last autumn.', 'to', ['into', 'onto', 'through']],
+          ['He poured hot water ___ the mug.', 'into', ['to', 'onto', 'along']],
+          ['They loaded the luggage ___ the cart.', 'onto', ['to', 'into', 'through']],
+          ['The train passed ___ three small towns.', 'through', ['to', 'onto', 'along']],
+          ['The bridge stretches ___ the wide river.', 'across', ['into', 'onto', 'through']],
+          ['We strolled ___ the canal in the evening.', 'along', ['into', 'onto', 'through']],
+          ['I need to go ___ the post office today.', 'to', ['into', 'onto', 'through']],
+          ['She walked ___ the room quietly.', 'into', ['to', 'onto', 'along']],
+          ['He threw his jacket ___ the chair.', 'onto', ['to', 'into', 'through']],
+          ['We looked ___ the old photo album.', 'through', ['to', 'onto', 'along']],
+          ['They swam ___ the calm lake.', 'across', ['into', 'onto', 'through']],
+          ['Street lamps glow ___ the avenue at night.', 'along', ['into', 'onto', 'through']],
+          ['We are flying ___ Rome on Saturday.', 'to', ['into', 'onto', 'through']],
+          ['He got ___ the car and started the engine.', 'into', ['to', 'onto', 'along']],
+          ['She set the plates ___ the counter.', 'onto', ['to', 'into', 'through']],
+          ['The wind blew ___ the open doorway.', 'through', ['to', 'onto', 'along']],
+          ['He kicked the ball ___ the field.', 'across', ['into', 'onto', 'through']],
+          ['We walked ___ the shore collecting shells.', 'along', ['into', 'onto', 'through']],
+          ['They invited us ___ their new house.', 'to', ['into', 'onto', 'through']],
+          ['She slipped the key ___ her pocket.', 'into', ['to', 'onto', 'along']],
+          ['The snow drifted ___ the windowsill.', 'onto', ['to', 'into', 'through']],
+          ['We rode ___ the city center by tram.', 'through', ['to', 'onto', 'along']],
+          ['She looked ___ the room for her friend.', 'across', ['into', 'onto', 'through']],
+          ['He ran ___ the track every morning.', 'along', ['into', 'onto', 'through']],
+          ['I’m heading ___ the library after lunch.', 'to', ['into', 'onto', 'through']],
+          ['They moved all the boxes ___ the garage.', 'into', ['to', 'onto', 'along']],
+          ['She stepped ___ the stage confidently.', 'onto', ['to', 'into', 'through']],
+          ['The hikers walked ___ the canyon.', 'through', ['to', 'onto', 'along']],
+          ['We sailed ___ the strait in an hour.', 'across', ['into', 'onto', 'through']],
+          ['Cafés are located ___ the main street.', 'along', ['into', 'onto', 'through']],
+          ['He walked ___ the station in ten minutes.', 'to', ['into', 'onto', 'through']],
+          ['She dropped a coin ___ the jar.', 'into', ['to', 'onto', 'along']],
+          ['He put the books ___ the top shelf.', 'onto', ['to', 'into', 'through']],
+          ['We drove ___ the countryside on Sunday.', 'through', ['to', 'onto', 'along']],
+          ['They walked ___ the snowy plaza.', 'across', ['into', 'onto', 'through']],
+          ['We followed the trail ___ the ridge.', 'along', ['into', 'onto', 'through']],
+          ['She traveled ___ Berlin for a conference.', 'to', ['into', 'onto', 'through']],
+          ['He went ___ the studio to record a song.', 'into', ['to', 'onto', 'along']],
+          ['The water spilled ___ the wooden floor.', 'onto', ['to', 'into', 'through']],
+          ['We saw the train go ___ the bridge.', 'through', ['to', 'onto', 'along']],
+          ['He waved ___ the courtyard to us.', 'across', ['into', 'onto', 'through']],
+          ['She walked ___ the garden path.', 'along', ['into', 'onto', 'through']],
+          ['We are going ___ the mountains this weekend.', 'to', ['into', 'onto', 'through']],
+          ['She walked ___ the hall and opened the door.', 'into', ['to', 'onto', 'along']],
+          ['He climbed ___ the rock to get a view.', 'onto', ['to', 'into', 'through']],
+          ['The path leads ___ a quiet orchard.', 'through', ['to', 'onto', 'along']],
+          ['They carried the table ___ the hall.', 'across', ['into', 'onto', 'through']],
+          ['We walked ___ the boardwalk by the sea.', 'along', ['into', 'onto', 'through']],
+          ['He returned ___ his hometown in spring.', 'to', ['into', 'onto', 'through']],
+          ['She put the groceries ___ the basket.', 'into', ['to', 'onto', 'along']],
+          ['He tossed the cap ___ the sofa.', 'onto', ['to', 'into', 'through']],
+          ['We traveled ___ the valley by train.', 'through', ['to', 'onto', 'along']],
+          ['She glanced ___ the table at Tom.', 'across', ['into', 'onto', 'through']],
+          ['We drove ___ the highway toward the coast.', 'along', ['into', 'onto', 'through']],
+          ['They walked ___ the harbor to see the boats.', 'to', ['into', 'onto', 'through']],
+          ['He stepped ___ the garden through the gate.', 'into', ['to', 'onto', 'along']],
+          ['She placed the laptop ___ the desk.', 'onto', ['to', 'into', 'through']],
+          ['The river flows ___ the old city.', 'through', ['to', 'onto', 'along']],
+          ['We walked ___ the courtyard together.', 'across', ['into', 'onto', 'through']],
+          ['He jogged ___ the park perimeter.', 'along', ['into', 'onto', 'through']],
+          ['I’m going ___ bed early tonight.', 'to', ['into', 'onto', 'through']],
+          ['She went ___ the shop to buy bread.', 'into', ['to', 'onto', 'along']],
+          ['He jumped ___ the low wall easily.', 'onto', ['to', 'into', 'through']],
+          ['We drove ___ a quiet village.', 'through', ['to', 'onto', 'along']],
+          ['They crossed ___ the street at the crosswalk.', 'across', ['into', 'onto', 'through']],
+          ['We walked ___ the waterfront at dusk.', 'along', ['into', 'onto', 'through']],
+          ['She sent an email ___ the whole team.', 'to', ['into', 'onto', 'through']],
+          ['He climbed ___ the back seat of the car.', 'into', ['to', 'onto', 'along']],
+          ['She slid the note ___ the desk.', 'onto', ['to', 'into', 'through']],
+          ['We walked ___ the crowded market.', 'through', ['to', 'onto', 'along']],
+          ['He ran ___ the hall to answer the phone.', 'across', ['into', 'onto', 'through']],
+          ['They cycled ___ the country lane.', 'along', ['into', 'onto', 'through']],
+          ['We traveled ___ Lisbon last month.', 'to', ['into', 'onto', 'through']],
+          ['She walked ___ the meeting room.', 'into', ['to', 'onto', 'along']],
+          ['He placed the kettle ___ the stove.', 'onto', ['to', 'into', 'through']],
+          ['The breeze passed ___ the open window.', 'through', ['to', 'onto', 'along']],
+          ['We walked ___ the frozen lake carefully.', 'across', ['into', 'onto', 'through']],
+          ['He strolled ___ the avenue with his dog.', 'along', ['into', 'onto', 'through']],
+          ['She is going ___ the dentist tomorrow.', 'to', ['into', 'onto', 'through']],
+          ['He put the keys ___ his bag.', 'into', ['to', 'onto', 'along']],
+          ['She stepped ___ the boat carefully.', 'onto', ['to', 'into', 'through']],
+          ['We hiked ___ the misty forest.', 'through', ['to', 'onto', 'along']]
+        ],
+        PREP_MIX: [
+          ['She is very good ___ solving puzzles.', 'at', ['in', 'on', 'for']],
+          ['We are looking forward ___ the weekend trip.', 'to', ['for', 'at', 'on']],
+          ['He apologized ___ being late to the meeting.', 'for', ['to', 'at', 'with']],
+          ['This book belongs ___ my younger brother.', 'to', ['for', 'of', 'with']],
+          ['They arrived ___ the station ten minutes early.', 'at', ['in', 'to', 'on']],
+          ['She is interested ___ modern architecture.', 'in', ['at', 'on', 'for']],
+          ['I completely agree ___ your proposal.', 'with', ['to', 'at', 'for']],
+          ['Be careful ___ the wet floor near the sink.', 'of', ['to', 'in', 'at']],
+          ['He depends ___ his bike to get to work.', 'on', ['in', 'at', 'for']],
+          ['We walked ___ the bridge over the river.', 'across', ['through', 'at', 'since']],
+          ['She has lived in Oslo ___ three years.', 'for', ['since', 'at', 'on']],
+          ['The train departs ___ 7:15 AM.', 'at', ['on', 'in', 'for']],
+          ['He is afraid ___ heights when climbing.', 'of', ['with', 'at', 'on']],
+          ['Let’s focus ___ the most urgent task first.', 'on', ['in', 'at', 'to']],
+          ['She is responsible ___ updating the schedule.', 'for', ['to', 'at', 'with']],
+          ['We met ___ a small café near the park.', 'in', ['on', 'at', 'under']],
+          ['The cat jumped ___ the kitchen table.', 'onto', ['into', 'at', 'since']],
+          ['I have known him ___ 2018.', 'since', ['for', 'at', 'on']],
+          ['They are proud ___ their team’s progress.', 'of', ['with', 'at', 'on']],
+          ['Please wait ___ me outside the entrance.', 'for', ['to', 'at', 'in']],
+          ['She succeeded ___ finishing the project on time.', 'in', ['at', 'on', 'for']],
+          ['He is married ___ a graphic designer.', 'to', ['with', 'for', 'at']],
+          ['We drove ___ a long tunnel in the mountains.', 'through', ['onto', 'at', 'since']],
+          ['The meeting is scheduled ___ Monday.', 'on', ['at', 'in', 'for']],
+          ['She is keen ___ learning photography.', 'on', ['in', 'at', 'for']],
+          ['I’m tired ___ waiting in this long queue.', 'of', ['with', 'at', 'on']],
+          ['They argued ___ the best route to take.', 'about', ['to', 'at', 'in']],
+          ['He knocked ___ the door before entering.', 'on', ['in', 'to', 'for']],
+          ['We strolled ___ the river bank at dusk.', 'along', ['into', 'at', 'since']],
+          ['The shop closes ___ midnight on Saturdays.', 'at', ['on', 'in', 'for']],
+          ['She is familiar ___ this software tool.', 'with', ['to', 'at', 'for']],
+          ['We rely ___ renewable energy in this region.', 'on', ['in', 'at', 'for']],
+          ['He is famous ___ his landscape paintings.', 'for', ['to', 'with', 'at']],
+          ['The keys are ___ the drawer under the lamp.', 'in', ['on', 'at', 'onto']],
+          ['She walked ___ the room and closed the blinds.', 'into', ['onto', 'at', 'since']],
+          ['We have been here ___ an hour.', 'for', ['since', 'at', 'on']],
+          ['He is jealous ___ his friend’s new camera.', 'of', ['with', 'at', 'on']],
+          ['Let’s talk ___ our plans for the holidays.', 'about', ['to', 'at', 'in']],
+          ['She is very strict ___ deadlines.', 'about', ['to', 'at', 'in']],
+          ['We arrived ___ the cabin before sunset.', 'at', ['in', 'to', 'on']],
+          ['He is skilled ___ playing classical guitar.', 'at', ['in', 'on', 'for']],
+          ['I’m looking ___ my spare glasses.', 'for', ['to', 'at', 'in']],
+          ['They are satisfied ___ the final result.', 'with', ['to', 'at', 'for']],
+          ['The lamp is ___ the corner table.', 'on', ['in', 'at', 'into']],
+          ['We walked ___ the quiet forest trail.', 'through', ['onto', 'at', 'since']],
+          ['She has worked there ___ last spring.', 'since', ['for', 'at', 'on']],
+          ['He is capable ___ handling complex tasks.', 'of', ['with', 'at', 'on']],
+          ['We always have dinner ___ seven o’clock.', 'at', ['on', 'in', 'for']],
+          ['She is excited ___ the upcoming concert.', 'about', ['to', 'at', 'in']],
+          ['He is polite ___ everyone he meets.', 'to', ['with', 'for', 'at']],
+          ['The bakery is ___ the bank and the florist.', 'between', ['through', 'since', 'for']],
+          ['They moved ___ the new office on Tuesday.', 'into', ['onto', 'at', 'since']],
+          ['I have lived in this town ___ ten years.', 'for', ['since', 'at', 'on']],
+          ['She is aware ___ the risks involved.', 'of', ['with', 'at', 'on']],
+          ['We decided ___ a quiet place for lunch.', 'on', ['in', 'at', 'for']],
+          ['He is disappointed ___ the slow progress.', 'with', ['to', 'at', 'for']],
+          ['The flight leaves ___ June 12th.', 'on', ['at', 'in', 'for']],
+          ['We walked ___ the footbridge over the canal.', 'across', ['through', 'at', 'since']],
+          ['She is confident ___ her presentation.', 'about', ['to', 'at', 'in']],
+          ['I’m listening ___ a new podcast.', 'to', ['for', 'at', 'on']],
+          ['He is allergic ___ seafood.', 'to', ['with', 'for', 'at']],
+          ['The shoes are ___ the rack near the door.', 'on', ['in', 'at', 'into']],
+          ['We have known each other ___ 2020.', 'since', ['for', 'at', 'on']],
+          ['She is curious ___ how the engine works.', 'about', ['to', 'at', 'in']],
+          ['They arrived ___ the hotel late at night.', 'at', ['in', 'to', 'on']],
+          ['He is good ___ explaining difficult topics.', 'at', ['in', 'on', 'for']],
+          ['We cycled ___ the coastal road all morning.', 'along', ['into', 'at', 'since']],
+          ['I’m grateful ___ your help today.', 'for', ['to', 'at', 'with']],
+          ['She is dressed ___ a warm wool coat.', 'in', ['on', 'at', 'for']],
+          ['We have a staff meeting ___ Friday.', 'on', ['at', 'in', 'for']],
+          ['He is ashamed ___ his careless mistake.', 'of', ['with', 'at', 'on']],
+          ['They are involved ___ a local charity.', 'in', ['at', 'on', 'for']],
+          ['Please hand the form ___ the front desk.', 'to', ['for', 'at', 'on']],
+          ['The cat is sleeping ___ the armchair.', 'under', ['through', 'since', 'for']],
+          ['We have stayed in this cabin ___ five days.', 'for', ['since', 'at', 'on']],
+          ['She is worried ___ the weather forecast.', 'about', ['to', 'at', 'in']],
+          ['He is friendly ___ all the neighbors.', 'to', ['with', 'for', 'at']],
+          ['The museum opens ___ 10 AM.', 'at', ['on', 'in', 'for']],
+          ['We walked ___ the crowded square.', 'through', ['onto', 'at', 'since']],
+          ['She has been here ___ morning.', 'since', ['for', 'at', 'on']],
+          ['He is proud ___ his daughter’s achievement.', 'of', ['with', 'at', 'on']],
+          ['We need to talk ___ the budget.', 'about', ['to', 'at', 'in']],
+          ['She is different ___ her older sister.', 'from', ['to', 'with', 'at']],
+          ['The books are ___ the shelf above the desk.', 'on', ['in', 'at', 'into']],
+          ['They flew ___ Athens for a short break.', 'to', ['into', 'onto', 'through']],
+          ['I have had this bike ___ two years.', 'for', ['since', 'at', 'on']],
+          ['She is serious ___ improving her accent.', 'about', ['to', 'at', 'in']],
+          ['He is similar ___ his father in many ways.', 'to', ['with', 'for', 'at']],
+          ['We stopped ___ a small inn on the hill.', 'at', ['in', 'to', 'on']],
+          ['She is interested ___ world history.', 'in', ['at', 'on', 'for']],
+          ['We walked ___ the park path together.', 'along', ['into', 'at', 'since']],
+          ['The concert takes place ___ autumn.', 'in', ['at', 'on', 'for']],
+          ['He is tired ___ working late every night.', 'of', ['with', 'at', 'on']],
+          ['They agreed ___ a fair price for the car.', 'on', ['in', 'at', 'for']],
+          ['She is kind ___ animals and volunteers weekly.', 'to', ['with', 'for', 'at']],
+          ['We crossed ___ the old stone bridge.', 'across', ['through', 'at', 'since']],
+          ['I have been waiting ___ twenty minutes.', 'for', ['since', 'at', 'on']],
+          ['She has lived in Boston ___ 2021.', 'since', ['for', 'at', 'on']],
+          ['He is careful ___ handling fragile glass.', 'with', ['to', 'at', 'in']],
+          ['The shop is right ___ the corner.', 'around', ['through', 'since', 'for']]
+        ]
+      };
+
+      const bank = {};
+      for (const [setId, items] of Object.entries(sets)) {
+        const setObj = PREPOSITION_SETS.find(s => s.id === setId);
+        bank[setId] = items.map(([sentence, ru, distractors]) => ({
+          mode: 'preposition',
+          prepSetId: setId,
+          en: sentence,
+          ipa: setObj ? setObj.title : 'ПРЕДЛОГИ',
+          ru,
+          distractors,
+          level: setId
+        }));
+      }
+      return bank;
+    }
+
+    const PREPOSITION_BANK = createPrepositionBank();
+
     function getAllowedCountsForCategory(category, levelId) {
+      if (category === 'prepositions' || PREPOSITION_BANK[levelId]) {
+        return PREPOSITION_QUESTION_COUNTS;
+      }
       if (category === 'articles' || ARTICLE_BANK[levelId]) {
         return ARTICLE_QUESTION_COUNTS;
       }
@@ -2847,10 +3296,10 @@
     const state = {
       ...loadState(),
       screen: 'home',
-      homeView: 'sections', // 'sections' | 'category'
-      activeCategory: 'words', // 'words' | 'tenses' | 'phrases' | 'articles'
+      activeCategory: 'words', // 'words' | 'tenses' | 'phrases' | 'articles' | 'prepositions'
       selectedPhraseSet: 'PH_DAILY',
-      selectedArticleSet: 'ART_INDEF',
+      selectedArticleSet: 'ART_A_AN',
+      selectedPrepSet: 'PREP_TIME',
       isMistakesRound: false,
       questions: [],
       currentIndex: 0,
@@ -2884,6 +3333,14 @@
       if (preferredLevel && ARTICLE_BANK[preferredLevel]) {
         const found = ARTICLE_BANK[preferredLevel].find(item => item.en === en);
         if (found) return { ...found, mode: 'article', level: preferredLevel };
+      }
+      if (preferredLevel && PREPOSITION_BANK[preferredLevel]) {
+        const found = PREPOSITION_BANK[preferredLevel].find(item => item.en === en);
+        if (found) return { ...found, mode: 'preposition', level: preferredLevel };
+      }
+      for (const [prId, items] of Object.entries(PREPOSITION_BANK)) {
+        const found = items.find(item => item.en === en);
+        if (found) return { ...found, mode: 'preposition', level: prId };
       }
       for (const [aId, items] of Object.entries(ARTICLE_BANK)) {
         const found = items.find(item => item.en === en);
@@ -2944,6 +3401,10 @@
       if (articleSetObj) {
         return state.invitedFriends >= (articleSetObj.requiredFriends || 0);
       }
+      const prepSetObj = PREPOSITION_SETS.find(pr => pr.id === levelId);
+      if (prepSetObj) {
+        return state.invitedFriends >= (prepSetObj.requiredFriends || 0);
+      }
       const lvl = LEVELS.find(l => l.id === levelId);
       if (!lvl) return false;
       return state.invitedFriends >= lvl.requiredFriends;
@@ -2963,6 +3424,9 @@
       }
       if (ARTICLE_BANK[levelId]) {
         return ARTICLE_BANK[levelId].map(item => ({ ...item, mode: 'article', articleSetId: levelId, level: levelId }));
+      }
+      if (PREPOSITION_BANK[levelId]) {
+        return PREPOSITION_BANK[levelId].map(item => ({ ...item, mode: 'preposition', prepSetId: levelId, level: levelId }));
       }
       if (TENSE_BANK[levelId]) {
         return TENSE_BANK[levelId].map(item => ({ ...item, mode: 'tense', tenseId: levelId, level: levelId }));
@@ -3245,6 +3709,18 @@
                   </div>
                   <span class="text-slate-400 text-base font-extrabold">→</span>
                 </button>
+
+                <button
+                  type="button"
+                  onclick="openSection('prepositions')"
+                  class="level-card w-full rounded-2xl px-4 py-4 text-left flex items-center justify-between gap-3"
+                >
+                  <div>
+                    <div class="text-base font-extrabold text-white leading-tight">Предлоги</div>
+                    <div class="text-xs text-slate-400 font-medium mt-0.5">Время, место, движение и устойчивые сочетания</div>
+                  </div>
+                  <span class="text-slate-400 text-base font-extrabold">→</span>
+                </button>
               </div>
             </div>
             <div class="h-2"></div>
@@ -3258,6 +3734,7 @@
       const isTensesTab = state.activeCategory === 'tenses';
       const isPhrasesTab = state.activeCategory === 'phrases';
       const isArticlesTab = state.activeCategory === 'articles';
+      const isPrepositionsTab = state.activeCategory === 'prepositions';
       const activeCounts = getAllowedCountsForCategory(state.activeCategory, state.selectedLevel);
       const effectiveCount = normalizeQuestionCount(state.questionCount, state.activeCategory, state.selectedLevel);
 
@@ -3401,13 +3878,52 @@
         `;
       }).join('');
 
-      const activeCardsHtml = isArticlesTab
-        ? articleCardsHtml
-        : (isPhrasesTab ? phraseCardsHtml : (isTensesTab ? tenseCardsHtml : levelCardsHtml));
+      const prepositionCardsHtml = PREPOSITION_SETS.map((pr) => {
+        const unlocked = isLevelUnlocked(pr.id);
+        const isSelected = isPrepositionsTab && state.selectedPrepSet === pr.id && unlocked;
+        const reqFriends = pr.requiredFriends || 0;
 
-      const sectionLabel = isArticlesTab
-        ? 'НАБОРЫ АРТИКЛЕЙ'
-        : (isPhrasesTab ? 'НАБОРЫ ФРАЗ' : (isTensesTab ? 'ВЫБЕРИ ВРЕМЯ' : 'УРОВЕНЬ СЛОВ'));
+        let rightBadge = '';
+        if (!unlocked) {
+          rightBadge = `
+            <span class="relative z-10 opacity-100 inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-[#1e293b] border border-slate-700 text-[10px] font-bold self-start shrink-0">
+              <svg viewBox="0 0 24 24" class="w-3 h-3 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+                <circle cx="9" cy="7" r="4"></circle>
+                <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
+                <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+              </svg>
+              <span class="text-amber-300">${state.invitedFriends}/${reqFriends}</span>
+            </span>
+          `;
+        }
+
+        return `
+          <button
+            type="button"
+            onclick="handlePrepSetClick('${pr.id}')"
+            class="level-card ${isSelected ? 'selected' : ''} ${!unlocked ? 'locked' : ''} rounded-2xl px-3.5 py-3 text-left flex flex-col justify-between gap-1"
+          >
+            <div class="w-full flex items-center justify-between gap-2">
+              <div class="text-base font-extrabold text-white leading-tight break-words ${!unlocked ? 'locked-dim' : ''}">${pr.title}</div>
+              ${rightBadge}
+            </div>
+            <div class="w-full text-xs text-slate-400 font-medium break-words ${!unlocked ? 'locked-dim' : ''}">${pr.subtitle}</div>
+          </button>
+        `;
+      }).join('');
+
+      const activeCardsHtml = isPrepositionsTab
+        ? prepositionCardsHtml
+        : (isArticlesTab
+          ? articleCardsHtml
+          : (isPhrasesTab ? phraseCardsHtml : (isTensesTab ? tenseCardsHtml : levelCardsHtml)));
+
+      const sectionLabel = isPrepositionsTab
+        ? 'НАБОРЫ ПРЕДЛОГОВ'
+        : (isArticlesTab
+          ? 'НАБОРЫ АРТИКЛЕЙ'
+          : (isPhrasesTab ? 'НАБОРЫ ФРАЗ' : (isTensesTab ? 'ВЫБЕРИ ВРЕМЯ' : 'УРОВЕНЬ СЛОВ')));
 
       const countsHtml = activeCounts.map((cnt) => {
         const active = effectiveCount === cnt;
@@ -3478,7 +3994,7 @@
                 </span>
               </div>
 
-              <div class="grid ${isTensesTab || isPhrasesTab || isArticlesTab ? 'grid-cols-1' : 'grid-cols-2'} gap-2.5">
+              <div class="grid ${isTensesTab || isPhrasesTab || isArticlesTab || isPrepositionsTab ? 'grid-cols-1' : 'grid-cols-2'} gap-2.5">
                 ${activeCardsHtml}
               </div>
             </div>
@@ -3672,11 +4188,12 @@
       const isSentenceMode = q.mode === 'tense';
       const isPhraseMode = q.mode === 'phrase';
       const isArticleMode = q.mode === 'article';
-      const isInteractiveStepMode = isSentenceMode || isPhraseMode || isArticleMode;
+      const isPrepositionMode = q.mode === 'preposition';
+      const isInteractiveStepMode = isSentenceMode || isPhraseMode || isArticleMode || isPrepositionMode;
       const articleDisplayValue = q.ru === '— (без артикля)' ? '—' : q.ru;
       const filledSentence = isSentenceMode && state.answered
         ? q.en.replace('___', `<span class="underline decoration-[#16A878] text-[#16A878] font-extrabold">${q.ru}</span>`)
-        : (isArticleMode && state.answered
+        : ((isArticleMode || isPrepositionMode) && state.answered
           ? q.en.replace('___', `<span class="underline decoration-[#16A878] text-[#16A878] font-extrabold">${articleDisplayValue}</span>`)
           : q.en);
       const wordClass = isInteractiveStepMode
@@ -3773,7 +4290,7 @@
     function startQuestionTimer() {
       clearTimers();
       const currentQ = state.questions[state.currentIndex];
-      if (!currentQ || currentQ.mode === 'tense' || currentQ.mode === 'phrase' || currentQ.mode === 'article') {
+      if (!currentQ || currentQ.mode === 'tense' || currentQ.mode === 'phrase' || currentQ.mode === 'article' || currentQ.mode === 'preposition') {
         return;
       }
       state.questionStartTime = performance.now();
@@ -3838,7 +4355,30 @@
       });
 
       render();
-      if (q.mode !== 'tense' && q.mode !== 'phrase' && q.mode !== 'article') {
+      if (q.mode !== 'tense' && q.mode !== 'phrase' && q.mode !== 'article' && q.mode !== 'preposition') {
+        scheduleNextQuestion();
+      }
+    }
+
+    function handleTimeout() {
+      if (state.answered) return;
+      clearTimers();
+      state.answered = true;
+      state.timedOut = true;
+      state.selectedOptionKey = null;
+
+      const q = state.questions[state.currentIndex];
+      addWrongWord(q);
+      state.history.push({
+        en: q.en,
+        ru: q.ru,
+        level: q.level,
+        isCorrect: false,
+        timedOut: true
+      });
+
+      render();
+      if (q.mode !== 'tense' && q.mode !== 'phrase' && q.mode !== 'article' && q.mode !== 'preposition') {
         scheduleNextQuestion();
       }
     }
@@ -3924,14 +4464,16 @@
     }
 
     function openSection(category) {
-      if (category === 'words' || category === 'tenses' || category === 'phrases' || category === 'articles') {
+      if (category === 'words' || category === 'tenses' || category === 'phrases' || category === 'articles' || category === 'prepositions') {
         state.activeCategory = category;
         state.homeView = 'category';
         const levelForCount = category === 'tenses'
           ? state.selectedTense
           : (category === 'phrases'
             ? state.selectedPhraseSet
-            : (category === 'articles' ? state.selectedArticleSet : state.selectedLevel));
+            : (category === 'articles'
+              ? state.selectedArticleSet
+              : (category === 'prepositions' ? state.selectedPrepSet : state.selectedLevel)));
         state.questionCount = normalizeQuestionCount(state.questionCount, category, levelForCount);
         render();
       }
@@ -3967,14 +4509,29 @@
       render();
     }
 
+    function handlePrepSetClick(setId) {
+      if (!isLevelUnlocked(setId)) {
+        openInviteModal();
+        return;
+      }
+      state.activeCategory = 'prepositions';
+      state.selectedPrepSet = setId;
+      state.selectedLevel = setId;
+      state.questionCount = normalizeQuestionCount(state.questionCount, 'prepositions', setId);
+      saveState();
+      render();
+    }
+
     function switchCategory(category) {
-      if (category === 'words' || category === 'tenses' || category === 'phrases' || category === 'articles') {
+      if (category === 'words' || category === 'tenses' || category === 'phrases' || category === 'articles' || category === 'prepositions') {
         state.activeCategory = category;
         const levelForCount = category === 'tenses'
           ? state.selectedTense
           : (category === 'phrases'
             ? state.selectedPhraseSet
-            : (category === 'articles' ? state.selectedArticleSet : state.selectedLevel));
+            : (category === 'articles'
+              ? state.selectedArticleSet
+              : (category === 'prepositions' ? state.selectedPrepSet : state.selectedLevel)));
         state.questionCount = normalizeQuestionCount(state.questionCount, category, levelForCount);
         saveState();
         render();
@@ -4036,7 +4593,9 @@
         ? (state.selectedTense || 'PS')
         : (state.activeCategory === 'phrases'
           ? (state.selectedPhraseSet || 'PH_DAILY')
-          : (state.activeCategory === 'articles' ? (state.selectedArticleSet || 'ART_INDEF') : state.selectedLevel));
+          : (state.activeCategory === 'articles'
+            ? (state.selectedArticleSet || 'ART_INDEF')
+            : (state.activeCategory === 'prepositions' ? (state.selectedPrepSet || 'PREP_TIME') : state.selectedLevel)));
 
       if (state.selectedLevel === MISTAKES_LEVEL_ID && isLevelUnlocked(MISTAKES_LEVEL_ID)) {
         targetId = MISTAKES_LEVEL_ID;
@@ -4044,6 +4603,7 @@
 
       const isPhraseTarget = Boolean(PHRASE_BANK[targetId]);
       const isArticleTarget = Boolean(ARTICLE_BANK[targetId]);
+      const isPrepTarget = Boolean(PREPOSITION_BANK[targetId]);
       const isTenseTarget = Boolean(TENSE_BANK[targetId]) || targetId === 'MIX';
       if (isPhraseTarget) {
         if (!isLevelUnlocked(targetId)) {
@@ -4054,11 +4614,18 @@
         state.selectedPhraseSet = targetId;
       } else if (isArticleTarget) {
         if (!isLevelUnlocked(targetId)) {
-          targetId = 'ART_INDEF';
-          state.selectedArticleSet = 'ART_INDEF';
+          targetId = 'ART_A_AN';
+          state.selectedArticleSet = 'ART_A_AN';
         }
         state.activeCategory = 'articles';
         state.selectedArticleSet = targetId;
+      } else if (isPrepTarget) {
+        if (!isLevelUnlocked(targetId)) {
+          targetId = 'PREP_TIME';
+          state.selectedPrepSet = 'PREP_TIME';
+        }
+        state.activeCategory = 'prepositions';
+        state.selectedPrepSet = targetId;
       } else if (isTenseTarget) {
         if (!isLevelUnlocked(targetId)) {
           targetId = 'PS';
@@ -4079,6 +4646,7 @@
       state.questions = buildQuestions(targetId, effectiveCount).map((item) => {
         if (isPhraseTarget) return { ...item, mode: 'phrase', phraseSetId: item.phraseSetId || targetId };
         if (isArticleTarget) return { ...item, mode: 'article', articleSetId: item.articleSetId || targetId };
+        if (isPrepTarget) return { ...item, mode: 'preposition', prepSetId: item.prepSetId || targetId };
         if (isTenseTarget) return { ...item, mode: 'tense', tenseId: item.tenseId || targetId };
         return item;
       });
@@ -4101,7 +4669,9 @@
         } else if (state.activeCategory === 'phrases') {
           state.selectedLevel = isLevelUnlocked(state.selectedPhraseSet) ? state.selectedPhraseSet : 'PH_DAILY';
         } else if (state.activeCategory === 'articles') {
-          state.selectedLevel = isLevelUnlocked(state.selectedArticleSet) ? state.selectedArticleSet : 'ART_INDEF';
+          state.selectedLevel = isLevelUnlocked(state.selectedArticleSet) ? state.selectedArticleSet : 'ART_A_AN';
+        } else if (state.activeCategory === 'prepositions') {
+          state.selectedLevel = isLevelUnlocked(state.selectedPrepSet) ? state.selectedPrepSet : 'PREP_TIME';
         } else {
           state.selectedLevel = isLevelUnlocked('A2') ? 'A2' : 'A1';
         }

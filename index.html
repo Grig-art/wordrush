@@ -231,23 +231,23 @@
 
       <div id="invite-requirements-list" class="rounded-2xl bg-[#0b101b] border border-slate-800 p-3 mb-4 space-y-2 text-xs">
         <div class="flex items-center justify-between">
-          <span class="text-slate-300 font-semibold">B1 • Средний</span>
+          <span class="text-slate-300 font-semibold">B1</span>
           <span id="req-B1" class="font-bold text-amber-400">1 друг</span>
         </div>
         <div class="flex items-center justify-between">
-          <span class="text-slate-300 font-semibold">B2 • Выше среднего</span>
+          <span class="text-slate-300 font-semibold">B2</span>
           <span id="req-B2" class="font-bold text-amber-400">2 друга</span>
         </div>
         <div class="flex items-center justify-between">
-          <span class="text-slate-300 font-semibold">C1 • Продвинутый</span>
+          <span class="text-slate-300 font-semibold">C1</span>
           <span id="req-C1" class="font-bold text-amber-400">3 друга</span>
         </div>
         <div class="flex items-center justify-between">
-          <span class="text-slate-300 font-semibold">C2 • В совершенстве</span>
+          <span class="text-slate-300 font-semibold">C2</span>
           <span id="req-C2" class="font-bold text-amber-400">3 друга</span>
         </div>
         <div class="flex items-center justify-between">
-          <span class="text-slate-300 font-semibold">MIX • Все уровни</span>
+          <span class="text-slate-300 font-semibold">MIX</span>
           <span id="req-MIX" class="font-bold text-amber-400">5 друзей</span>
         </div>
       </div>
@@ -2005,9 +2005,14 @@
         let rightBadge = '';
         if (!unlocked) {
           rightBadge = `
-            <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-[#1e293b] border border-slate-700 text-[10px] font-bold text-amber-300 self-start shrink-0">
-              <span>👥</span>
-              <span>${state.invitedFriends}/${lvl.requiredFriends}</span>
+            <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-[#1e293b] border border-slate-700 text-[10px] font-bold self-start shrink-0">
+              <svg viewBox="0 0 24 24" class="w-3 h-3 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+                <circle cx="9" cy="7" r="4"></circle>
+                <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
+                <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+              </svg>
+              <span class="text-amber-300">${state.invitedFriends}/${lvl.requiredFriends}</span>
             </span>
           `;
         }
@@ -2036,9 +2041,14 @@
         let rightBadge = '';
         if (!unlocked) {
           rightBadge = `
-            <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-[#1e293b] border border-slate-700 text-[10px] font-bold text-amber-300 self-start shrink-0">
-              <span>👥</span>
-              <span>${state.invitedFriends}/${reqFriends}</span>
+            <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-[#1e293b] border border-slate-700 text-[10px] font-bold self-start shrink-0">
+              <svg viewBox="0 0 24 24" class="w-3 h-3 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+                <circle cx="9" cy="7" r="4"></circle>
+                <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
+                <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+              </svg>
+              <span class="text-amber-300">${state.invitedFriends}/${reqFriends}</span>
             </span>
           `;
         }
@@ -2092,9 +2102,15 @@
               ${renderLogoHeader(false)}
               <button
                 type="button"
-                class="px-3 py-1.5 rounded-full bg-[#111827] border border-slate-800 text-xs font-bold text-slate-300 cursor-default"
+                class="inline-flex items-center justify-center gap-1.5 px-2.5 py-1 rounded-full bg-[#111827] border border-slate-800 text-[11px] font-bold text-slate-300 cursor-default"
               >
-                👥 ${state.invitedFriends}
+                <svg viewBox="0 0 24 24" class="w-3.5 h-3.5 text-slate-300 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+                  <circle cx="9" cy="7" r="4"></circle>
+                  <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
+                  <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                </svg>
+                <span class="inline-flex items-center justify-center leading-none">${state.invitedFriends}</span>
               </button>
             </div>
 
@@ -2736,11 +2752,8 @@
           const statusText = unlocked ? 'Открыто ✓' : `${req} ${formatFriendsWord(req)}`;
           const statusClass = unlocked ? 'font-bold text-emerald-400 whitespace-nowrap shrink-0' : 'font-bold text-amber-400 whitespace-nowrap shrink-0';
           return `
-            <div class="flex items-start justify-between gap-3">
-              <div class="min-w-0">
-                <div class="text-slate-200 font-semibold leading-snug">${t.title}</div>
-                <div class="text-[11px] text-slate-400 leading-snug mt-0.5">${t.subtitle}</div>
-              </div>
+            <div class="flex items-center justify-between gap-3">
+              <span class="text-slate-200 font-semibold leading-snug">${t.title}</span>
               <span class="${statusClass}">${statusText}</span>
             </div>
           `;
@@ -2748,23 +2761,23 @@
       } else {
         listEl.innerHTML = `
           <div class="flex items-center justify-between">
-            <span class="text-slate-300 font-semibold">B1 • Средний</span>
+            <span class="text-slate-300 font-semibold">B1</span>
             <span id="req-B1" class="font-bold text-amber-400">1 друг</span>
           </div>
           <div class="flex items-center justify-between">
-            <span class="text-slate-300 font-semibold">B2 • Выше среднего</span>
+            <span class="text-slate-300 font-semibold">B2</span>
             <span id="req-B2" class="font-bold text-amber-400">2 друга</span>
           </div>
           <div class="flex items-center justify-between">
-            <span class="text-slate-300 font-semibold">C1 • Продвинутый</span>
+            <span class="text-slate-300 font-semibold">C1</span>
             <span id="req-C1" class="font-bold text-amber-400">3 друга</span>
           </div>
           <div class="flex items-center justify-between">
-            <span class="text-slate-300 font-semibold">C2 • В совершенстве</span>
+            <span class="text-slate-300 font-semibold">C2</span>
             <span id="req-C2" class="font-bold text-amber-400">3 друга</span>
           </div>
           <div class="flex items-center justify-between">
-            <span class="text-slate-300 font-semibold">MIX • Все уровни</span>
+            <span class="text-slate-300 font-semibold">MIX</span>
             <span id="req-MIX" class="font-bold text-amber-400">5 друзей</span>
           </div>
         `;

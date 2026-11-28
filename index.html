@@ -86,10 +86,11 @@
       background: #172033;
     }
 
+    /* Подсветка и рамка выбранного элемента (#FBBF24) */
     .level-card.selected {
-      background: linear-gradient(180deg, #223015 0%, #111827 100%);
-      border: 1.5px solid #a3e635;
-      box-shadow: 0 0 20px rgba(163, 230, 53, 0.12);
+      background: linear-gradient(180deg, rgba(251, 191, 36, 0.16) 0%, #111827 100%);
+      border: 1.5px solid #FBBF24;
+      box-shadow: 0 0 20px rgba(251, 191, 36, 0.22);
     }
 
     .level-card.locked {
@@ -154,6 +155,68 @@
   </style>
 </head>
 <body class="grid-bg min-h-screen text-slate-100 flex flex-col">
+  <!-- Компактная кнопка и сворачиваемая панель тестирования/работы с кодом -->
+  <div id="dev-bar-wrapper" class="fixed bottom-3 right-3 z-40 flex flex-col items-end gap-2">
+    <div id="dev-drawer" class="hidden w-[calc(100vw-1.5rem)] max-w-sm rounded-2xl bg-[#111827]/95 backdrop-blur-md border border-slate-700/80 p-3.5 shadow-2xl animate-pop text-xs">
+      <div class="flex items-center justify-between gap-2 pb-2 mb-2.5 border-b border-slate-800">
+        <div class="flex items-center gap-1.5 font-extrabold text-lime-300 tracking-wide">
+          <span>🛠️</span>
+          <span>DEV / ТЕСТЫ</span>
+        </div>
+        <button type="button" onclick="toggleDevDrawer()" class="w-6 h-6 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center text-[11px]">✕</button>
+      </div>
+
+      <!-- Симуляция друзей -->
+      <div class="mb-3">
+        <div class="flex items-center justify-between text-[11px] text-slate-400 font-bold mb-1.5">
+          <span>Друзей (симуляция)</span>
+          <span id="dev-friends-val" class="text-white font-extrabold">0</span>
+        </div>
+        <div class="grid grid-cols-6 gap-1.5">
+          <button type="button" onclick="setSimulatedFriends(0)" class="py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 font-bold text-slate-200">0</button>
+          <button type="button" onclick="setSimulatedFriends(1)" class="py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 font-bold text-slate-200">1</button>
+          <button type="button" onclick="setSimulatedFriends(2)" class="py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 font-bold text-slate-200">2</button>
+          <button type="button" onclick="setSimulatedFriends(3)" class="py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 font-bold text-slate-200">3</button>
+          <button type="button" onclick="setSimulatedFriends(5)" class="py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 font-bold text-slate-200">5</button>
+          <button type="button" onclick="simulateFriendJoined()" class="py-1.5 rounded-lg bg-lime-400/20 border border-lime-400/40 hover:bg-lime-400/30 font-extrabold text-lime-300">+1</button>
+        </div>
+      </div>
+
+      <!-- Быстрые действия с прогрессом и ошибками -->
+      <div class="grid grid-cols-2 gap-1.5 mb-3">
+        <button type="button" onclick="addSampleMistake()" class="py-2 px-2.5 rounded-xl bg-rose-500/15 border border-rose-500/35 hover:bg-rose-500/25 text-rose-200 font-bold text-[11px]">
+          + Тест-ошибка
+        </button>
+        <button type="button" onclick="resetProgressState()" class="py-2 px-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-bold text-[11px]">
+          Сброс прогресса
+        </button>
+      </div>
+
+      <!-- Копирование исходного HTML -->
+      <div class="grid grid-cols-2 gap-1.5 mb-2.5">
+        <button type="button" onclick="copyCurrentSourceCode()" class="py-2 px-2.5 rounded-xl bg-blue-600/25 border border-blue-500/45 hover:bg-blue-600/35 text-blue-200 font-bold text-[11px]">
+          Копировать HTML
+        </button>
+        <button type="button" onclick="toggleStateInspector()" class="py-2 px-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 font-bold text-[11px]">
+          State JSON
+        </button>
+      </div>
+
+      <!-- Инспектор состояния -->
+      <pre id="dev-state-inspector" class="hidden max-h-36 overflow-auto rounded-xl bg-[#090d16] border border-slate-800 p-2.5 text-[10px] font-mono text-slate-300 select-text"></pre>
+    </div>
+
+    <button
+      type="button"
+      onclick="toggleDevDrawer()"
+      class="px-3 py-1.5 rounded-full bg-[#111827]/90 hover:bg-[#172033] border border-slate-700/80 text-[11px] font-extrabold text-slate-300 hover:text-lime-300 shadow-lg flex items-center gap-1.5 transition"
+      title="Панель разработчика"
+    >
+      <span>🛠️</span>
+      <span>DEV</span>
+    </button>
+  </div>
+
   <div id="app" class="w-full max-w-md mx-auto flex-1 flex flex-col relative"></div>
 
   <!-- Модальное окно приглашения друзей -->
@@ -191,7 +254,7 @@
 
       <div class="rounded-xl bg-slate-900/90 border border-slate-800 px-3 py-2.5 mb-3 flex items-center justify-between gap-2">
         <span id="referral-link-preview" class="text-[11px] text-slate-400 truncate font-mono">https://t.me/word_rush_app_bot/rush</span>
-        <button onclick="copyReferralLink()" class="shrink-0 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-semibold text-lime-300 transition">
+        <button onclick="copyReferralLink()" class="shrink-0 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-semibold text-[#FBBF24] transition">
           Копировать
         </button>
       </div>
@@ -206,7 +269,7 @@
   </div>
 
   <!-- Toast уведомление -->
-  <div id="toast" class="fixed top-14 left-1/2 -translate-x-1/2 z-[60] pointer-events-none opacity-0 transition-all duration-200 px-4 py-2 rounded-full bg-slate-900/95 border border-lime-400/40 text-xs font-semibold text-lime-300 shadow-xl">
+  <div id="toast" class="fixed top-14 left-1/2 -translate-x-1/2 z-[60] pointer-events-none opacity-0 transition-all duration-200 px-4 py-2 rounded-full bg-slate-900/95 border border-[#FBBF24]/40 text-xs font-semibold text-[#FBBF24] shadow-xl">
     Ссылка скопирована
   </div>
 
@@ -223,7 +286,6 @@
 
     // [SUPABASE-REF-START] Конфигурация и синхронизация рефералов через Supabase Edge Function
     const SUPABASE_FUNCTION_URL = "https://muednplmuftfevnbfssh.supabase.co/functions/v1/sync-session";
-    
 
     async function syncFriendsWithSupabase() {
       const tgClient = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
@@ -1637,6 +1699,7 @@
           wrongWords: state.wrongWords
         }));
       } catch (e) {}
+      refreshDevDrawer();
     }
 
     const state = {
@@ -1886,9 +1949,8 @@
 
     function renderLogoHeader(compact = false) {
       const iconSize = compact ? 'w-6 h-6' : 'w-8 h-8';
-      const titleClass = compact ? 'text-base' : 'text-xl';
       return `
-        <div class="flex items-center justify-center ${compact ? 'gap-1.5' : 'gap-2'} select-none">
+        <div class="flex items-center justify-center select-none">
           <div class="logo-badge ${iconSize} flex items-center justify-center shrink-0 overflow-hidden">
             <svg viewBox="0 0 64 64" class="w-full h-full p-1" fill="none" xmlns="http://www.w3.org/2000/svg">
               <circle cx="32" cy="32" r="27" stroke="#3b82f6" stroke-opacity="0.45" stroke-width="2" />
@@ -1906,7 +1968,6 @@
               <path d="M18 44C9 40 7 29 18 21" stroke="#f8fafc" stroke-width="2.5" stroke-linecap="round" />
             </svg>
           </div>
-          <span class="font-extrabold tracking-tight text-white ${titleClass} leading-none">Английский Быстро</span>
         </div>
       `;
     }
@@ -1949,27 +2010,19 @@
               <span>${state.invitedFriends}/${lvl.requiredFriends}</span>
             </span>
           `;
-        } else if (isSelected) {
-          rightBadge = `
-            <span class="w-5 h-5 rounded-full bg-lime-400 text-[#071018] flex items-center justify-center text-[11px] font-black self-start shrink-0">✓</span>
-          `;
-        } else {
-          rightBadge = `
-            <span class="w-2 h-2 rounded-full bg-slate-600 mt-1 shrink-0"></span>
-          `;
         }
 
         return `
           <button
             type="button"
             onclick="handleLevelClick('${lvl.id}')"
-            class="level-card ${isSelected ? 'selected' : ''} ${!unlocked ? 'locked' : ''} ${isMix ? 'col-span-2' : ''} rounded-2xl px-3.5 py-3 text-left flex items-start justify-between gap-2"
+            class="level-card ${isSelected ? 'selected' : ''} ${!unlocked ? 'locked' : ''} ${isMix ? 'col-span-2' : ''} rounded-2xl px-3.5 py-3 text-left flex flex-col justify-between gap-1"
           >
-            <div class="min-w-0">
+            <div class="w-full flex items-center justify-between gap-2">
               <div class="text-base font-extrabold text-white leading-tight">${lvl.title}</div>
-              <div class="text-xs text-slate-400 font-medium mt-0.5 truncate">${lvl.subtitle}</div>
+              ${rightBadge}
             </div>
-            ${rightBadge}
+            <div class="w-full text-xs text-slate-400 font-medium whitespace-nowrap">${lvl.subtitle}</div>
           </button>
         `;
       }).join('');
@@ -1988,25 +2041,17 @@
               <span>${state.invitedFriends}/${reqFriends}</span>
             </span>
           `;
-        } else if (isSelected) {
-          rightBadge = `
-            <span class="w-5 h-5 rounded-full bg-lime-400 text-[#071018] flex items-center justify-center text-[11px] font-black self-start shrink-0">✓</span>
-          `;
-        } else {
-          rightBadge = `
-            <span class="w-2 h-2 rounded-full bg-slate-600 mt-1 shrink-0"></span>
-          `;
         }
 
         return `
           <button
             type="button"
             onclick="handleTenseClick('${t.id}')"
-            class="level-card ${isSelected ? 'selected' : ''} ${!unlocked ? 'locked' : ''} ${isMixed ? 'col-span-2' : ''} rounded-2xl px-3.5 py-3 text-left flex items-start justify-between gap-2"
+            class="level-card ${isSelected ? 'selected' : ''} ${!unlocked ? 'locked' : ''} rounded-2xl px-3.5 py-3 text-left flex items-center justify-between gap-2"
           >
-            <div class="min-w-0">
-              <div class="text-sm font-extrabold text-white leading-tight truncate">${t.title}</div>
-              <div class="text-[11px] text-slate-400 font-medium mt-0.5 truncate">${t.subtitle}</div>
+            <div class="min-w-0 flex-1">
+              <div class="text-sm font-extrabold text-white leading-tight break-words">${t.title}</div>
+              <div class="text-[11px] text-slate-400 font-medium mt-0.5 break-words">${t.subtitle}</div>
             </div>
             ${rightBadge}
           </button>
@@ -2043,7 +2088,6 @@
       return `
         <div class="flex-1 flex flex-col justify-between px-4 pt-2 pb-4 safe-bottom min-h-screen">
           <div class="space-y-4">
-            <!-- Шапка -->
             <div class="flex items-center justify-between">
               ${renderLogoHeader(false)}
               <button
@@ -2054,7 +2098,6 @@
               </button>
             </div>
 
-            <!-- Переключатель режима: Слова или 12 Времён -->
             <div class="grid grid-cols-2 gap-2 p-1 rounded-2xl bg-[#111827] border border-slate-800">
               <button
                 type="button"
@@ -2076,7 +2119,6 @@
               </button>
             </div>
 
-            <!-- Заголовок выбора -->
             <div>
               <div class="flex items-center justify-between mb-2">
                 <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">
@@ -2093,13 +2135,11 @@
                 ` : ''}
               </div>
 
-              <!-- Сетка отделов (слова или 12 времён) -->
-              <div class="grid grid-cols-2 gap-2.5">
+              <div class="grid ${isTensesTab ? 'grid-cols-1' : 'grid-cols-2'} gap-2.5">
                 ${isTensesTab ? tenseCardsHtml : levelCardsHtml}
               </div>
             </div>
 
-            <!-- Единый отдел работы над ошибками -->
             <button
               type="button"
               onclick="startMistakesRound()"
@@ -2114,7 +2154,6 @@
               </span>
             </button>
 
-            <!-- Выбор количества вопросов -->
             <div>
               <div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 mb-2">
                 КОЛИЧЕСТВО ВОПРОСОВ
@@ -2124,7 +2163,6 @@
               </div>
             </div>
 
-            <!-- Кнопка старта -->
             <button
               type="button"
               onclick="startRound()"
@@ -2187,7 +2225,6 @@
       return `
         <div class="flex-1 flex flex-col justify-between px-4 pt-3 safe-bottom min-h-screen">
           <div>
-            <!-- Верхняя панель с логотипом и выходом -->
             <div class="flex items-center justify-between mb-6">
               <button
                 type="button"
@@ -2201,7 +2238,6 @@
               <div class="w-9"></div>
             </div>
 
-            <!-- Карточка итогов -->
             <div class="rounded-3xl bg-[#111827] border border-slate-800 px-4 py-6 mb-4 text-center shadow-xl">
               ${headerBlockHtml}
 
@@ -2221,13 +2257,11 @@
               </div>
             </div>
 
-            <!-- История слов / предложений раунда -->
             <div class="space-y-2 mb-5 max-h-60 overflow-y-auto pr-0.5">
               ${wordsHtml}
             </div>
           </div>
 
-          <!-- Кнопки после раунда -->
           <div class="space-y-2.5">
             <button
               type="button"
@@ -2674,13 +2708,13 @@
       const uid = tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.id;
       const code = uid ? `ref_${uid}` : (state.refCode || generateRefCode());
       return `https://t.me/word_rush_app_bot/rush?startapp=${encodeURIComponent(code)}`;
-}
+    }
     // [SUPABASE-REF-END]
 
-   function getInviteUrl() {
-    const appUrl = getDirectMiniAppLink();
-    return `https://t.me/share/url?url=${encodeURIComponent(appUrl)}`;
-}
+    function getInviteUrl() {
+      const appUrl = getDirectMiniAppLink();
+      return `https://t.me/share/url?url=${encodeURIComponent(appUrl)}&text=${encodeURIComponent('Заходи в WORD RUSH — прокачивай английский в быстрых раундах!')}`;
+    }
 
     function formatFriendsWord(count) {
       if (count === 1) return 'друг';
@@ -2759,12 +2793,38 @@
       modal.classList.remove('flex');
     }
 
+    function copyTextFallback(text, successMsg) {
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast(successMsg)).catch(() => {
+            copyWithExecCommand(text, successMsg);
+          });
+          return;
+        }
+      } catch (e) {}
+      copyWithExecCommand(text, successMsg);
+    }
+
+    function copyWithExecCommand(text, successMsg) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast(successMsg);
+      } catch (e) {
+        showToast('Не удалось скопировать');
+      }
+    }
+
     function copyReferralLink() {
       const link = getDirectMiniAppLink();
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(link).catch(() => {});
-      }
-      showToast('Ссылка скопирована');
+      copyTextFallback(link, 'Ссылка скопирована');
     }
 
     function shareInviteLink() {
@@ -2779,11 +2839,84 @@
     function simulateFriendJoined() {
       state.invitedFriends += 1;
       saveState();
-      openInviteModal();
       if (state.screen === 'home') {
         render();
       }
-      showToast(`Друзей добавлено: ${state.invitedFriends}`);
+    }
+
+    function setSimulatedFriends(count) {
+      const nextVal = Math.max(0, Number(count) || 0);
+      state.invitedFriends = nextVal;
+      if (!isLevelUnlocked(state.selectedLevel)) {
+        state.selectedLevel = state.activeCategory === 'tenses' ? 'PS' : 'A1';
+      }
+      if (!isLevelUnlocked(state.selectedTense)) {
+        state.selectedTense = 'PS';
+      }
+      saveState();
+      if (state.screen === 'home') {
+        render();
+      }
+    }
+
+    function resetProgressState() {
+      clearTimers();
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+      } catch (e) {}
+      state.invitedFriends = 0;
+      state.selectedLevel = 'A1';
+      state.selectedTense = 'PS';
+      state.questionCount = 10;
+      state.refCode = generateRefCode();
+      state.lastRoundWordsByLevel = {};
+      state.seenWordsByLevel = {};
+      state.wrongWords = [];
+      state.activeCategory = 'words';
+      state.isMistakesRound = false;
+      state.screen = 'home';
+      saveState();
+      render();
+      showToast('Прогресс сброшен');
+    }
+
+    function toggleDevDrawer() {
+      const drawer = document.getElementById('dev-drawer');
+      if (!drawer) return;
+      drawer.classList.toggle('hidden');
+      refreshDevDrawer();
+    }
+
+    function toggleStateInspector() {
+      const inspector = document.getElementById('dev-state-inspector');
+      if (!inspector) return;
+      inspector.classList.toggle('hidden');
+      refreshDevDrawer();
+    }
+
+    function refreshDevDrawer() {
+      const valEl = document.getElementById('dev-friends-val');
+      if (valEl) {
+        valEl.textContent = String(state.invitedFriends);
+      }
+      const inspector = document.getElementById('dev-state-inspector');
+      if (inspector && !inspector.classList.contains('hidden')) {
+        inspector.textContent = JSON.stringify({
+          screen: state.screen,
+          activeCategory: state.activeCategory,
+          invitedFriends: state.invitedFriends,
+          selectedLevel: state.selectedLevel,
+          selectedTense: state.selectedTense,
+          questionCount: state.questionCount,
+          wrongWordsCount: state.wrongWords.length,
+          refCode: state.refCode
+        }, null, 2);
+      }
+    }
+
+    function copyCurrentSourceCode() {
+      const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      copyTextFallback(htmlContent, 'HTML-код скопирован');
     }
 
     function showToast(text) {

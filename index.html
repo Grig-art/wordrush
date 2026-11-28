@@ -241,7 +241,14 @@
 
       <div id="friends-list-content" class="max-h-64 overflow-y-auto space-y-2 mb-3 text-xs"></div>
 
-      <button type="button" onclick="openInviteModalFromFriends()" class="w-full py-3 rounded-2xl btn-primary-gradient font-extrabold text-sm flex items-center justify-center gap-2">
+      <div class="rounded-xl bg-slate-900/90 border border-slate-800 px-3 py-2.5 mb-3 flex items-center justify-between gap-2">
+        <span id="friends-referral-link-preview" class="text-[11px] text-slate-400 truncate font-mono">https://t.me/word_rush_app_bot/rush</span>
+        <button type="button" onclick="copyReferralLink()" class="shrink-0 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-semibold text-[#FBBF24] transition">
+          Копировать
+        </button>
+      </div>
+
+      <button type="button" onclick="shareFromFriendsModal()" class="w-full py-3 rounded-2xl btn-primary-gradient font-extrabold text-sm flex items-center justify-center gap-2">
         <span>Пригласить друзей</span>
         <span>📨</span>
       </button>
@@ -282,7 +289,7 @@
       </div>
 
       <div class="rounded-xl bg-slate-900/90 border border-slate-800 px-3 py-2.5 mb-3 flex items-center justify-between gap-2">
-        <span id="referral-link-preview" class="text-[11px] text-slate-400 truncate font-mono">https://t.me/angliyskibystro_bot/rush</span>
+        <span id="referral-link-preview" class="text-[11px] text-slate-400 truncate font-mono">https://t.me/word_rush_app_bot/rush</span>
         <button onclick="copyReferralLink()" class="shrink-0 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-semibold text-[#FBBF24] transition">
           Копировать
         </button>
@@ -321,7 +328,7 @@
       const initData = tgClient && typeof tgClient.initData === "string" ? tgClient.initData : "";
       const startParam =
         (tgClient && tgClient.initDataUnsafe && tgClient.initDataUnsafe.start_param) ||
-        new URLSearchParams(window.location.hash.slice(1)).get("tgWebAppStartParam") ||
+        new URLSearchParams(window.location.search).get("tgWebAppStartParam") ||
         null;
 
       // Вне Telegram оставляем локальное значение из state (для тестов в браузере)
@@ -352,7 +359,7 @@
           }
           const serverFriends = Number(data.friends_count);
           if (Number.isFinite(serverFriends) && serverFriends >= 0) {
-            state.invitedFriends = Math.max(serverFriends, (state.invitedFriendsList || []).length);
+            state.invitedFriends = Math.max(serverFriends, state.invitedFriendsList.length);
           } else if (Array.isArray(state.invitedFriendsList) && state.invitedFriendsList.length > 0) {
             state.invitedFriends = state.invitedFriendsList.length;
           }
@@ -2430,7 +2437,8 @@
       const subClass = isSentenceMode
         ? 'text-xs font-bold text-lime-400/90 h-5 flex items-center justify-center'
         : 'text-sm text-slate-400 font-medium h-5 flex items-center justify-center';
-
+      const isWrongAnswer = state.answered && state.selectedOptionKey && !q.options.find(o => o.key === state.selectedOptionKey)?.isCorrect;
+      const showSecondaryText = !isSentenceMode && !isWrongAnswer;
       const nextButtonHtml = isSentenceMode && state.answered
         ? `
           <button
@@ -2508,7 +2516,7 @@
               <div class="${wordClass}">
                 ${filledSentence}
               </div>
-              ${isSentenceMode ? '' : `<div class="${subClass}">${q.ipa}</div>`}
+              ${showSecondaryText ? `<div class="${subClass}">${q.ipa}</div>` : ''}
             </div>
 
             <!-- Варианты ответа -->
@@ -2792,7 +2800,7 @@
       if (tg && typeof tg.close === 'function') {
         tg.close();
       } else {
-        showToast('Мини-приложение Английский Быстро');
+        showToast('Мини-приложение WORD RUSH');
       }
     }
 
@@ -2800,14 +2808,14 @@
     function getDirectMiniAppLink() {
       const uid = tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.id;
       const code = uid ? `ref_${uid}` : (state.refCode || generateRefCode());
-      return `https://t.me/angliyskibystro_bot/rush?startapp=${encodeURIComponent(code)}`;
+      return `https://t.me/word_rush_app_bot/rush?startapp=${encodeURIComponent(code)}`;
     }
     // [SUPABASE-REF-END]
 
     function getInviteUrl() {
       const appUrl = getDirectMiniAppLink();
-      return `https://t.me/share/url?url=${encodeURIComponent(appUrl)}`;
-}
+      return `https://t.me/share/url?url=${encodeURIComponent(appUrl)}&text=${encodeURIComponent('Заходи в WORD RUSH — прокачивай английский в быстрых раундах!')}`;
+    }
 
     function formatFriendsWord(count) {
       if (count === 1) return 'друг';
@@ -2897,7 +2905,12 @@
       const modal = document.getElementById('friends-list-modal');
       const countEl = document.getElementById('friends-modal-count');
       const listEl = document.getElementById('friends-list-content');
+      const linkEl = document.getElementById('friends-referral-link-preview');
       if (!modal || !countEl || !listEl) return;
+
+      if (linkEl) {
+        linkEl.textContent = getDirectMiniAppLink();
+      }
 
       syncFriendsListWithCount(state.invitedFriends);
       const list = state.invitedFriendsList || [];
@@ -2916,7 +2929,6 @@
               <span class="w-6 h-6 rounded-full bg-slate-800 text-amber-300 text-[11px] font-extrabold flex items-center justify-center shrink-0">${index + 1}</span>
               <span class="text-xs font-bold text-white truncate">${escapeHtml(friend.name)}</span>
             </div>
-            <span class="text-[11px] font-semibold text-emerald-400 shrink-0">По ссылке</span>
           </div>
         `).join('');
       }
@@ -2937,42 +2949,8 @@
       openInviteModal();
     }
 
-    function copyTextFallback(text, successMsg) {
-      try {
-        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
-          navigator.clipboard.writeText(text).then(
-            () => showToast(successMsg),
-            () => copyWithExecCommand(text, successMsg)
-          );
-          return;
-        }
-      } catch (e) {}
-      copyWithExecCommand(text, successMsg);
-    }
-
-    function copyWithExecCommand(text, successMsg) {
-      try {
-        const ta = document.createElement('textarea');
-        ta.value = text;
-        ta.style.position = 'fixed';
-        ta.style.opacity = '0';
-        document.body.appendChild(ta);
-        ta.focus();
-        ta.select();
-        document.execCommand('copy');
-        document.body.removeChild(ta);
-        showToast(successMsg);
-      } catch (e) {
-        showToast('Не удалось скопировать');
-      }
-    }
-
-    function copyReferralLink() {
-      const link = getDirectMiniAppLink();
-      copyTextFallback(link, 'Ссылка скопирована');
-    }
-
-    function shareInviteLink() {
+    function shareFromFriendsModal() {
+      closeFriendsModal();
       const shareUrl = getInviteUrl();
       if (tg && typeof tg.openTelegramLink === 'function') {
         tg.openTelegramLink(shareUrl);

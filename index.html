@@ -313,19 +313,8 @@
       } catch (e) {}
     }
 
-   // [SUPABASE-REF-START] Конфигурация и синхронизация рефералов через Supabase Edge Function
+    // [SUPABASE-REF-START] Конфигурация и синхронизация рефералов через Supabase Edge Function
     const SUPABASE_FUNCTION_URL = "https://muednplmuftfevnbfssh.supabase.co/functions/v1/sync-session";
-
-    // Защита от вредного текста в именах друзей (имя приходит из Telegram)
-    function escapeHtml(s) {
-      return String(s).replace(/[&<>"']/g, (c) =>
-        ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-    }
-
-    // Как подписать друга в списке: имя -> @username -> "Друг N"
-    function friendLabel(f, i) {
-      return escapeHtml(f.first_name || (f.username ? "@" + f.username : `Друг ${i + 1}`));
-    }
 
     async function syncFriendsWithSupabase() {
       const tgClient = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
@@ -356,12 +345,16 @@
 
         const data = await res.json();
         if (typeof state !== "undefined") {
+          if (Array.isArray(data.invited_friends_list)) {
+            state.invitedFriendsList = normalizeFriendsList(data.invited_friends_list);
+          } else if (Array.isArray(data.friends)) {
+            state.invitedFriendsList = normalizeFriendsList(data.friends);
+          }
           const serverFriends = Number(data.friends_count);
           if (Number.isFinite(serverFriends) && serverFriends >= 0) {
-            state.invitedFriends = serverFriends;
-          }
-          if (Array.isArray(data.friends)) {
-            state.friendsList = data.friends;
+            state.invitedFriends = Math.max(serverFriends, (state.invitedFriendsList || []).length);
+          } else if (Array.isArray(state.invitedFriendsList) && state.invitedFriendsList.length > 0) {
+            state.invitedFriends = state.invitedFriendsList.length;
           }
           if (data.tg_id) {
             state.refCode = `ref_${data.tg_id}`;

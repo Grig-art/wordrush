@@ -417,10 +417,18 @@
       { id: 'PH_TECH', title: 'Учёба и технологии', subtitle: 'Задачи, связь, прогресс', requiredFriends: 3 }
     ];
 
+    const ARTICLE_SETS = [
+      { id: 'ART_INDEF', title: 'Неопределённый: a / an', subtitle: 'Ед. число, согласный и гласный звук', requiredFriends: 0 },
+      { id: 'ART_DEF', title: 'Определённый: the', subtitle: 'Конкретный объект, повтор, уникальность', requiredFriends: 0 },
+      { id: 'ART_ZERO', title: 'Нулевой артикль', subtitle: 'Мн. число в общем смысле, абстракции, названия', requiredFriends: 1 },
+      { id: 'ART_MIX', title: 'Смешанный микс', subtitle: 'Все правила: a / an / the / без артикля', requiredFriends: 2 }
+    ];
+
     const MISTAKES_LEVEL_ID = 'MISTAKES';
     const WORD_QUESTION_COUNTS = [5, 10, 20, 30, 40, 50];
     const TENSE_QUESTION_COUNTS = [5, 10, 20];
     const PHRASE_QUESTION_COUNTS = [5, 10, 20];
+    const ARTICLE_QUESTION_COUNTS = [5, 10, 20];
     const QUESTION_COUNTS = WORD_QUESTION_COUNTS;
     const QUESTION_TIME_MS = 7000;
 
@@ -2279,7 +2287,440 @@
 
     const PHRASE_BANK = createPhraseBank();
 
+    function createArticleBank() {
+      const sets = {
+        ART_INDEF: [
+          ['I saw ___ eagle flying over the valley.', 'an', ['a', 'the', '— (без артикля)']],
+          ['She wants to buy ___ new laptop.', 'a', ['an', 'the', '— (без артикля)']],
+          ['He is ___ honest lawyer.', 'an', ['a', 'the', '— (без артикля)']],
+          ['Can you pass me ___ orange, please?', 'an', ['a', 'the', '— (без артикля)']],
+          ['We stayed in ___ small hotel near the coast.', 'a', ['an', 'the', '— (без артикля)']],
+          ['It took ___ hour to reach the station.', 'an', ['a', 'the', '— (без артикля)']],
+          ['Tom is ___ university student in Bristol.', 'a', ['an', 'the', '— (без артикля)']],
+          ['She gave me ___ useful tip before the interview.', 'a', ['an', 'the', '— (без артикля)']],
+          ['There is ___ owl sitting on that branch.', 'an', ['a', 'the', '— (без артикля)']],
+          ['I need ___ umbrella because it is drizzling.', 'an', ['a', 'the', '— (без артикля)']],
+          ['He bought ___ used car last month.', 'a', ['an', 'the', '— (без артикля)']],
+          ['This is ___ unique opportunity for us.', 'a', ['an', 'the', '— (без артикля)']],
+          ['She adopted ___ energetic puppy yesterday.', 'an', ['a', 'the', '— (без артикля)']],
+          ['We had ___ quick lunch at the bakery.', 'a', ['an', 'the', '— (без артикля)']],
+          ['That was ___ unforgettable evening.', 'an', ['a', 'the', '— (без артикля)']],
+          ['Could I have ___ cup of herbal tea?', 'a', ['an', 'the', '— (без артикля)']],
+          ['He is ___ architect who designs eco-homes.', 'an', ['a', 'the', '— (без артикля)']],
+          ['They rented ___ apartment on the fifth floor.', 'an', ['a', 'the', '— (без артикля)']],
+          ['She wrote ___ short story for the contest.', 'a', ['an', 'the', '— (без артикля)']],
+          ['It is ___ honor to meet you in person.', 'an', ['a', 'the', '— (без артикля)']],
+          ['We saw ___ stray cat in the courtyard.', 'a', ['an', 'the', '— (без артикля)']],
+          ['He has ___ uncle living in Canada.', 'an', ['a', 'the', '— (без артикля)']],
+          ['I found ___ old coin in my jacket pocket.', 'an', ['a', 'the', '— (без артикля)']],
+          ['She ordered ___ iced coffee this morning.', 'an', ['a', 'the', '— (без артикля)']],
+          ['There is ___ European cafe around the corner.', 'a', ['an', 'the', '— (без артикля)']],
+          ['He made ___ serious mistake on the form.', 'a', ['an', 'the', '— (без артикля)']],
+          ['We need ___ extra chair for the guest.', 'an', ['a', 'the', '— (без артикля)']],
+          ['She is ___ talented musician.', 'a', ['an', 'the', '— (без артикля)']],
+          ['It was ___ awkward silence in the room.', 'an', ['a', 'the', '— (без артикля)']],
+          ['I bought ___ notebook for class.', 'a', ['an', 'the', '— (без артикля)']],
+          ['She picked ___ ripe apple from the basket.', 'a', ['an', 'the', '— (без артикля)']],
+          ['He wants to become ___ engineer.', 'an', ['a', 'the', '— (без артикля)']],
+          ['We spotted ___ ant crawling on the table.', 'an', ['a', 'the', '— (без артикля)']],
+          ['There is ___ one-way street ahead.', 'a', ['an', 'the', '— (без артикля)']],
+          ['She received ___ unexpected gift today.', 'an', ['a', 'the', '— (без артикля)']],
+          ['I need ___ pen to sign this document.', 'a', ['an', 'the', '— (без артикля)']],
+          ['He is ___ active member of the club.', 'an', ['a', 'the', '— (без артикля)']],
+          ['We booked ___ flight to Madrid.', 'a', ['an', 'the', '— (без артикля)']],
+          ['It was ___ easy decision to make.', 'an', ['a', 'the', '— (без артикля)']],
+          ['She drew ___ cute sketch in her diary.', 'a', ['an', 'the', '— (без артикля)']],
+          ['He told ___ interesting story at dinner.', 'an', ['a', 'the', '— (без артикля)']],
+          ['We bought ___ fresh loaf of bread.', 'a', ['an', 'the', '— (без артикля)']],
+          ['There is ___ airport twenty miles away.', 'an', ['a', 'the', '— (без артикля)']],
+          ['She is ___ reliable colleague.', 'a', ['an', 'the', '— (без артикля)']],
+          ['I had ___ idea during the meeting.', 'an', ['a', 'the', '— (без артикля)']],
+          ['He planted ___ oak tree in the yard.', 'an', ['a', 'the', '— (без артикля)']],
+          ['We stayed for ___ weekend in the mountains.', 'a', ['an', 'the', '— (без артикля)']],
+          ['She asked ___ important question.', 'an', ['a', 'the', '— (без артикля)']],
+          ['It is ___ hot day in July.', 'a', ['an', 'the', '— (без артикля)']],
+          ['He ate ___ almond cookie with tea.', 'an', ['a', 'the', '— (без артикля)']],
+          ['We found ___ empty bench in the park.', 'an', ['a', 'the', '— (без артикля)']],
+          ['She is ___ artist from Italy.', 'an', ['a', 'the', '— (без артикля)']],
+          ['I need ___ warm sweater for winter.', 'a', ['an', 'the', '— (без артикля)']],
+          ['He gave ___ honest answer to the judge.', 'an', ['a', 'the', '— (без артикля)']],
+          ['There is ___ issue with the login page.', 'an', ['a', 'the', '— (без артикля)']],
+          ['We saw ___ bright meteor last night.', 'a', ['an', 'the', '— (без артикля)']],
+          ['She bought ___ electric kettle.', 'an', ['a', 'the', '— (без артикля)']],
+          ['It was ___ long journey by train.', 'a', ['an', 'the', '— (без артикля)']],
+          ['He is ___ only child in his family.', 'an', ['a', 'the', '— (без артикля)']],
+          ['I wrote ___ email to the support team.', 'an', ['a', 'the', '— (без артикля)']],
+          ['She has ___ accent when she speaks.', 'an', ['a', 'the', '— (без артикля)']],
+          ['We rented ___ small boat on the lake.', 'a', ['an', 'the', '— (без артикля)']],
+          ['There is ___ error in this calculation.', 'an', ['a', 'the', '— (без артикля)']],
+          ['He took ___ photo of the sunset.', 'a', ['an', 'the', '— (без артикля)']],
+          ['She is ___ excellent swimmer.', 'an', ['a', 'the', '— (без артикля)']],
+          ['I need ___ hour and a half to finish.', 'an', ['a', 'the', '— (без артикля)']],
+          ['He opened ___ new shop downtown.', 'a', ['an', 'the', '— (без артикля)']],
+          ['It was ___ impressive performance.', 'an', ['a', 'the', '— (без артикля)']],
+          ['We heard ___ loud noise outside.', 'a', ['an', 'the', '— (без артикля)']],
+          ['She ate ___ egg for breakfast.', 'an', ['a', 'the', '— (без артикля)']],
+          ['He is ___ friendly neighbor.', 'a', ['an', 'the', '— (без артикля)']],
+          ['I bought ___ avocado for the salad.', 'an', ['a', 'the', '— (без артикля)']],
+          ['We saw ___ deer near the forest edge.', 'a', ['an', 'the', '— (без артикля)']],
+          ['She has ___ open mind about new ideas.', 'an', ['a', 'the', '— (без артикля)']],
+          ['It is ___ simple rule to remember.', 'a', ['an', 'the', '— (без артикля)']],
+          ['He ordered ___ appetizer first.', 'an', ['a', 'the', '— (без артикля)']],
+          ['We found ___ key under the mat.', 'a', ['an', 'the', '— (без артикля)']],
+          ['She is ___ optimistic person.', 'an', ['a', 'the', '— (без артикля)']],
+          ['I need ___ quiet place to read.', 'a', ['an', 'the', '— (без артикля)']],
+          ['He wrote ___ article on renewable energy.', 'an', ['a', 'the', '— (без артикля)']],
+          ['We had ___ wonderful time at the beach.', 'a', ['an', 'the', '— (без артикля)']],
+          ['She is ___ editor at a magazine.', 'an', ['a', 'the', '— (без артикля)']],
+          ['There is ___ stain on the tablecloth.', 'a', ['an', 'the', '— (без артикля)']],
+          ['He gave ___ urgent call to his manager.', 'an', ['a', 'the', '— (без артикля)']],
+          ['I bought ___ digital camera.', 'a', ['an', 'the', '— (без артикля)']],
+          ['She is ___ independent consultant.', 'an', ['a', 'the', '— (без артикля)']],
+          ['We saw ___ eagle perched on the cliff.', 'an', ['a', 'the', '— (без артикля)']],
+          ['It was ___ pleasant surprise.', 'a', ['an', 'the', '— (без артикля)']],
+          ['He needs ___ adapter for his charger.', 'an', ['a', 'the', '— (без артикля)']],
+          ['She made ___ great presentation.', 'a', ['an', 'the', '— (без артикля)']],
+          ['We visited ___ ancient castle.', 'an', ['a', 'the', '— (без артикля)']],
+          ['He is ___ honest man with a big heart.', 'an', ['a', 'the', '— (без артикля)']],
+          ['I found ___ umbrella in the hallway.', 'an', ['a', 'the', '— (без артикля)']],
+          ['She bought ___ green backpack.', 'a', ['an', 'the', '— (без артикля)']],
+          ['It is ___ obvious mistake.', 'an', ['a', 'the', '— (без артикля)']],
+          ['We had ___ heavy rain yesterday.', 'a', ['an', 'the', '— (без артикля)']],
+          ['He is ___ experienced pilot.', 'an', ['a', 'the', '— (без артикля)']],
+          ['She ordered ___ olive pizza.', 'an', ['a', 'the', '— (без артикля)']],
+          ['There is ___ bird singing in the tree.', 'a', ['an', 'the', '— (без артикля)']],
+          ['I need ___ explanation for this delay.', 'an', ['a', 'the', '— (без артикля)']]
+        ],
+        ART_DEF: [
+          ['Could you close ___ door behind you?', 'the', ['a', 'an', '— (без артикля)']],
+          ['___ sun was shining brightly in the sky.', 'the', ['a', 'an', '— (без артикля)']],
+          ['This is ___ best restaurant in our city.', 'the', ['a', 'an', '— (без артикля)']],
+          ['We walked along ___ river at sunset.', 'the', ['a', 'an', '— (без артикля)']],
+          ['Where is ___ report I left on your desk?', 'the', ['a', 'an', '— (без артикля)']],
+          ['She plays ___ violin in a youth orchestra.', 'the', ['a', 'an', '— (без артикля)']],
+          ['___ Pacific Ocean is the deepest on Earth.', 'the', ['a', 'an', '— (без артикля)']],
+          ['He is ___ first person to arrive today.', 'the', ['a', 'an', '— (без артикля)']],
+          ['Turn left at ___ traffic lights ahead.', 'the', ['a', 'an', '— (без артикля)']],
+          ['I read ___ book you recommended last week.', 'the', ['a', 'an', '— (без артикля)']],
+          ['___ moon looks huge tonight.', 'the', ['a', 'an', '— (без артикля)']],
+          ['We visited ___ national museum on Sunday.', 'the', ['a', 'an', '— (без артикля)']],
+          ['Can you turn down ___ volume, please?', 'the', ['a', 'an', '— (без артикля)']],
+          ['He lives on ___ third floor of this building.', 'the', ['a', 'an', '— (без артикля)']],
+          ['___ answer to question four is tricky.', 'the', ['a', 'an', '— (без артикля)']],
+          ['They crossed ___ Alps by train.', 'the', ['a', 'an', '— (без артикля)']],
+          ['___ water in this kettle is boiling.', 'the', ['a', 'an', '— (без артикля)']],
+          ['She is ___ most attentive student in class.', 'the', ['a', 'an', '— (без артикля)']],
+          ['We met near ___ main entrance of the park.', 'the', ['a', 'an', '— (без артикля)']],
+          ['I forgot ___ password to my account.', 'the', ['a', 'an', '— (без артикля)']],
+          ['___ sky turned dark before the storm.', 'the', ['a', 'an', '— (без артикля)']],
+          ['He broke ___ glass I bought yesterday.', 'the', ['a', 'an', '— (без артикля)']],
+          ['We arrived at ___ airport two hours early.', 'the', ['a', 'an', '— (без артикля)']],
+          ['___ Sahara is a vast desert in Africa.', 'the', ['a', 'an', '— (без артикля)']],
+          ['She has ___ keys to the front gate.', 'the', ['a', 'an', '— (без артикля)']],
+          ['___ same thing happened to me last year.', 'the', ['a', 'an', '— (без артикля)']],
+          ['Open ___ window to let fresh air in.', 'the', ['a', 'an', '— (без артикля)']],
+          ['He is ___ director of the new campaign.', 'the', ['a', 'an', '— (без артикля)']],
+          ['We waited by ___ station clock.', 'the', ['a', 'an', '— (без артикля)']],
+          ['___ coffee you made tastes wonderful.', 'the', ['a', 'an', '— (без артикля)']],
+          ['Please hand me ___ salt on the table.', 'the', ['a', 'an', '— (без артикля)']],
+          ['___ Nile flows northward through Egypt.', 'the', ['a', 'an', '— (без артикля)']],
+          ['This is ___ only way to solve the issue.', 'the', ['a', 'an', '— (без артикля)']],
+          ['I loved ___ movie we watched last night.', 'the', ['a', 'an', '— (без артикля)']],
+          ['___ air in the mountains feels crisp.', 'the', ['a', 'an', '— (без артикля)']],
+          ['She plays ___ piano every evening.', 'the', ['a', 'an', '— (без артикля)']],
+          ['We stayed at ___ hotel near the harbor.', 'the', ['a', 'an', '— (без артикля)']],
+          ['___ price of gas went up this week.', 'the', ['a', 'an', '— (без артикля)']],
+          ['He won ___ second prize in the race.', 'the', ['a', 'an', '— (без артикля)']],
+          ['Look at ___ stars above the cabin.', 'the', ['a', 'an', '— (без артикля)']],
+          ['___ United Kingdom includes four nations.', 'the', ['a', 'an', '— (без артикля)']],
+          ['Where did you put ___ car keys?', 'the', ['a', 'an', '— (без артикля)']],
+          ['___ food at that cafe is always fresh.', 'the', ['a', 'an', '— (без артикля)']],
+          ['He is ___ tallest player on the team.', 'the', ['a', 'an', '— (без артикля)']],
+          ['We walked across ___ old stone bridge.', 'the', ['a', 'an', '— (без артикля)']],
+          ['___ weather forecast predicts rain.', 'the', ['a', 'an', '— (без артикля)']],
+          ['I checked ___ schedule for tomorrow.', 'the', ['a', 'an', '— (без артикля)']],
+          ['___ Atlantic separates Europe and America.', 'the', ['a', 'an', '— (без артикля)']],
+          ['She turned off ___ light before sleeping.', 'the', ['a', 'an', '— (без артикля)']],
+          ['___ information you sent was very helpful.', 'the', ['a', 'an', '— (без артикля)']],
+          ['We sat on ___ bench by the fountain.', 'the', ['a', 'an', '— (без артикля)']],
+          ['___ last train leaves at midnight.', 'the', ['a', 'an', '— (без артикля)']],
+          ['He knows ___ street where she lives.', 'the', ['a', 'an', '— (без артикля)']],
+          ['___ earth orbits around the sun.', 'the', ['a', 'an', '— (без артикля)']],
+          ['Could you turn on ___ heater?', 'the', ['a', 'an', '— (без артикля)']],
+          ['___ cake you baked looks delicious.', 'the', ['a', 'an', '— (без артикля)']],
+          ['We visited ___ capital city in spring.', 'the', ['a', 'an', '— (без артикля)']],
+          ['___ meeting starts in ten minutes.', 'the', ['a', 'an', '— (без артикля)']],
+          ['He plays ___ guitar in a local band.', 'the', ['a', 'an', '— (без артикля)']],
+          ['___ milk in the fridge expired today.', 'the', ['a', 'an', '— (без артикля)']],
+          ['I found ___ file you were looking for.', 'the', ['a', 'an', '— (без артикля)']],
+          ['___ Himalayas are covered in snow.', 'the', ['a', 'an', '— (без артикля)']],
+          ['She is ___ best cook in our family.', 'the', ['a', 'an', '— (без артикля)']],
+          ['We gathered in ___ living room.', 'the', ['a', 'an', '— (без артикля)']],
+          ['___ music at the party was great.', 'the', ['a', 'an', '— (без артикля)']],
+          ['He answered ___ phone on the first ring.', 'the', ['a', 'an', '— (без артикля)']],
+          ['___ problem was solved faster than expected.', 'the', ['a', 'an', '— (без артикля)']],
+          ['We took ___ bus to the city center.', 'the', ['a', 'an', '— (без артикля)']],
+          ['___ advice she gave me worked well.', 'the', ['a', 'an', '— (без артикля)']],
+          ['Look at ___ clouds on the horizon.', 'the', ['a', 'an', '— (без артикля)']],
+          ['___ Thames runs through London.', 'the', ['a', 'an', '— (без артикля)']],
+          ['I cannot find ___ charger for my phone.', 'the', ['a', 'an', '— (без артикля)']],
+          ['___ main idea of the text is clear.', 'the', ['a', 'an', '— (без артикля)']],
+          ['We met at ___ coffee shop on Elm Street.', 'the', ['a', 'an', '— (без артикля)']],
+          ['___ history of this castle is fascinating.', 'the', ['a', 'an', '— (без артикля)']],
+          ['He opened ___ envelope carefully.', 'the', ['a', 'an', '— (без артикля)']],
+          ['___ children in the yard were laughing.', 'the', ['a', 'an', '— (без артикля)']],
+          ['We watched ___ sunset from the hill.', 'the', ['a', 'an', '— (без артикля)']],
+          ['___ right side of the road is safer here.', 'the', ['a', 'an', '— (без артикля)']],
+          ['She saved ___ contact in her phone.', 'the', ['a', 'an', '— (без артикля)']],
+          ['___ Black Sea lies between Europe and Asia.', 'the', ['a', 'an', '— (без артикля)']],
+          ['He is ___ oldest member of the club.', 'the', ['a', 'an', '— (без артикля)']],
+          ['Please wash ___ dishes after dinner.', 'the', ['a', 'an', '— (без артикля)']],
+          ['___ journey took longer than we planned.', 'the', ['a', 'an', '— (без артикля)']],
+          ['I like ___ blue jacket in the window.', 'the', ['a', 'an', '— (без артикля)']],
+          ['___ wind blew leaves across the path.', 'the', ['a', 'an', '— (без артикля)']],
+          ['We reached ___ top of the mountain.', 'the', ['a', 'an', '— (без артикля)']],
+          ['___ results of the test are ready.', 'the', ['a', 'an', '— (без артикля)']],
+          ['She locked ___ front door and left.', 'the', ['a', 'an', '— (без артикля)']],
+          ['___ soup is too hot right now.', 'the', ['a', 'an', '— (без артикля)']],
+          ['He plays ___ cello in the ensemble.', 'the', ['a', 'an', '— (без артикля)']],
+          ['We waited in ___ lobby for twenty minutes.', 'the', ['a', 'an', '— (без артикля)']],
+          ['___ truth always comes out eventually.', 'the', ['a', 'an', '— (без артикля)']],
+          ['I borrowed ___ umbrella from my sister.', 'the', ['a', 'an', '— (без артикля)']],
+          ['___ bridge was built a century ago.', 'the', ['a', 'an', '— (без артикля)']],
+          ['She is ___ fastest runner in her grade.', 'the', ['a', 'an', '— (без артикля)']],
+          ['We walked through ___ quiet garden.', 'the', ['a', 'an', '— (без артикля)']],
+          ['___ tea in this mug is green tea.', 'the', ['a', 'an', '— (без артикля)']],
+          ['He checked ___ train timetable online.', 'the', ['a', 'an', '— (без артикля)']],
+          ['___ presentation ended right on schedule.', 'the', ['a', 'an', '— (без артикля)']]
+        ],
+        ART_ZERO: [
+          ['___ water is essential for all living things.', '— (без артикля)', ['a', 'an', 'the']],
+          ['She speaks ___ Spanish and ___ French fluently.', '— (без артикля)', ['a', 'an', 'the']],
+          ['We usually have ___ breakfast at eight.', '— (без артикля)', ['a', 'an', 'the']],
+          ['___ Mount Everest is the highest peak in the world.', '— (без артикля)', ['a', 'an', 'the']],
+          ['He goes to ___ work by bicycle every morning.', '— (без артикля)', ['a', 'an', 'the']],
+          ['___ honesty and patience matter in teamwork.', '— (без артикля)', ['a', 'an', 'the']],
+          ['They traveled to ___ Japan last spring.', '— (без артикля)', ['a', 'an', 'the']],
+          ['Children often love ___ chocolate and ice cream.', '— (без артикля)', ['a', 'an', 'the']],
+          ['My brother plays ___ basketball on weekends.', '— (без артикля)', ['a', 'an', 'the']],
+          ['___ information helps us make better choices.', '— (без артикля)', ['a', 'an', 'the']],
+          ['We are flying to ___ Berlin on Monday.', '— (без артикля)', ['a', 'an', 'the']],
+          ['___ music helps me focus while studying.', '— (без артикля)', ['a', 'an', 'the']],
+          ['She goes to ___ bed early on weekdays.', '— (без артикля)', ['a', 'an', 'the']],
+          ['___ fresh fruit is part of a healthy diet.', '— (без артикля)', ['a', 'an', 'the']],
+          ['They studied ___ history at university.', '— (без артикля)', ['a', 'an', 'the']],
+          ['He drinks ___ coffee without sugar.', '— (без артикля)', ['a', 'an', 'the']],
+          ['We visit our grandparents on ___ Sundays.', '— (без артикля)', ['a', 'an', 'the']],
+          ['___ Lake Baikal is famous for its depth.', '— (без артикля)', ['a', 'an', 'the']],
+          ['___ patience is key when learning a language.', '— (без артикля)', ['a', 'an', 'the']],
+          ['She loves ___ cats and has two at home.', '— (без артикля)', ['a', 'an', 'the']],
+          ['___ advice from mentors can save time.', '— (без артикля)', ['a', 'an', 'the']],
+          ['They moved to ___ Canada two years ago.', '— (без артикля)', ['a', 'an', 'the']],
+          ['We had ___ dinner at home last night.', '— (без артикля)', ['a', 'an', 'the']],
+          ['___ gold is more expensive than silver.', '— (без артикля)', ['a', 'an', 'the']],
+          ['He enjoys ___ chess and puzzle games.', '— (без артикля)', ['a', 'an', 'the']],
+          ['___ kindness costs nothing but means a lot.', '— (без артикля)', ['a', 'an', 'the']],
+          ['She is learning ___ Japanese this year.', '— (без артикля)', ['a', 'an', 'the']],
+          ['___ trees turn golden in autumn.', '— (без артикля)', ['a', 'an', 'the']],
+          ['We go to ___ school at half past eight.', '— (без артикля)', ['a', 'an', 'the']],
+          ['___ happiness comes from small daily habits.', '— (без артикля)', ['a', 'an', 'the']],
+          ['___ bread smells amazing in the morning.', '— (без артикля)', ['a', 'an', 'the']],
+          ['They visited ___ Brazil during the winter break.', '— (без артикля)', ['a', 'an', 'the']],
+          ['He plays ___ tennis every Thursday.', '— (без артикля)', ['a', 'an', 'the']],
+          ['___ knowledge grows when we share it.', '— (без артикля)', ['a', 'an', 'the']],
+          ['We eat ___ lunch around one o’clock.', '— (без артикля)', ['a', 'an', 'the']],
+          ['___ milk is rich in calcium.', '— (без артикля)', ['a', 'an', 'the']],
+          ['She lives in ___ Madrid with her family.', '— (без артикля)', ['a', 'an', 'the']],
+          ['___ silence in the library is relaxing.', '— (без артикля)', ['a', 'an', 'the']],
+          ['___ dogs are loyal companions.', '— (без артикля)', ['a', 'an', 'the']],
+          ['He studies ___ physics at college.', '— (без артикля)', ['a', 'an', 'the']],
+          ['We never drink ___ soda before bed.', '— (без артикля)', ['a', 'an', 'the']],
+          ['___ Mount Fuji is a famous volcano.', '— (без артикля)', ['a', 'an', 'the']],
+          ['___ courage helps people face tough tasks.', '— (без артикля)', ['a', 'an', 'the']],
+          ['She is going ___ home right after work.', '— (без артикля)', ['a', 'an', 'the']],
+          ['___ books open new worlds to readers.', '— (без артикля)', ['a', 'an', 'the']],
+          ['They speak ___ German at the office.', '— (без артикля)', ['a', 'an', 'the']],
+          ['___ time flies when you are busy.', '— (без артикля)', ['a', 'an', 'the']],
+          ['We play ___ football in the park on Saturdays.', '— (без артикля)', ['a', 'an', 'the']],
+          ['___ rice is a staple food in many countries.', '— (без артикля)', ['a', 'an', 'the']],
+          ['He traveled across ___ Norway last summer.', '— (без артикля)', ['a', 'an', 'the']],
+          ['___ trust is built over time.', '— (без артикля)', ['a', 'an', 'the']],
+          ['___ flowers bloom early in spring.', '— (без артикля)', ['a', 'an', 'the']],
+          ['She teaches ___ chemistry at high school.', '— (без артикля)', ['a', 'an', 'the']],
+          ['We stay at ___ home on rainy evenings.', '— (без артикля)', ['a', 'an', 'the']],
+          ['___ sugar is sweet.', '— (без артикля)', ['a', 'an', 'the']],
+          ['They flew to ___ Rome for a short trip.', '— (без артикля)', ['a', 'an', 'the']],
+          ['___ creativity is valuable in design.', '— (без артикля)', ['a', 'an', 'the']],
+          ['He likes ___ tea with honey.', '— (без артикля)', ['a', 'an', 'the']],
+          ['___ birds migrate south for winter.', '— (без артикля)', ['a', 'an', 'the']],
+          ['We study ___ English every day.', '— (без артикля)', ['a', 'an', 'the']],
+          ['___ luck often favors preparation.', '— (без артикля)', ['a', 'an', 'the']],
+          ['She went to ___ university in London.', '— (без артикля)', ['a', 'an', 'the']],
+          ['___ soup is warm and comforting.', '— (без артикля)', ['a', 'an', 'the']],
+          ['They climbed ___ Mount Kilimanjaro.', '— (без артикля)', ['a', 'an', 'the']],
+          ['___ practice makes skills stronger.', '— (без артикля)', ['a', 'an', 'the']],
+          ['He plays ___ hockey in winter.', '— (без артикля)', ['a', 'an', 'the']],
+          ['___ vegetables are full of vitamins.', '— (без артикля)', ['a', 'an', 'the']],
+          ['We met in ___ Lisbon last autumn.', '— (без артикля)', ['a', 'an', 'the']],
+          ['___ friendship requires mutual respect.', '— (без артикля)', ['a', 'an', 'the']],
+          ['___ snow covers the ground in January.', '— (без артикля)', ['a', 'an', 'the']],
+          ['She works from ___ home on Fridays.', '— (без артикля)', ['a', 'an', 'the']],
+          ['___ butter melts on warm toast.', '— (без артикля)', ['a', 'an', 'the']],
+          ['They visited ___ Sweden in June.', '— (без артикля)', ['a', 'an', 'the']],
+          ['___ wisdom comes with experience.', '— (без артикля)', ['a', 'an', 'the']],
+          ['He loves ___ jazz and classical tunes.', '— (без артикля)', ['a', 'an', 'the']],
+          ['We had ___ breakfast together at seven.', '— (без артикля)', ['a', 'an', 'the']],
+          ['___ salt adds flavor to meals.', '— (без артикля)', ['a', 'an', 'the']],
+          ['She speaks ___ Italian and ___ Russian.', '— (без артикля)', ['a', 'an', 'the']],
+          ['___ mountains look majestic in the distance.', '— (без артикля)', ['a', 'an', 'the']],
+          ['___ focus improves productivity.', '— (без артикля)', ['a', 'an', 'the']],
+          ['They traveled to ___ Peru last year.', '— (без артикля)', ['a', 'an', 'the']],
+          ['He plays ___ volleyball on the beach.', '— (без артикля)', ['a', 'an', 'the']],
+          ['___ honey is sweet and natural.', '— (без артикля)', ['a', 'an', 'the']],
+          ['We go to ___ bed around eleven.', '— (без артикля)', ['a', 'an', 'the']],
+          ['___ clarity helps avoid misunderstandings.', '— (без артикля)', ['a', 'an', 'the']],
+          ['___ stars shine brightly away from city lights.', '— (без артикля)', ['a', 'an', 'the']],
+          ['She studies ___ economics at university.', '— (без артикля)', ['a', 'an', 'the']],
+          ['___ olive oil is used in many recipes.', '— (без артикля)', ['a', 'an', 'the']],
+          ['They visited ___ Vienna in spring.', '— (без артикля)', ['a', 'an', 'the']],
+          ['___ curiosity drives discovery.', '— (без артикля)', ['a', 'an', 'the']],
+          ['He drinks ___ water after running.', '— (без артикля)', ['a', 'an', 'the']],
+          ['We have ___ dinner at six thirty.', '— (без артикля)', ['a', 'an', 'the']],
+          ['___ clouds float high above the valley.', '— (без артикля)', ['a', 'an', 'the']],
+          ['___ patience helps in difficult moments.', '— (без артикля)', ['a', 'an', 'the']],
+          ['She speaks ___ Portuguese very well.', '— (без артикля)', ['a', 'an', 'the']],
+          ['___ coffee keeps me awake in the morning.', '— (без артикля)', ['a', 'an', 'the']],
+          ['They traveled across ___ Iceland.', '— (без артикля)', ['a', 'an', 'the']],
+          ['___ teamwork leads to great outcomes.', '— (без артикля)', ['a', 'an', 'the']],
+          ['We go to ___ work at nine.', '— (без артикля)', ['a', 'an', 'the']],
+          ['___ joy is contagious.', '— (без артикля)', ['a', 'an', 'the']]
+        ],
+        ART_MIX: [
+          ['I bought ___ umbrella because ___ rain started.', 'an', ['a', 'the', '— (без артикля)']],
+          ['___ sun sets later in ___ summer.', 'the', ['a', 'an', '— (без артикля)']],
+          ['She plays ___ piano and loves ___ classical music.', 'the', ['a', 'an', '— (без артикля)']],
+          ['He is ___ engineer who works in ___ center of town.', 'an', ['a', 'the', '— (без артикля)']],
+          ['___ water in this bottle is cold.', 'the', ['a', 'an', '— (без артикля)']],
+          ['We usually have ___ lunch at noon.', '— (без артикля)', ['a', 'an', 'the']],
+          ['There is ___ owl in ___ big oak tree.', 'an', ['a', 'the', '— (без артикля)']],
+          ['___ Mount Everest is higher than ___ Mont Blanc.', '— (без артикля)', ['a', 'an', 'the']],
+          ['Can you pass me ___ apple from ___ basket?', 'an', ['a', 'the', '— (без артикля)']],
+          ['___ honesty is important in every friendship.', '— (без артикля)', ['a', 'an', 'the']],
+          ['I saw ___ cat; ___ cat was sleeping on ___ sofa.', 'a', ['an', 'the', '— (без артикля)']],
+          ['She speaks ___ English and ___ Spanish.', '— (без артикля)', ['a', 'an', 'the']],
+          ['This is ___ easiest exercise on ___ page.', 'the', ['a', 'an', '— (без артикля)']],
+          ['He wants to buy ___ electric car next year.', 'an', ['a', 'the', '— (без артикля)']],
+          ['___ Pacific Ocean is vast.', 'the', ['a', 'an', '— (без артикля)']],
+          ['We go to ___ school every weekday morning.', '— (без артикля)', ['a', 'an', 'the']],
+          ['She gave me ___ interesting book yesterday.', 'an', ['a', 'the', '— (без артикля)']],
+          ['___ book she gave me is about astronomy.', 'the', ['a', 'an', '— (без артикля)']],
+          ['___ milk is good for growing bones.', '— (без артикля)', ['a', 'an', 'the']],
+          ['He is ___ honest person.', 'an', ['a', 'the', '— (без артикля)']],
+          ['We walked along ___ river for an hour.', 'the', ['a', 'an', '— (без артикля)']],
+          ['___ patience helps when solving hard problems.', '— (без артикля)', ['a', 'an', 'the']],
+          ['I need ___ hour to prepare ___ presentation.', 'an', ['a', 'the', '— (без артикля)']],
+          ['___ sky is clear tonight.', 'the', ['a', 'an', '— (без артикля)']],
+          ['They play ___ football after classes.', '— (без артикля)', ['a', 'an', 'the']],
+          ['She ordered ___ cup of coffee and ___ croissant.', 'a', ['an', 'the', '— (без артикля)']],
+          ['___ Alps attract skiers from around ___ world.', 'the', ['a', 'an', '— (без артикля)']],
+          ['___ gold is a precious metal.', '— (без артикля)', ['a', 'an', 'the']],
+          ['Could you open ___ window in ___ kitchen?', 'the', ['a', 'an', '— (без артикля)']],
+          ['He is ___ first student to finish ___ test.', 'the', ['a', 'an', '— (без артикля)']],
+          ['I found ___ old key in ___ drawer.', 'an', ['a', 'the', '— (без артикля)']],
+          ['___ music makes ___ party lively.', 'the', ['a', 'an', '— (без артикля)']],
+          ['We had ___ breakfast at seven this morning.', '— (без артикля)', ['a', 'an', 'the']],
+          ['She wants to adopt ___ puppy from ___ shelter.', 'a', ['an', 'the', '— (без артикля)']],
+          ['___ Nile is ___ longest river in Africa.', 'the', ['a', 'an', '— (без артикля)']],
+          ['___ knowledge is power.', '— (без артикля)', ['a', 'an', 'the']],
+          ['He bought ___ new jacket on sale.', 'a', ['an', 'the', '— (без артикля)']],
+          ['___ jacket he bought is dark navy.', 'the', ['a', 'an', '— (без артикля)']],
+          ['___ fresh air feels great in ___ morning.', 'the', ['a', 'an', '— (без артикля)']],
+          ['They traveled to ___ Japan last autumn.', '— (без артикля)', ['a', 'an', 'the']],
+          ['She has ___ art class on Wednesdays.', 'an', ['a', 'the', '— (без артикля)']],
+          ['___ answer was right in front of us.', 'the', ['a', 'an', '— (без артикля)']],
+          ['___ tea is popular around ___ globe.', 'the', ['a', 'an', '— (без артикля)']],
+          ['I saw ___ eagle circling above ___ canyon.', 'an', ['a', 'the', '— (без артикля)']],
+          ['He goes to ___ bed early before a trip.', '— (без артикля)', ['a', 'an', 'the']],
+          ['___ moon reflects ___ light of ___ sun.', 'the', ['a', 'an', '— (без артикля)']],
+          ['She is ___ architect who loves ___ modern design.', 'an', ['a', 'the', '— (без артикля)']],
+          ['We ate ___ dinner at ___ small bistro.', 'a', ['an', 'the', '— (без артикля)']],
+          ['___ birds sing early in ___ spring.', 'the', ['a', 'an', '— (без артикля)']],
+          ['___ trust takes time to build.', '— (без артикля)', ['a', 'an', 'the']],
+          ['Can you turn on ___ lamp next to ___ bed?', 'the', ['a', 'an', '— (без артикля)']],
+          ['He ordered ___ orange juice with ___ meal.', 'an', ['a', 'the', '— (без артикля)']],
+          ['___ Sahara is ___ largest hot desert.', 'the', ['a', 'an', '— (без артикля)']],
+          ['She plays ___ tennis every Saturday.', '— (без артикля)', ['a', 'an', 'the']],
+          ['I need ___ extra copy of ___ contract.', 'an', ['a', 'the', '— (без артикля)']],
+          ['___ water in this lake is crystal clear.', 'the', ['a', 'an', '— (без артикля)']],
+          ['We visited ___ London during ___ holidays.', 'the', ['a', 'an', '— (без артикля)']],
+          ['He found ___ interesting article online.', 'an', ['a', 'the', '— (без артикля)']],
+          ['___ article explained ___ topic clearly.', 'the', ['a', 'an', '— (без артикля)']],
+          ['___ bread is fresh from ___ oven.', 'the', ['a', 'an', '— (без артикля)']],
+          ['She is ___ only candidate who arrived early.', 'the', ['a', 'an', '— (без артикля)']],
+          ['We saw ___ deer in ___ woods.', 'the', ['a', 'an', '— (без артикля)']],
+          ['___ creativity helps solve ___ complex issues.', '— (без артикля)', ['a', 'an', 'the']],
+          ['I bought ___ avocado for ___ salad.', 'an', ['a', 'the', '— (без артикля)']],
+          ['___ train to ___ coast leaves at nine.', 'the', ['a', 'an', '— (без артикля)']],
+          ['He speaks ___ German and ___ English.', '— (без артикля)', ['a', 'an', 'the']],
+          ['There is ___ error in ___ third line.', 'an', ['a', 'the', '— (без артикля)']],
+          ['___ happiness is found in simple moments.', '— (без артикля)', ['a', 'an', 'the']],
+          ['She rented ___ small cabin by ___ lake.', 'a', ['an', 'the', '— (без артикля)']],
+          ['___ weather today is warmer than yesterday.', 'the', ['a', 'an', '— (без артикля)']],
+          ['We have ___ meeting at ___ office at ten.', 'a', ['an', 'the', '— (без артикля)']],
+          ['___ rice is grown in warm climates.', '— (без артикля)', ['a', 'an', 'the']],
+          ['He gave ___ urgent message to ___ assistant.', 'an', ['a', 'the', '— (без артикля)']],
+          ['___ best part of ___ trip was the boat ride.', 'the', ['a', 'an', '— (без артикля)']],
+          ['She loves ___ chocolate and ___ strawberries.', '— (без артикля)', ['a', 'an', 'the']],
+          ['I need ___ umbrella; it might rain.', 'an', ['a', 'the', '— (без артикля)']],
+          ['___ stars are bright on ___ clear night.', 'a', ['an', 'the', '— (без артикля)']],
+          ['He works from ___ home on Mondays.', '— (без артикля)', ['a', 'an', 'the']],
+          ['We sat on ___ bench near ___ fountain.', 'the', ['a', 'an', '— (без артикля)']],
+          ['___ advice she shared was practical.', 'the', ['a', 'an', '— (без артикля)']],
+          ['She bought ___ almond milk at ___ store.', 'the', ['a', 'an', '— (без артикля)']],
+          ['___ courage is needed to start something new.', '— (без артикля)', ['a', 'an', 'the']],
+          ['I saw ___ shooting star in ___ night sky.', 'a', ['an', 'the', '— (без артикля)']],
+          ['___ lunch was delicious and filling.', 'the', ['a', 'an', '— (без артикля)']],
+          ['They traveled to ___ Norway in July.', '— (без артикля)', ['a', 'an', 'the']],
+          ['He is ___ talented pianist.', 'a', ['an', 'the', '— (без артикля)']],
+          ['___ sound of ___ waves was calming.', 'the', ['a', 'an', '— (без артикля)']],
+          ['___ curiosity keeps us learning.', '— (без артикля)', ['a', 'an', 'the']],
+          ['She opened ___ envelope with ___ smile.', 'a', ['an', 'the', '— (без артикля)']],
+          ['___ results came out this morning.', 'the', ['a', 'an', '— (без артикля)']],
+          ['We play ___ chess on rainy afternoons.', '— (без артикля)', ['a', 'an', 'the']],
+          ['There is ___ ant on ___ kitchen counter.', 'an', ['a', 'the', '— (без артикля)']],
+          ['___ history teaches us valuable lessons.', '— (без артикля)', ['a', 'an', 'the']],
+          ['He took ___ photo of ___ old lighthouse.', 'a', ['an', 'the', '— (без артикля)']],
+          ['___ air inside ___ room was stuffy.', 'the', ['a', 'an', '— (без артикля)']],
+          ['She is ___ honest advisor to her team.', 'an', ['a', 'the', '— (без артикля)']],
+          ['We had ___ great time at ___ concert.', 'a', ['an', 'the', '— (без артикля)']],
+          ['___ snow melted quickly in ___ sun.', 'the', ['a', 'an', '— (без артикля)']],
+          ['___ language connects people across cultures.', '— (без артикля)', ['a', 'an', 'the']],
+          ['I found ___ umbrella near ___ entrance.', 'an', ['a', 'the', '— (без артикля)']]
+        ]
+      };
+
+      const bank = {};
+      for (const [setId, items] of Object.entries(sets)) {
+        const setObj = ARTICLE_SETS.find(s => s.id === setId);
+        bank[setId] = items.map(([sentence, ru, distractors]) => ({
+          mode: 'article',
+          articleSetId: setId,
+          en: sentence,
+          ipa: setObj ? setObj.title : 'АРТИКЛИ',
+          ru,
+          distractors,
+          level: setId
+        }));
+      }
+      return bank;
+    }
+
+    const ARTICLE_BANK = createArticleBank();
+
     function getAllowedCountsForCategory(category, levelId) {
+      if (category === 'articles' || ARTICLE_BANK[levelId]) {
+        return ARTICLE_QUESTION_COUNTS;
+      }
       if (category === 'phrases' || PHRASE_BANK[levelId]) {
         return PHRASE_QUESTION_COUNTS;
       }
@@ -2407,8 +2848,9 @@
       ...loadState(),
       screen: 'home',
       homeView: 'sections', // 'sections' | 'category'
-      activeCategory: 'words', // 'words' | 'tenses' | 'phrases'
+      activeCategory: 'words', // 'words' | 'tenses' | 'phrases' | 'articles'
       selectedPhraseSet: 'PH_DAILY',
+      selectedArticleSet: 'ART_INDEF',
       isMistakesRound: false,
       questions: [],
       currentIndex: 0,
@@ -2438,6 +2880,14 @@
       if (preferredLevel && PHRASE_BANK[preferredLevel]) {
         const found = PHRASE_BANK[preferredLevel].find(item => item.en === en);
         if (found) return { ...found, mode: 'phrase', level: preferredLevel };
+      }
+      if (preferredLevel && ARTICLE_BANK[preferredLevel]) {
+        const found = ARTICLE_BANK[preferredLevel].find(item => item.en === en);
+        if (found) return { ...found, mode: 'article', level: preferredLevel };
+      }
+      for (const [aId, items] of Object.entries(ARTICLE_BANK)) {
+        const found = items.find(item => item.en === en);
+        if (found) return { ...found, mode: 'article', level: aId };
       }
       for (const [pId, items] of Object.entries(PHRASE_BANK)) {
         const found = items.find(item => item.en === en);
@@ -2490,6 +2940,10 @@
       if (phraseSetObj) {
         return state.invitedFriends >= (phraseSetObj.requiredFriends || 0);
       }
+      const articleSetObj = ARTICLE_SETS.find(a => a.id === levelId);
+      if (articleSetObj) {
+        return state.invitedFriends >= (articleSetObj.requiredFriends || 0);
+      }
       const lvl = LEVELS.find(l => l.id === levelId);
       if (!lvl) return false;
       return state.invitedFriends >= lvl.requiredFriends;
@@ -2506,6 +2960,9 @@
       }
       if (PHRASE_BANK[levelId]) {
         return PHRASE_BANK[levelId].map(item => ({ ...item, mode: 'phrase', phraseSetId: levelId, level: levelId }));
+      }
+      if (ARTICLE_BANK[levelId]) {
+        return ARTICLE_BANK[levelId].map(item => ({ ...item, mode: 'article', articleSetId: levelId, level: levelId }));
       }
       if (TENSE_BANK[levelId]) {
         return TENSE_BANK[levelId].map(item => ({ ...item, mode: 'tense', tenseId: levelId, level: levelId }));
@@ -2776,6 +3233,18 @@
                   </div>
                   <span class="text-slate-400 text-base font-extrabold">→</span>
                 </button>
+
+                <button
+                  type="button"
+                  onclick="openSection('articles')"
+                  class="level-card w-full rounded-2xl px-4 py-4 text-left flex items-center justify-between gap-3"
+                >
+                  <div>
+                    <div class="text-base font-extrabold text-white leading-tight">Артикли</div>
+                    <div class="text-xs text-slate-400 font-medium mt-0.5">a, an, the и нулевой артикль</div>
+                  </div>
+                  <span class="text-slate-400 text-base font-extrabold">→</span>
+                </button>
               </div>
             </div>
             <div class="h-2"></div>
@@ -2788,6 +3257,7 @@
       const isMistakesSelected = state.selectedLevel === MISTAKES_LEVEL_ID && mistakesUnlocked;
       const isTensesTab = state.activeCategory === 'tenses';
       const isPhrasesTab = state.activeCategory === 'phrases';
+      const isArticlesTab = state.activeCategory === 'articles';
       const activeCounts = getAllowedCountsForCategory(state.activeCategory, state.selectedLevel);
       const effectiveCount = normalizeQuestionCount(state.questionCount, state.activeCategory, state.selectedLevel);
 
@@ -2896,6 +3366,49 @@
         `;
       }).join('');
 
+      const articleCardsHtml = ARTICLE_SETS.map((a) => {
+        const unlocked = isLevelUnlocked(a.id);
+        const isSelected = isArticlesTab && state.selectedArticleSet === a.id && unlocked;
+        const reqFriends = a.requiredFriends || 0;
+
+        let rightBadge = '';
+        if (!unlocked) {
+          rightBadge = `
+            <span class="relative z-10 opacity-100 inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-[#1e293b] border border-slate-700 text-[10px] font-bold self-start shrink-0">
+              <svg viewBox="0 0 24 24" class="w-3 h-3 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+                <circle cx="9" cy="7" r="4"></circle>
+                <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
+                <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+              </svg>
+              <span class="text-amber-300">${state.invitedFriends}/${reqFriends}</span>
+            </span>
+          `;
+        }
+
+        return `
+          <button
+            type="button"
+            onclick="handleArticleSetClick('${a.id}')"
+            class="level-card ${isSelected ? 'selected' : ''} ${!unlocked ? 'locked' : ''} rounded-2xl px-3.5 py-3 text-left flex flex-col justify-between gap-1"
+          >
+            <div class="w-full flex items-center justify-between gap-2">
+              <div class="text-base font-extrabold text-white leading-tight break-words ${!unlocked ? 'locked-dim' : ''}">${a.title}</div>
+              ${rightBadge}
+            </div>
+            <div class="w-full text-xs text-slate-400 font-medium break-words ${!unlocked ? 'locked-dim' : ''}">${a.subtitle}</div>
+          </button>
+        `;
+      }).join('');
+
+      const activeCardsHtml = isArticlesTab
+        ? articleCardsHtml
+        : (isPhrasesTab ? phraseCardsHtml : (isTensesTab ? tenseCardsHtml : levelCardsHtml));
+
+      const sectionLabel = isArticlesTab
+        ? 'НАБОРЫ АРТИКЛЕЙ'
+        : (isPhrasesTab ? 'НАБОРЫ ФРАЗ' : (isTensesTab ? 'ВЫБЕРИ ВРЕМЯ' : 'УРОВЕНЬ СЛОВ'));
+
       const countsHtml = activeCounts.map((cnt) => {
         const active = effectiveCount === cnt;
         return `
@@ -2961,12 +3474,12 @@
             <div>
               <div class="flex items-center justify-between mb-2">
                 <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">
-                  ${isPhrasesTab ? 'НАБОРЫ ФРАЗ' : (isTensesTab ? 'ВЫБЕРИ ВРЕМЯ' : 'УРОВЕНЬ СЛОВ')}
+                  ${sectionLabel}
                 </span>
               </div>
 
-              <div class="grid ${isTensesTab || isPhrasesTab ? 'grid-cols-1' : 'grid-cols-2'} gap-2.5">
-                ${isPhrasesTab ? phraseCardsHtml : (isTensesTab ? tenseCardsHtml : levelCardsHtml)}
+              <div class="grid ${isTensesTab || isPhrasesTab || isArticlesTab ? 'grid-cols-1' : 'grid-cols-2'} gap-2.5">
+                ${activeCardsHtml}
               </div>
             </div>
 
@@ -3158,18 +3671,23 @@
 
       const isSentenceMode = q.mode === 'tense';
       const isPhraseMode = q.mode === 'phrase';
+      const isArticleMode = q.mode === 'article';
+      const isInteractiveStepMode = isSentenceMode || isPhraseMode || isArticleMode;
+      const articleDisplayValue = q.ru === '— (без артикля)' ? '—' : q.ru;
       const filledSentence = isSentenceMode && state.answered
         ? q.en.replace('___', `<span class="underline decoration-[#16A878] text-[#16A878] font-extrabold">${q.ru}</span>`)
-        : q.en;
-      const wordClass = isSentenceMode || isPhraseMode
+        : (isArticleMode && state.answered
+          ? q.en.replace('___', `<span class="underline decoration-[#16A878] text-[#16A878] font-extrabold">${articleDisplayValue}</span>`)
+          : q.en);
+      const wordClass = isInteractiveStepMode
         ? 'text-xl sm:text-2xl font-bold text-white leading-snug mb-1.5'
         : 'text-3xl font-extrabold text-white tracking-tight leading-tight mb-1';
       const subClass = isSentenceMode
         ? 'text-xs font-bold text-lime-400/90 h-5 flex items-center justify-center'
         : 'text-sm text-slate-400 font-medium h-5 flex items-center justify-center';
       const isWrongAnswer = state.answered && state.selectedOptionKey && !q.options.find(o => o.key === state.selectedOptionKey)?.isCorrect;
-      const showSecondaryText = !isSentenceMode && !isPhraseMode && !isWrongAnswer;
-      const nextButtonHtml = (isSentenceMode || isPhraseMode) && state.answered
+      const showSecondaryText = !isInteractiveStepMode && !isWrongAnswer;
+      const nextButtonHtml = isInteractiveStepMode && state.answered
         ? `
           <button
             type="button"
@@ -3181,7 +3699,7 @@
         `
         : '';
 
-      const topBarHtml = isSentenceMode || isPhraseMode
+      const topBarHtml = isInteractiveStepMode
         ? `
           <div class="flex items-center justify-between gap-2 mb-5">
             <button
@@ -3255,7 +3773,7 @@
     function startQuestionTimer() {
       clearTimers();
       const currentQ = state.questions[state.currentIndex];
-      if (!currentQ || currentQ.mode === 'tense' || currentQ.mode === 'phrase') {
+      if (!currentQ || currentQ.mode === 'tense' || currentQ.mode === 'phrase' || currentQ.mode === 'article') {
         return;
       }
       state.questionStartTime = performance.now();
@@ -3320,7 +3838,7 @@
       });
 
       render();
-      if (q.mode !== 'tense' && q.mode !== 'phrase') {
+      if (q.mode !== 'tense' && q.mode !== 'phrase' && q.mode !== 'article') {
         scheduleNextQuestion();
       }
     }
@@ -3343,7 +3861,7 @@
       });
 
       render();
-      if (q.mode !== 'tense' && q.mode !== 'phrase') {
+      if (q.mode !== 'tense' && q.mode !== 'phrase' && q.mode !== 'article') {
         scheduleNextQuestion();
       }
     }
@@ -3406,12 +3924,14 @@
     }
 
     function openSection(category) {
-      if (category === 'words' || category === 'tenses' || category === 'phrases') {
+      if (category === 'words' || category === 'tenses' || category === 'phrases' || category === 'articles') {
         state.activeCategory = category;
         state.homeView = 'category';
         const levelForCount = category === 'tenses'
           ? state.selectedTense
-          : (category === 'phrases' ? state.selectedPhraseSet : state.selectedLevel);
+          : (category === 'phrases'
+            ? state.selectedPhraseSet
+            : (category === 'articles' ? state.selectedArticleSet : state.selectedLevel));
         state.questionCount = normalizeQuestionCount(state.questionCount, category, levelForCount);
         render();
       }
@@ -3434,12 +3954,27 @@
       render();
     }
 
+    function handleArticleSetClick(setId) {
+      if (!isLevelUnlocked(setId)) {
+        openInviteModal();
+        return;
+      }
+      state.activeCategory = 'articles';
+      state.selectedArticleSet = setId;
+      state.selectedLevel = setId;
+      state.questionCount = normalizeQuestionCount(state.questionCount, 'articles', setId);
+      saveState();
+      render();
+    }
+
     function switchCategory(category) {
-      if (category === 'words' || category === 'tenses' || category === 'phrases') {
+      if (category === 'words' || category === 'tenses' || category === 'phrases' || category === 'articles') {
         state.activeCategory = category;
         const levelForCount = category === 'tenses'
           ? state.selectedTense
-          : (category === 'phrases' ? state.selectedPhraseSet : state.selectedLevel);
+          : (category === 'phrases'
+            ? state.selectedPhraseSet
+            : (category === 'articles' ? state.selectedArticleSet : state.selectedLevel));
         state.questionCount = normalizeQuestionCount(state.questionCount, category, levelForCount);
         saveState();
         render();
@@ -3499,13 +4034,16 @@
       clearTimers();
       let targetId = state.activeCategory === 'tenses'
         ? (state.selectedTense || 'PS')
-        : (state.activeCategory === 'phrases' ? (state.selectedPhraseSet || 'PH_DAILY') : state.selectedLevel);
+        : (state.activeCategory === 'phrases'
+          ? (state.selectedPhraseSet || 'PH_DAILY')
+          : (state.activeCategory === 'articles' ? (state.selectedArticleSet || 'ART_INDEF') : state.selectedLevel));
 
       if (state.selectedLevel === MISTAKES_LEVEL_ID && isLevelUnlocked(MISTAKES_LEVEL_ID)) {
         targetId = MISTAKES_LEVEL_ID;
       }
 
       const isPhraseTarget = Boolean(PHRASE_BANK[targetId]);
+      const isArticleTarget = Boolean(ARTICLE_BANK[targetId]);
       const isTenseTarget = Boolean(TENSE_BANK[targetId]) || targetId === 'MIX';
       if (isPhraseTarget) {
         if (!isLevelUnlocked(targetId)) {
@@ -3514,6 +4052,13 @@
         }
         state.activeCategory = 'phrases';
         state.selectedPhraseSet = targetId;
+      } else if (isArticleTarget) {
+        if (!isLevelUnlocked(targetId)) {
+          targetId = 'ART_INDEF';
+          state.selectedArticleSet = 'ART_INDEF';
+        }
+        state.activeCategory = 'articles';
+        state.selectedArticleSet = targetId;
       } else if (isTenseTarget) {
         if (!isLevelUnlocked(targetId)) {
           targetId = 'PS';
@@ -3533,6 +4078,7 @@
       state.questionCount = effectiveCount;
       state.questions = buildQuestions(targetId, effectiveCount).map((item) => {
         if (isPhraseTarget) return { ...item, mode: 'phrase', phraseSetId: item.phraseSetId || targetId };
+        if (isArticleTarget) return { ...item, mode: 'article', articleSetId: item.articleSetId || targetId };
         if (isTenseTarget) return { ...item, mode: 'tense', tenseId: item.tenseId || targetId };
         return item;
       });
@@ -3554,6 +4100,8 @@
           state.selectedLevel = isLevelUnlocked(state.selectedTense) ? state.selectedTense : 'PS';
         } else if (state.activeCategory === 'phrases') {
           state.selectedLevel = isLevelUnlocked(state.selectedPhraseSet) ? state.selectedPhraseSet : 'PH_DAILY';
+        } else if (state.activeCategory === 'articles') {
+          state.selectedLevel = isLevelUnlocked(state.selectedArticleSet) ? state.selectedArticleSet : 'ART_INDEF';
         } else {
           state.selectedLevel = isLevelUnlocked('A2') ? 'A2' : 'A1';
         }

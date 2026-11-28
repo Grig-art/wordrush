@@ -98,6 +98,15 @@
       border: 1px solid rgba(148, 163, 184, 0.1);
     }
 
+    .level-card.locked .locked-dim {
+      opacity: 0.45;
+      transition: opacity 0.16s ease;
+    }
+
+    .level-card.locked:hover .locked-dim {
+      opacity: 0.65;
+    }
+
     .option-btn {
       background: #111827;
       border: 1px solid rgba(148, 163, 184, 0.2);
@@ -219,30 +228,50 @@
 
   <div id="app" class="w-full max-w-md mx-auto flex-1 flex flex-col relative"></div>
 
+  <!-- Модальное окно списка приглашённых друзей -->
+  <div id="friends-list-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-3">
+    <div class="w-full max-w-md rounded-3xl bg-[#111827] border border-slate-700/70 p-4 shadow-2xl animate-pop">
+      <div class="flex items-center justify-between gap-2 pb-2.5 mb-3 border-b border-slate-800">
+        <div class="flex items-center gap-2">
+          <span class="text-sm font-extrabold text-white leading-none">Приглашённые друзья</span>
+          <span id="friends-modal-count" class="text-sm font-black text-amber-300 leading-none">0</span>
+        </div>
+        <button type="button" onclick="closeFriendsModal()" class="p-0.5 text-slate-400 hover:text-white inline-flex items-center justify-center w-7 h-7 text-3xl leading-none font-bold transition -translate-y-[5px]" aria-label="Закрыть">✕</button>
+      </div>
+
+      <div id="friends-list-content" class="max-h-64 overflow-y-auto space-y-2 mb-3 text-xs"></div>
+
+      <button type="button" onclick="openInviteModalFromFriends()" class="w-full py-3 rounded-2xl btn-primary-gradient font-extrabold text-sm flex items-center justify-center gap-2">
+        <span>Пригласить друзей</span>
+        <span>📨</span>
+      </button>
+    </div>
+  </div>
+
   <!-- Модальное окно приглашения друзей -->
   <div id="invite-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-3">
-    <div class="w-full max-w-md rounded-3xl bg-[#111827] border border-slate-700/70 p-4 shadow-2xl animate-pop">
-      <div class="flex items-center justify-end -mt-1 mb-1">
-        <button onclick="closeInviteModal()" class="w-8 h-8 rounded-full bg-slate-800/90 text-slate-300 hover:text-white flex items-center justify-center text-sm">✕</button>
+    <div class="w-full max-w-md rounded-3xl bg-[#111827] border border-slate-700/70 pt-2 px-4 pb-4 shadow-2xl animate-pop">
+      <div class="flex items-center justify-end mb-2">
+        <button type="button" onclick="closeInviteModal()" class="p-0.5 text-slate-400 hover:text-white flex items-center justify-center w-7 h-7 text-3xl leading-none font-bold transition -translate-y-[3px]" aria-label="Закрыть">✕</button>
       </div>
-      <p class="text-xs text-slate-400 leading-relaxed mb-3">
+      <p class="text-xs text-slate-400 leading-relaxed mb-1.5">
         Чтобы открыть доступ к новым уровням, приглашай друзей! Чем больше друзей ты пригласишь, тем больше нового контента и возможностей появится в будущем!
       </p>
 
       <div id="invite-requirements-list" class="rounded-2xl bg-[#0b101b] border border-slate-800 p-3 mb-4 space-y-2 text-xs">
-        <div class="flex items-center justify-between">
+        <div class="flex items-center justify-between pb-2 border-b border-slate-800/80">
           <span class="text-slate-300 font-semibold">B1</span>
           <span id="req-B1" class="font-bold text-amber-400">1 друг</span>
         </div>
-        <div class="flex items-center justify-between">
+        <div class="flex items-center justify-between pb-2 border-b border-slate-800/80">
           <span class="text-slate-300 font-semibold">B2</span>
           <span id="req-B2" class="font-bold text-amber-400">2 друга</span>
         </div>
-        <div class="flex items-center justify-between">
+        <div class="flex items-center justify-between pb-2 border-b border-slate-800/80">
           <span class="text-slate-300 font-semibold">C1</span>
           <span id="req-C1" class="font-bold text-amber-400">3 друга</span>
         </div>
-        <div class="flex items-center justify-between">
+        <div class="flex items-center justify-between pb-2 border-b border-slate-800/80">
           <span class="text-slate-300 font-semibold">C2</span>
           <span id="req-C2" class="font-bold text-amber-400">3 друга</span>
         </div>
@@ -316,9 +345,16 @@
 
         const data = await res.json();
         if (typeof state !== "undefined") {
+          if (Array.isArray(data.invited_friends_list)) {
+            state.invitedFriendsList = normalizeFriendsList(data.invited_friends_list);
+          } else if (Array.isArray(data.friends)) {
+            state.invitedFriendsList = normalizeFriendsList(data.friends);
+          }
           const serverFriends = Number(data.friends_count);
           if (Number.isFinite(serverFriends) && serverFriends >= 0) {
-            state.invitedFriends = serverFriends;
+            state.invitedFriends = Math.max(serverFriends, state.invitedFriendsList.length);
+          } else if (Array.isArray(state.invitedFriendsList) && state.invitedFriendsList.length > 0) {
+            state.invitedFriends = state.invitedFriendsList.length;
           }
           if (data.tg_id) {
             state.refCode = `ref_${data.tg_id}`;
@@ -1647,13 +1683,59 @@
 
     const STORAGE_KEY = 'word_rush_state_v1';
 
+    function normalizeFriendsList(list) {
+      if (!Array.isArray(list)) return [];
+      return list
+        .map((item, idx) => {
+          if (typeof item === 'string') {
+            return { id: `friend_${idx + 1}`, name: item.trim() || `Друг ${idx + 1}` };
+          }
+          if (item && typeof item === 'object') {
+            const name =
+              item.name ||
+              item.full_name ||
+              item.first_name ||
+              (item.username ? `@${item.username}` : '') ||
+              (item.tg_id ? `ID ${item.tg_id}` : `Друг ${idx + 1}`);
+            return {
+              id: item.id || item.tg_id || `friend_${idx + 1}`,
+              name: String(name).trim()
+            };
+          }
+          return null;
+        })
+        .filter(Boolean);
+    }
+
+    function syncFriendsListWithCount(targetCount) {
+      const safeCount = Math.max(0, Number(targetCount) || 0);
+      const current = normalizeFriendsList(state.invitedFriendsList);
+      if (current.length > safeCount) {
+        state.invitedFriendsList = current.slice(0, safeCount);
+      } else if (current.length < safeCount) {
+        const next = [...current];
+        for (let i = current.length; i < safeCount; i++) {
+          next.push({ id: `sim_friend_${i + 1}`, name: `Друг ${i + 1}` });
+        }
+        state.invitedFriendsList = next;
+      } else {
+        state.invitedFriendsList = current;
+      }
+    }
+
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
+          const friendsCount = Number(parsed.invitedFriends) || 0;
+          const friendsList = normalizeFriendsList(parsed.invitedFriendsList);
           return {
-            invitedFriends: Number(parsed.invitedFriends) || 0,
+            invitedFriends: Math.max(friendsCount, friendsList.length),
+            invitedFriendsList: friendsList.length > 0 ? friendsList : Array.from({ length: friendsCount }, (_, i) => ({
+              id: `friend_${i + 1}`,
+              name: `Друг ${i + 1}`
+            })),
             selectedLevel: parsed.selectedLevel || 'A1',
             selectedTense: TENSES.some(t => t.id === parsed.selectedTense) ? parsed.selectedTense : 'PS',
             questionCount: WORD_QUESTION_COUNTS.includes(Number(parsed.questionCount)) ? Number(parsed.questionCount) : 10,
@@ -1670,6 +1752,7 @@
       } catch (e) {}
       return {
         invitedFriends: 0,
+        invitedFriendsList: [],
         selectedLevel: 'A1',
         selectedTense: 'PS',
         questionCount: 10,
@@ -1690,6 +1773,7 @@
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify({
           invitedFriends: state.invitedFriends,
+          invitedFriendsList: state.invitedFriendsList,
           selectedLevel: state.selectedLevel,
           selectedTense: state.selectedTense,
           questionCount: state.questionCount,
@@ -2005,7 +2089,7 @@
         let rightBadge = '';
         if (!unlocked) {
           rightBadge = `
-            <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-[#1e293b] border border-slate-700 text-[10px] font-bold self-start shrink-0">
+            <span class="relative z-10 opacity-100 inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-[#1e293b] border border-slate-700 text-[10px] font-bold self-start shrink-0">
               <svg viewBox="0 0 24 24" class="w-3 h-3 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
                 <circle cx="9" cy="7" r="4"></circle>
@@ -2024,10 +2108,10 @@
             class="level-card ${isSelected ? 'selected' : ''} ${!unlocked ? 'locked' : ''} ${isMix ? 'col-span-2' : ''} rounded-2xl px-3.5 py-3 text-left flex flex-col justify-between gap-1"
           >
             <div class="w-full flex items-center justify-between gap-2">
-              <div class="text-base font-extrabold text-white leading-tight">${lvl.title}</div>
+              <div class="text-base font-extrabold text-white leading-tight ${!unlocked ? 'locked-dim' : ''}">${lvl.title}</div>
               ${rightBadge}
             </div>
-            <div class="w-full text-xs text-slate-400 font-medium whitespace-nowrap">${lvl.subtitle}</div>
+            <div class="w-full text-xs text-slate-400 font-medium whitespace-nowrap ${!unlocked ? 'locked-dim' : ''}">${lvl.subtitle}</div>
           </button>
         `;
       }).join('');
@@ -2041,7 +2125,7 @@
         let rightBadge = '';
         if (!unlocked) {
           rightBadge = `
-            <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-[#1e293b] border border-slate-700 text-[10px] font-bold self-start shrink-0">
+            <span class="relative z-10 opacity-100 inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-[#1e293b] border border-slate-700 text-[10px] font-bold self-start shrink-0">
               <svg viewBox="0 0 24 24" class="w-3 h-3 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
                 <circle cx="9" cy="7" r="4"></circle>
@@ -2060,10 +2144,10 @@
             class="level-card ${isSelected ? 'selected' : ''} ${!unlocked ? 'locked' : ''} rounded-2xl px-3.5 py-3 text-left flex flex-col justify-between gap-1"
           >
             <div class="w-full flex items-center justify-between gap-2">
-              <div class="text-base font-extrabold text-white leading-tight break-words">${t.title}</div>
+              <div class="text-base font-extrabold text-white leading-tight break-words ${!unlocked ? 'locked-dim' : ''}">${t.title}</div>
               ${rightBadge}
             </div>
-            <div class="w-full text-xs text-slate-400 font-medium break-words">${t.subtitle}</div>
+            <div class="w-full text-xs text-slate-400 font-medium break-words ${!unlocked ? 'locked-dim' : ''}">${t.subtitle}</div>
           </button>
         `;
       }).join('');
@@ -2102,7 +2186,9 @@
               ${renderLogoHeader(false)}
               <button
                 type="button"
-                class="inline-flex items-center justify-center gap-1.5 px-2.5 py-1 rounded-full bg-[#111827] border border-slate-800 text-[11px] font-bold text-slate-300 cursor-default"
+                onclick="openFriendsModal()"
+                class="inline-flex items-center justify-center gap-1.5 px-2.5 py-1 rounded-full bg-[#111827] hover:bg-[#172033] border border-slate-800 hover:border-slate-700 text-[11px] font-bold text-slate-300 transition cursor-pointer"
+                aria-label="Список приглашённых друзей"
               >
                 <svg viewBox="0 0 24 24" class="w-3.5 h-3.5 text-slate-300 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                   <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
@@ -2140,15 +2226,6 @@
                 <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">
                   ${isTensesTab ? 'ВЫБЕРИ ВРЕМЯ' : 'УРОВЕНЬ СЛОВ'}
                 </span>
-                ${!isTensesTab ? `
-                  <button
-                    type="button"
-                    onclick="openInviteModal()"
-                    class="text-[11px] font-bold text-blue-400 hover:text-blue-300"
-                  >
-                    Как открыть уровни?
-                  </button>
-                ` : ''}
               </div>
 
               <div class="grid ${isTensesTab ? 'grid-cols-1' : 'grid-cols-2'} gap-2.5">
@@ -2739,6 +2816,7 @@
     }
 
     function openInviteModal() {
+      closeFriendsModal();
       const modal = document.getElementById('invite-modal');
       const directLink = getDirectMiniAppLink();
       document.getElementById('referral-link-preview').textContent = directLink;
@@ -2746,13 +2824,14 @@
       const listEl = document.getElementById('invite-requirements-list');
       if (state.activeCategory === 'tenses') {
         const lockedTenses = TENSES.filter(t => (t.requiredFriends || 0) > 0);
-        listEl.innerHTML = lockedTenses.map((t) => {
+        listEl.innerHTML = lockedTenses.map((t, idx) => {
           const req = t.requiredFriends || 0;
           const unlocked = state.invitedFriends >= req;
           const statusText = unlocked ? 'Открыто ✓' : `${req} ${formatFriendsWord(req)}`;
           const statusClass = unlocked ? 'font-bold text-emerald-400 whitespace-nowrap shrink-0' : 'font-bold text-amber-400 whitespace-nowrap shrink-0';
+          const rowDivider = idx < lockedTenses.length - 1 ? 'pb-2 border-b border-slate-800/80' : '';
           return `
-            <div class="flex items-center justify-between gap-3">
+            <div class="flex items-center justify-between gap-3 ${rowDivider}">
               <span class="text-slate-200 font-semibold leading-snug">${t.title}</span>
               <span class="${statusClass}">${statusText}</span>
             </div>
@@ -2760,19 +2839,19 @@
         }).join('');
       } else {
         listEl.innerHTML = `
-          <div class="flex items-center justify-between">
+          <div class="flex items-center justify-between pb-2 border-b border-slate-800/80">
             <span class="text-slate-300 font-semibold">B1</span>
             <span id="req-B1" class="font-bold text-amber-400">1 друг</span>
           </div>
-          <div class="flex items-center justify-between">
+          <div class="flex items-center justify-between pb-2 border-b border-slate-800/80">
             <span class="text-slate-300 font-semibold">B2</span>
             <span id="req-B2" class="font-bold text-amber-400">2 друга</span>
           </div>
-          <div class="flex items-center justify-between">
+          <div class="flex items-center justify-between pb-2 border-b border-slate-800/80">
             <span class="text-slate-300 font-semibold">C1</span>
             <span id="req-C1" class="font-bold text-amber-400">3 друга</span>
           </div>
-          <div class="flex items-center justify-between">
+          <div class="flex items-center justify-between pb-2 border-b border-slate-800/80">
             <span class="text-slate-300 font-semibold">C2</span>
             <span id="req-C2" class="font-bold text-amber-400">3 друга</span>
           </div>
@@ -2806,12 +2885,65 @@
       modal.classList.remove('flex');
     }
 
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function openFriendsModal() {
+      const modal = document.getElementById('friends-list-modal');
+      const countEl = document.getElementById('friends-modal-count');
+      const listEl = document.getElementById('friends-list-content');
+      if (!modal || !countEl || !listEl) return;
+
+      syncFriendsListWithCount(state.invitedFriends);
+      const list = state.invitedFriendsList || [];
+      countEl.textContent = String(state.invitedFriends);
+
+      if (list.length === 0) {
+        listEl.innerHTML = `
+          <div class="rounded-2xl bg-[#0b101b] border border-slate-800 px-3.5 py-5 text-center text-slate-400">
+            Пока здесь пусто. Пригласи друзей, чтобы открыть новые уровни!
+          </div>
+        `;
+      } else {
+        listEl.innerHTML = list.map((friend, index) => `
+          <div class="rounded-2xl bg-[#0b101b] border border-slate-800/90 px-3.5 py-2.5 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="w-6 h-6 rounded-full bg-slate-800 text-amber-300 text-[11px] font-extrabold flex items-center justify-center shrink-0">${index + 1}</span>
+              <span class="text-xs font-bold text-white truncate">${escapeHtml(friend.name)}</span>
+            </div>
+            <span class="text-[11px] font-semibold text-emerald-400 shrink-0">По ссылке</span>
+          </div>
+        `).join('');
+      }
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeFriendsModal() {
+      const modal = document.getElementById('friends-list-modal');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function openInviteModalFromFriends() {
+      closeFriendsModal();
+      openInviteModal();
+    }
+
     function copyTextFallback(text, successMsg) {
       try {
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(text).then(() => showToast(successMsg)).catch(() => {
-            copyWithExecCommand(text, successMsg);
-          });
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          navigator.clipboard.writeText(text).then(
+            () => showToast(successMsg),
+            () => copyWithExecCommand(text, successMsg)
+          );
           return;
         }
       } catch (e) {}
@@ -2851,6 +2983,7 @@
 
     function simulateFriendJoined() {
       state.invitedFriends += 1;
+      syncFriendsListWithCount(state.invitedFriends);
       saveState();
       if (state.screen === 'home') {
         render();
@@ -2860,6 +2993,7 @@
     function setSimulatedFriends(count) {
       const nextVal = Math.max(0, Number(count) || 0);
       state.invitedFriends = nextVal;
+      syncFriendsListWithCount(nextVal);
       if (!isLevelUnlocked(state.selectedLevel)) {
         state.selectedLevel = state.activeCategory === 'tenses' ? 'PS' : 'A1';
       }
@@ -2878,6 +3012,7 @@
         localStorage.removeItem(STORAGE_KEY);
       } catch (e) {}
       state.invitedFriends = 0;
+      state.invitedFriendsList = [];
       state.selectedLevel = 'A1';
       state.selectedTense = 'PS';
       state.questionCount = 10;

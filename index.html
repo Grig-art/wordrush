@@ -3741,7 +3741,7 @@
                 </div>
                 <button type="button" onclick="openWordCatchGame()" class="level-card w-full rounded-2xl px-4 py-[11px] text-left flex items-center justify-between gap-3">
                   <div class="flex items-center gap-3 min-w-0">
-                    <div class="w-11 h-11 rounded-xl bg-blue-500/15 border border-blue-400/20 flex items-center justify-center text-2xl shrink-0">🎯</div>
+                    <div class="w-11 h-11 rounded-xl bg-blue-500/15 border border-blue-400/20 flex items-center justify-center text-2xl leading-none shrink-0">🎯</div>
                     <div class="min-w-0">
                       <div class="text-base font-extrabold text-white leading-tight">Лови слово</div>
                     </div>
@@ -4199,11 +4199,11 @@
                 <span class="text-[#e5e7eb]">${state.invitedFriends}</span>
               </button>
             </div>
-            <div class="text-center mt-5 relative -top-[25px]">
+            <div class="text-center mt-5 relative -top-[30px]">
               <div class="text-5xl mb-4">🎯</div>
-              <h1 class="text-2xl font-extrabold text-white">Лови правильное слово</h1>
+              <h1 class="text-2xl font-extrabold text-white relative -top-[10px]">Лови правильное слово</h1>
             </div>
-            <div class="mt-0">
+            <div class="mt-0 relative -top-[20px]">
               <div class="text-xs font-extrabold tracking-widest text-slate-400 mb-3">УРОВЕНЬ СЛОВ</div>
               <div class="grid grid-cols-2 gap-2">
                 ${levels.map(l => {
@@ -4233,7 +4233,7 @@
                 }).join('')}
               </div>
             </div>
-            <div class="mt-5 mb-3">
+            <div class="mt-0 mb-3">
               <div class="text-xs font-extrabold tracking-widest text-slate-400 mb-3">ВРЕМЯ ИГРЫ</div>
               <div class="grid grid-cols-3 gap-2">
                 ${[30,60,90].map(seconds => `<button type="button" onclick="setWordCatchDuration(${seconds})" class="rounded-xl py-3 font-extrabold wr-game-time-yellow ${state.gameDuration===seconds ? 'wr-game-time-selected' : ''}">${seconds} сек.</button>`).join('')}

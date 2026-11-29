@@ -4697,11 +4697,6 @@
       return `https://t.me/angliyskbystro_bot/rush?startapp=${encodeURIComponent(code)}`;
     }
 
-    function getInviteUrl() {
-      const link = encodeURIComponent(getDirectMiniAppLink());
-      const text = encodeURIComponent('Залетай учить английский в Английский Быстро!');
-      return `https://t.me/share/url?url=${link}&text=${text}`;
-    }
 
     function copyTextFallback(text, successMsg) {
       const done = () => showToast(successMsg || 'Ссылка скопирована');

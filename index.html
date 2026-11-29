@@ -242,7 +242,7 @@
       <div id="friends-list-content" class="max-h-64 overflow-y-auto space-y-2 mb-3 text-xs"></div>
 
       <div class="rounded-xl bg-slate-900/90 border border-slate-800 px-3 py-2.5 mb-3 flex items-center justify-between gap-2">
-        <span id="friends-referral-link-preview" class="text-[11px] text-slate-400 truncate font-mono">https://t.me/angliyskbystro_bot/rush</span>
+        <span id="friends-referral-link-preview" class="text-[11px] text-slate-400 truncate font-mono">https://t.me/angliyskibystro_bot/rush</span>
         <button type="button" onclick="copyReferralLink()" class="shrink-0 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-semibold text-[#FBBF24] transition">
           Копировать
         </button>
@@ -297,7 +297,7 @@
       </div>
 
       <div class="rounded-xl bg-slate-900/90 border border-slate-800 px-3 py-2.5 mb-3 flex items-center justify-between gap-2">
-        <span id="referral-link-preview" class="text-[11px] text-slate-400 truncate font-mono">https://t.me/angliyskbystro_bot/rush</span>
+        <span id="referral-link-preview" class="text-[11px] text-slate-400 truncate font-mono">https://t.me/angliyskibystro_bot/rush</span>
         <button onclick="copyReferralLink()" class="shrink-0 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-semibold text-[#FBBF24] transition">
           Копировать
         </button>
@@ -318,7 +318,7 @@
   </div>
 
   <script>
-    const BOT_USERNAME = "angliyskbystro_bot";
+    const BOT_USERNAME = "angliyskibystro_bot";
 
     const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
     if (tg) {
@@ -4694,7 +4694,12 @@
 
     function getDirectMiniAppLink() {
       const code = state.refCode || generateRefCode();
-      return `https://t.me/angliyskbystro_bot/rush?startapp=${encodeURIComponent(code)}`;
+      return `https://t.me/angliyskibystro_bot/rush?startapp=${encodeURIComponent(code)}`;
+    }
+
+    // Окно «поделиться» Telegram: открывается список чатов, в сообщении только ссылка (без текста)
+    function getInviteUrl() {
+      return `https://t.me/share/url?url=${encodeURIComponent(getDirectMiniAppLink())}`;
     }
 
 

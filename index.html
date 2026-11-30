@@ -152,6 +152,38 @@
       opacity: 1;
     }
 
+    .picture-answer-btn,
+    .picture-answer-btn:hover,
+    .picture-answer-btn:focus,
+    .picture-answer-btn:focus-visible {
+      background: #111827 !important;
+      background-color: #111827 !important;
+      background-image: none !important;
+      color: #f1f5f9 !important;
+      border-color: #1e293b !important;
+      opacity: 1 !important;
+      -webkit-appearance: none;
+      appearance: none;
+      -webkit-tap-highlight-color: transparent;
+      outline: none;
+    }
+    .picture-answer-btn:active:not(:disabled) {
+      background: #1e293b !important;
+      background-color: #1e293b !important;
+      background-image: none !important;
+      opacity: 1 !important;
+    }
+    .picture-answer-btn.picture-correct {
+      background-color: #064e3b !important;
+      border-color: #34d399 !important;
+      color: #d1fae5 !important;
+    }
+    .picture-answer-btn.picture-wrong {
+      background-color: #881337 !important;
+      border-color: #fb7185 !important;
+      color: #ffe4e6 !important;
+    }
+
     .timer-bar-fill {
       transition: width 50ms linear, background-color 0.25s ease;
     }
@@ -196,68 +228,6 @@
 <!-- Picture quiz database embedded from picture_data.js; remote Pixabay photos load directly. -->
 </head>
 <body class="grid-bg min-h-screen text-slate-100 flex flex-col">
-  <!-- Компактная кнопка и сворачиваемая панель тестирования/работы с кодом -->
-  <div id="dev-bar-wrapper" class="fixed bottom-3 right-3 z-40 flex flex-col items-end gap-2">
-    <div id="dev-drawer" class="hidden w-[calc(100vw-1.5rem)] max-w-sm rounded-2xl bg-[#111827]/95 backdrop-blur-md border border-slate-700/80 p-3.5 shadow-2xl animate-pop text-xs">
-      <div class="flex items-center justify-between gap-2 pb-2 mb-2.5 border-b border-slate-800">
-        <div class="flex items-center gap-1.5 font-extrabold text-lime-300 tracking-wide">
-          <span>🛠️</span>
-          <span>DEV / ТЕСТЫ</span>
-        </div>
-        <button type="button" onclick="toggleDevDrawer()" class="w-6 h-6 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center text-[11px]">✕</button>
-      </div>
-
-      <!-- Симуляция друзей -->
-      <div class="mb-3">
-        <div class="flex items-center justify-between text-[11px] text-slate-400 font-bold mb-1.5">
-          <span>Друзей (симуляция)</span>
-          <span id="dev-friends-val" class="text-white font-extrabold">0</span>
-        </div>
-        <div class="grid grid-cols-6 gap-1.5">
-          <button type="button" onclick="setSimulatedFriends(0)" class="py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 font-bold text-slate-200">0</button>
-          <button type="button" onclick="setSimulatedFriends(1)" class="py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 font-bold text-slate-200">1</button>
-          <button type="button" onclick="setSimulatedFriends(2)" class="py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 font-bold text-slate-200">2</button>
-          <button type="button" onclick="setSimulatedFriends(3)" class="py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 font-bold text-slate-200">3</button>
-          <button type="button" onclick="setSimulatedFriends(5)" class="py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 font-bold text-slate-200">5</button>
-          <button type="button" onclick="simulateFriendJoined()" class="py-1.5 rounded-lg bg-lime-400/20 border border-lime-400/40 hover:bg-lime-400/30 font-extrabold text-lime-300">+1</button>
-        </div>
-      </div>
-
-      <!-- Быстрые действия с прогрессом и ошибками -->
-      <div class="grid grid-cols-2 gap-1.5 mb-3">
-        <button type="button" onclick="addSampleMistake()" class="py-2 px-2.5 rounded-xl bg-rose-500/15 border border-rose-500/35 hover:bg-rose-500/25 text-rose-200 font-bold text-[11px]">
-          + Тест-ошибка
-        </button>
-        <button type="button" onclick="resetProgressState()" class="py-2 px-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-bold text-[11px]">
-          Сброс прогресса
-        </button>
-      </div>
-
-      <!-- Копирование исходного HTML -->
-      <div class="grid grid-cols-2 gap-1.5 mb-2.5">
-        <button type="button" onclick="copyCurrentSourceCode()" class="py-2 px-2.5 rounded-xl bg-blue-600/25 border border-blue-500/45 hover:bg-blue-600/35 text-blue-200 font-bold text-[11px]">
-          Копировать HTML
-        </button>
-        <button type="button" onclick="toggleStateInspector()" class="py-2 px-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 font-bold text-[11px]">
-          State JSON
-        </button>
-      </div>
-
-      <!-- Инспектор состояния -->
-      <pre id="dev-state-inspector" class="hidden max-h-36 overflow-auto rounded-xl bg-[#090d16] border border-slate-800 p-2.5 text-[10px] font-mono text-slate-300 select-text"></pre>
-    </div>
-
-    <button
-      type="button"
-      onclick="toggleDevDrawer()"
-      class="px-3 py-1.5 rounded-full bg-[#111827]/90 hover:bg-[#172033] border border-slate-700/80 text-[11px] font-extrabold text-slate-300 hover:text-lime-300 shadow-lg flex items-center gap-1.5 transition"
-      title="Панель разработчика"
-    >
-      <span>🛠️</span>
-      <span>DEV</span>
-    </button>
-  </div>
-
   <div id="app" class="w-full max-w-md mx-auto flex-1 flex flex-col relative"></div>
 
   <!-- Модальное окно списка приглашённых друзей -->
@@ -3709,7 +3679,59 @@
                 Больше практики — больше уверенности!
               </h1>
 
-              <div class="space-y-2.5 pt-1">
+                <div class="space-y-2.5 pt-1">
+                <div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">
+                  Игровые задания
+                </div>
+                <button type="button" onclick="openWordCatchGame()" class="level-card w-full rounded-2xl px-4 py-4 text-left flex items-center justify-between gap-3">
+                  <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-11 h-11 rounded-xl bg-blue-500/15 border border-blue-400/20 flex items-center justify-center shrink-0">
+                      <svg width="34" height="34" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+                        <path d="M4 15.5C5.2 7.8 11.6 3 20 3s14.8 4.8 16 12.5H4Z" fill="#60A5FA" stroke="#BFDBFE" stroke-width="1.5" stroke-linejoin="round"/>
+                        <path d="M4 15.5 20 3l16 12.5M12 15.5 20 3l8 12.5M20 3v12.5" stroke="#DBEAFE" stroke-width="1.1" stroke-linecap="round"/>
+                        <path d="M4 15.5 16 25M36 15.5 24 25M20 15.5 20 25" stroke="#CBD5E1" stroke-width="1.2" stroke-linecap="round"/>
+                        <rect x="13.5" y="24" width="13" height="8" rx="2" fill="#1E293B" stroke="#93C5FD" stroke-width="1"/>
+                        <text x="20" y="29.8" text-anchor="middle" font-size="5.5" font-weight="800" fill="#FBBF24" letter-spacing=".4">ABC</text>
+                      </svg>
+                    </div>
+                    <div class="min-w-0">
+                      <div class="text-base font-extrabold text-white leading-tight">Лови слово</div>
+                    </div>
+                  </div>
+                  <span class="text-slate-400 text-base font-extrabold">→</span>
+                </button>
+                <button type="button" onclick="openLetterGame()" class="level-card w-full rounded-2xl px-4 py-4 text-left flex items-center justify-between gap-3">
+                  <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-11 h-11 rounded-xl bg-blue-500/15 border border-blue-400/20 flex items-center justify-center shrink-0">
+                      <svg viewBox="0 0 40 40" width="34" height="34" fill="none" aria-hidden="true">
+                        <rect x="4" y="6" width="32" height="28" rx="7" fill="#1E293B" stroke="#60A5FA" stroke-width="1.5"/>
+                        <path d="M10 14h5M12.5 11.5v5M21 14h7M21 25h7" stroke="#E2E8F0" stroke-width="2" stroke-linecap="round"/>
+                        <rect x="9" y="21" width="7" height="8" rx="2" fill="#FBBF24"/><path d="M22 25h5" stroke="#FBBF24" stroke-width="2.5" stroke-linecap="round"/>
+                      </svg>
+                    </div>
+                    <div class="min-w-0">
+                      <div class="text-base font-extrabold text-white leading-tight">Заполни пропущенную букву</div>
+                    </div>
+                  </div>
+                  <span class="text-slate-400 text-base font-extrabold">→</span>
+                </button>
+                <button type="button" onclick="openPictureGameSetup()" class="level-card w-full rounded-2xl px-4 py-4 text-left flex items-center justify-between gap-3">
+                  <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-11 h-11 rounded-xl bg-blue-500/15 border border-blue-400/20 flex items-center justify-center shrink-0">
+                      <svg viewBox="0 0 40 40" width="34" height="34" fill="none" aria-hidden="true">
+                        <rect x="5" y="7" width="30" height="26" rx="5" fill="#1E293B" stroke="#93C5FD" stroke-width="1.5"/>
+                        <circle cx="26" cy="15" r="3" fill="#FBBF24"/>
+                        <path d="m8 28 8-8 5 5 4-4 7 7" stroke="#60A5FA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                      </svg>
+                    </div>
+                    <div class="min-w-0">
+                      <div class="text-base font-extrabold text-white leading-tight">Угадай слово по картинке</div>
+                    </div>
+                  </div>
+                  <span class="text-slate-400 text-base font-extrabold">→</span>
+                </button>
+                </div>
+                <div class="space-y-2.5 pt-1">
                 <div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">
                   Грамматика
                 </div>
@@ -3773,56 +3795,7 @@
                   <span class="text-slate-400 text-base font-extrabold">→</span>
                 </button>
 
-                <div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 pt-2 -mb-[15px]">
-                  Игровые задания
-                </div>
-                <button type="button" onclick="openWordCatchGame()" class="level-card w-full rounded-2xl px-4 py-[11px] text-left flex items-center justify-between gap-3">
-                  <div class="flex items-center gap-3 min-w-0">
-                    <div class="w-11 h-11 rounded-xl bg-blue-500/15 border border-blue-400/20 flex items-center justify-center shrink-0">
-                      <svg width="34" height="34" viewBox="0 0 40 40" fill="none" aria-hidden="true">
-                        <path d="M4 15.5C5.2 7.8 11.6 3 20 3s14.8 4.8 16 12.5H4Z" fill="#60A5FA" stroke="#BFDBFE" stroke-width="1.5" stroke-linejoin="round"/>
-                        <path d="M4 15.5 20 3l16 12.5M12 15.5 20 3l8 12.5M20 3v12.5" stroke="#DBEAFE" stroke-width="1.1" stroke-linecap="round"/>
-                        <path d="M4 15.5 16 25M36 15.5 24 25M20 15.5 20 25" stroke="#CBD5E1" stroke-width="1.2" stroke-linecap="round"/>
-                        <rect x="13.5" y="24" width="13" height="8" rx="2" fill="#1E293B" stroke="#93C5FD" stroke-width="1"/>
-                        <text x="20" y="29.8" text-anchor="middle" font-size="5.5" font-weight="800" fill="#FBBF24" letter-spacing=".4">ABC</text>
-                      </svg>
-                    </div>
-                    <div class="min-w-0">
-                      <div class="text-base font-extrabold text-white leading-tight">Лови слово</div>
-                    </div>
-                  </div>
-                  <span class="text-slate-400 text-base font-extrabold">→</span>
-                </button>
-                <button type="button" onclick="openLetterGame()" class="level-card w-full rounded-2xl px-4 py-[11px] text-left flex items-center justify-between gap-3">
-                  <div class="flex items-center gap-3 min-w-0">
-                    <div class="w-11 h-11 rounded-xl bg-blue-500/15 border border-blue-400/20 flex items-center justify-center shrink-0">
-                      <svg viewBox="0 0 40 40" width="34" height="34" fill="none" aria-hidden="true">
-                        <rect x="4" y="6" width="32" height="28" rx="7" fill="#1E293B" stroke="#60A5FA" stroke-width="1.5"/>
-                        <path d="M10 14h5M12.5 11.5v5M21 14h7M21 25h7" stroke="#E2E8F0" stroke-width="2" stroke-linecap="round"/>
-                        <rect x="9" y="21" width="7" height="8" rx="2" fill="#FBBF24"/><path d="M22 25h5" stroke="#FBBF24" stroke-width="2.5" stroke-linecap="round"/>
-                      </svg>
-                    </div>
-                    <div class="min-w-0">
-                      <div class="text-base font-extrabold text-white leading-tight">Заполни пропущенную букву</div>
-                    </div>
-                  </div>
-                  <span class="text-slate-400 text-base font-extrabold">→</span>
-                </button>
-                <button type="button" onclick="openPictureGameSetup()" class="level-card w-full rounded-2xl px-4 py-[11px] text-left flex items-center justify-between gap-3">
-                  <div class="flex items-center gap-3 min-w-0">
-                    <div class="w-11 h-11 rounded-xl bg-blue-500/15 border border-blue-400/20 flex items-center justify-center shrink-0">
-                      <svg viewBox="0 0 40 40" width="34" height="34" fill="none" aria-hidden="true">
-                        <rect x="5" y="7" width="30" height="26" rx="5" fill="#1E293B" stroke="#93C5FD" stroke-width="1.5"/>
-                        <circle cx="26" cy="15" r="3" fill="#FBBF24"/>
-                        <path d="m8 28 8-8 5 5 4-4 7 7" stroke="#60A5FA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                      </svg>
-                    </div>
-                    <div class="min-w-0">
-                      <div class="text-base font-extrabold text-white leading-tight">Угадай слово по картинке</div>
-                    </div>
-                  </div>
-                  <span class="text-slate-400 text-base font-extrabold">→</span>
-                </button>
+
               </div>
             </div>
             <div class="h-2"></div>
@@ -4062,7 +4035,7 @@
                 <button
                   type="button"
                   onclick="backToSections()"
-                  class="w-[35px] h-[35px] rounded-full bg-[#111827] hover:bg-[#172033] border border-slate-800 inline-flex items-center justify-center text-slate-300 leading-none font-extrabold transition"
+                  class="w-[38px] h-[38px] rounded-full bg-[#111827] hover:bg-[#172033] border border-slate-800 inline-flex items-center justify-center text-slate-300 leading-none font-extrabold transition"
                   aria-label="К разделам"
                 >
                   <span style="width: 100%; height: 100%; box-sizing: border-box; font-size: 26px; line-height: 1; display: flex; align-items: center; justify-content: center; transform: translateY(-3px);">←</span>
@@ -4196,7 +4169,7 @@
               <button
                 type="button"
                 onclick="closeMiniApp()"
-                class="w-[35px] h-[35px] rounded-full bg-slate-800/90 hover:bg-slate-800 border border-slate-700/70 flex items-center justify-center text-slate-300 text-sm font-bold transition"
+                class="w-[38px] h-[38px] rounded-full bg-slate-800/90 hover:bg-slate-800 border border-slate-700/70 flex items-center justify-center text-slate-300 text-sm font-bold transition"
                 aria-label="Закрыть"
               >
                 ✕
@@ -4288,21 +4261,21 @@
       return `
         <div class="min-h-screen px-4 pt-[10px] pb-8 safe-bottom flex flex-col">
           <div class="relative flex items-center justify-between mb-5">
-            <div class="flex justify-start"><button onclick="exitPictureGameSetup()" class="w-[35px] h-[35px] rounded-full bg-[#111827] hover:bg-[#172033] border border-slate-800 inline-flex items-center justify-center text-slate-300 leading-none font-extrabold transition"><span style="width:100%;height:100%;box-sizing:border-box;font-size:26px;line-height:1;display:flex;align-items:center;justify-content:center;transform:translateY(-3px);">←</span></button></div>
+            <div class="flex justify-start"><button onclick="exitPictureGameSetup()" class="w-[38px] h-[38px] rounded-full bg-[#111827] hover:bg-[#172033] border border-slate-800 inline-flex items-center justify-center text-slate-300 leading-none font-extrabold transition"><span style="width:100%;height:100%;box-sizing:border-box;font-size:26px;line-height:1;display:flex;align-items:center;justify-content:center;transform:translateY(-3px);">←</span></button></div>
             <div class="absolute left-1/2 -translate-x-1/2 whitespace-nowrap text-xs font-extrabold tracking-widest text-slate-300 text-center">ИГРОВЫЕ ЗАДАНИЯ</div>
             <div class="w-[35px]"></div>
           </div>
 
           <div class="flex-1 flex flex-col">
-            <div style="position:relative;width:150px;height:150px;margin:8px auto 0">
+            <div style="position:relative;width:145px;height:145px;margin:28px auto 0">
               <div style="position:absolute;inset:0;border-radius:32px;background:rgba(167,139,250,.18);border:1px solid rgba(255,255,255,.1);transform:rotate(-8deg)"></div>
               <div style="position:absolute;inset:0;border-radius:32px;background:rgba(96,165,250,.18);border:1px solid rgba(255,255,255,.1);transform:rotate(6deg)"></div>
               <div style="position:absolute;inset:0;border-radius:32px;background:linear-gradient(145deg,rgba(255,255,255,.14),rgba(255,255,255,.05));border:1px solid rgba(255,255,255,.2);box-shadow:0 0 60px rgba(124,196,255,.25);display:flex;align-items:center;justify-content:center">
-                <svg width="70" height="70" viewBox="0 0 24 24" fill="none" stroke="#bfdbfe" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Место для картинки"><rect x="3" y="4" width="18" height="16" rx="3"></rect><circle cx="9" cy="10" r="1.8"></circle><path d="M3 17l5-5 4 4 3-3 6 6"></path></svg>
+                <svg width="110" height="110" viewBox="0 0 24 24" fill="none" stroke="#bfdbfe" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Место для картинки"><rect x="3" y="4" width="18" height="16" rx="3"></rect><circle cx="9" cy="10" r="1.8"></circle><path d="M3 17l5-5 4 4 3-3 6 6"></path></svg>
               </div>
             </div>
             <h1 class="text-2xl font-extrabold text-white text-center leading-tight">Угадай слово по картинке</h1>
-            <div class="mt-2 text-sm text-slate-400 text-center leading-relaxed">Запоминай английские слова через изображения и тренируй зрительную память.</div>
+            <div class="mt-2 text-xs text-slate-400 text-center">Запоминай английские слова через изображения и тренируй зрительную память.</div>
 
             <div class="mt-7">
               <div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 mb-3">Выбери набор</div>
@@ -4323,7 +4296,6 @@
             </div>
             <div class="mt-auto w-full pt-8">
               <button type="button" onclick="startPictureGame()" class="wr-game-yellow wr-game-start-glow relative -top-[10px] mt-auto w-full rounded-2xl font-extrabold py-4 text-base">Начать игру</button>
-              <a href="./Fotolingo_Photos/credits.csv" target="_blank" rel="noopener" class="block text-center text-[11px] text-slate-500 mt-2 underline underline-offset-2">Авторы фотографий и лицензии</a>
             </div>
           </div>
         </div>
@@ -4371,7 +4343,7 @@
       const progress=state.pictureIndex+1;
       return `<div class="min-h-screen px-4 pt-4 pb-8 safe-bottom flex flex-col">
         <div class="flex items-center justify-between mb-7">
-          <button onclick="exitPictureGame()" class="w-[35px] h-[35px] rounded-full bg-[#111827] border border-slate-800 inline-flex items-center justify-center text-slate-300" aria-label="Назад"><span style="font-size:26px;transform:translateY(-3px)">←</span></button>
+          <button onclick="exitPictureGame()" class="w-[38px] h-[38px] rounded-full bg-[#111827] border border-slate-800 inline-flex items-center justify-center text-slate-300" aria-label="Назад"><span style="font-size:26px;transform:translateY(-3px)">←</span></button>
           <div class="text-sm font-extrabold text-slate-300 tabular-nums">${progress} / ${state.pictureQuestions.length}</div>
         </div>
         <div class="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden mb-4"><div class="h-full rounded-full" style="width:${progress/state.pictureQuestions.length*100}%;background:#FBBF24"></div></div>
@@ -4381,13 +4353,14 @@
             <div style="${q.img ? 'display:none;' : 'display:flex;'}width:100%;height:100%;align-items:center;justify-content:center;color:#94a3b8;font-size:72px;">🖼️</div>
           </div>
           <div class="grid grid-cols-1 gap-2.5 w-full mt-3">
-            ${q.options.map((opt,i)=>{const correct=opt.en===q.en; const selected=state.pictureAnswered&&state.pictureSelected===i; let cls='bg-[#111827] border-slate-800 text-slate-100'; if(state.pictureAnswered&&correct) cls='bg-emerald-500/15 border-emerald-400 text-emerald-300'; else if(selected) cls='bg-rose-500/15 border-rose-400 text-rose-300'; return `<button ${state.pictureAnswered?'disabled':''} onclick="state.pictureSelected=${i};choosePictureAnswer(${i})" class="w-full rounded-2xl border py-4 px-4 text-base font-extrabold transition ${cls}">${opt.en}</button>`;}).join('')}
+            ${q.options.map((opt,i)=>{const correct=opt.en===q.en; const selected=state.pictureAnswered&&state.pictureSelected===i; let cls=''; if(state.pictureAnswered&&correct) cls='picture-correct'; else if(selected) cls='picture-wrong'; return `<button ${state.pictureAnswered?'disabled':''} onclick="state.pictureSelected=${i};choosePictureAnswer(${i})" class="picture-answer-btn ${cls} w-full rounded-2xl border py-4 px-4 text-base font-extrabold transition">${opt.en}</button>`;}).join('')}
           </div>
         </div>
+        <a href="./Fotolingo_Photos/credits.csv" target="_blank" rel="noopener" class="block text-center text-[11px] text-slate-500 mt-3 underline underline-offset-2">Авторы фотографий и лицензии</a>
       </div>`;
     }
     function renderPictureGameResult() {
-      return `<div class="min-h-screen px-5 py-6 flex flex-col safe-bottom"><button onclick="exitPictureGame()" class="w-[35px] h-[35px] rounded-full bg-[#111827] border border-slate-800 inline-flex items-center justify-center text-slate-300"><span style="font-size:26px;transform:translateY(-3px)">←</span></button><div class="flex-1 flex flex-col items-center justify-center text-center"><div class="text-5xl mb-5">🎉</div><h2 class="text-2xl font-black text-white">Раунд завершён!</h2><p class="text-slate-400 mt-3">Ты прошёл все ${state.pictureQuestions.length} вопросов.</p><p class="text-sm text-slate-500 mt-2">Правильных ответов: ${state.pictureCorrectCount} из ${state.pictureQuestions.length}</p></div><button onclick="startPictureGame()" class="wr-game-yellow w-full rounded-2xl py-4 font-extrabold">СЫГРАТЬ ЕЩЁ РАЗ</button><button onclick="exitPictureGame()" class="w-full rounded-2xl py-3 mt-3 bg-[#111827] border border-slate-800 text-slate-200 font-bold">В МЕНЮ</button></div>`;
+      return `<div class="min-h-screen px-5 py-6 flex flex-col safe-bottom"><button onclick="exitPictureGame()" class="w-[38px] h-[38px] rounded-full bg-[#111827] border border-slate-800 inline-flex items-center justify-center text-slate-300"><span style="font-size:26px;transform:translateY(-3px)">←</span></button><div class="flex-1 flex flex-col items-center justify-center text-center"><div class="text-5xl mb-5">🎉</div><h2 class="text-2xl font-black text-white">Раунд завершён!</h2><p class="text-slate-400 mt-3">Ты прошёл все ${state.pictureQuestions.length} вопросов.</p><p class="text-sm text-slate-500 mt-2">Правильных ответов: ${state.pictureCorrectCount} из ${state.pictureQuestions.length}</p></div><button onclick="startPictureGame()" class="wr-game-yellow w-full rounded-2xl py-4 font-extrabold">СЫГРАТЬ ЕЩЁ РАЗ</button><button onclick="exitPictureGame()" class="w-full rounded-2xl py-3 mt-3 bg-[#111827] border border-slate-800 text-slate-200 font-bold">В МЕНЮ</button></div>`;
     }
 
     // Игра «Заполни пропущенную букву»: запускается сразу при нажатии на карточку.
@@ -4406,29 +4379,68 @@
       for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
       return a;
     }
-    function openLetterGame() {
+    function openLetterGame(difficulty) {
       if(state.letterAdvanceTimer) clearTimeout(state.letterAdvanceTimer);
+      if (difficulty) state.letterDifficulty = difficulty;
+      if (!state.letterDifficulty) state.letterDifficulty = 'easy';
       const unique=[...new Map(LETTER_GAME_WORDS.map(([en,ru])=>[en,{en,ru}])).values()];
-      state.letterQuestions=shuffleLetterItems(unique).slice(0,10).map((item,index)=>{
-        const pos=Math.floor(Math.random()*item.en.length);
-        const answer=item.en[pos];
-        const distractors=shuffleLetterItems('abcdefghijklmnopqrstuvwxyz'.replace(answer,'').split('')).slice(0,5);
-        return {...item, pos, answer, masked:item.en.slice(0,pos)+'＿'+item.en.slice(pos+1), options:shuffleLetterItems([answer,...distractors]), index};
+      const limits = { easy: [4, 5], medium: [5, 6], hard: [6, 99] };
+      const [minLength, maxLength] = limits[state.letterDifficulty];
+      const filtered = unique.filter(item => item.en.length >= minLength && item.en.length <= maxLength);
+      const pool = filtered.length >= 10 ? filtered : unique;
+      state.letterQuestions=shuffleLetterItems(pool).slice(0,10).map((item,index)=>{
+        const missingCount = state.letterDifficulty === 'easy' ? 1 : state.letterDifficulty === 'medium' ? 2 : 3 + Math.floor(Math.random()*2);
+        // Выбираем позиции с разными буквами, чтобы каждую можно было вводить отдельно.
+        const candidates = shuffleLetterItems([...Array(item.en.length).keys()]);
+        const positions = [];
+        const usedLetters = new Set();
+        for (const pos of candidates) {
+          const ch = item.en[pos];
+          if (!usedLetters.has(ch)) { positions.push(pos); usedLetters.add(ch); }
+          if (positions.length >= Math.min(missingCount, item.en.length)) break;
+        }
+        positions.sort((a,b)=>a-b);
+        const answers = positions.map(pos=>item.en[pos]);
+        const distractors=shuffleLetterItems('abcdefghijklmnopqrstuvwxyz'.split('').filter(ch=>!answers.includes(ch))).slice(0,6-answers.length);
+        return {...item, positions, answers, filled:[], wrong:null, masked:item.en.split('').map((ch,pos)=>positions.includes(pos)?'＿':ch).join(''), options:shuffleLetterItems([...answers,...distractors]), index};
       });
       state.letterIndex=0; state.letterScore=0; state.letterCorrect=0; state.letterAnswered=false; state.letterSelected=null;
       state.screen='letterGame'; render();
     }
+    function setLetterDifficulty(difficulty) {
+      if (state.letterDifficulty === difficulty) return;
+      openLetterGame(difficulty);
+    }
     function chooseLetterAnswer(letter) {
       if(state.letterAnswered) return;
       const q=state.letterQuestions[state.letterIndex];
-      state.letterAnswered=true; state.letterSelected=letter;
-      if(letter===q.answer){state.letterCorrect++;state.letterScore+=10;} else {state.letterScore=Math.max(0,state.letterScore-3);}
-      render();
-      state.letterAdvanceTimer=setTimeout(()=>{
-        state.letterIndex++; state.letterSelected=null;
-        if(state.letterIndex>=state.letterQuestions.length){state.screen='letterResult';render();}
-        else {state.letterAnswered=false;render();}
-      },650);
+      const nextLetter = q.answers[q.filled.length];
+      if(letter === nextLetter) {
+        q.filled.push(letter); state.letterSelected=letter; state.letterScore+=10;
+        if(q.filled.length>=q.answers.length){
+          state.letterAnswered=true; state.letterCorrect++;
+          render();
+          state.letterAdvanceTimer=setTimeout(()=>{
+            state.letterIndex++; state.letterSelected=null;
+            if(state.letterIndex>=state.letterQuestions.length){state.screen='letterResult';render();}
+            else {state.letterAnswered=false;render();}
+          },1300);
+        } else { render(); }
+      } else {
+        // При ошибке показываем правильное слово и перевод, ждём нажатия «Следующее».
+        q.wrong=letter;
+        q.filled=[...q.answers];
+        state.letterAnswered=true;
+        state.letterCorrect++;
+        render();
+      }
+    }
+    function nextLetterQuestion(){
+      if(state.letterAdvanceTimer) clearTimeout(state.letterAdvanceTimer);
+      state.letterAdvanceTimer=null;
+      state.letterIndex++; state.letterSelected=null;
+      if(state.letterIndex>=state.letterQuestions.length){state.screen='letterResult';render();}
+      else {state.letterAnswered=false;render();}
     }
     function exitLetterGame(){
       if(state.letterAdvanceTimer) clearTimeout(state.letterAdvanceTimer);
@@ -4436,19 +4448,35 @@
     }
     function renderLetterGame(){
       const q=state.letterQuestions[state.letterIndex]; if(!q) return '';
-      const display=q.masked.split('').map((ch,i)=>i===q.pos?`<span class="text-[#FBBF24]">${state.letterAnswered?q.answer:'_'}</span>`:`<span>${ch.toUpperCase()}</span>`).join(' ');
+      const display=q.en.split('').map((ch,i)=>{
+        const missingIndex=q.positions.indexOf(i);
+        const filled=missingIndex>=0 && missingIndex<q.filled.length;
+        return missingIndex>=0?`<span class="${filled?'text-emerald-400':'text-[#FBBF24]'}">${filled?ch:'_'}</span>`:`<span>${ch}</span>`;
+      }).join('');
+      const difficultyButtons = [['easy','Лёгкий'],['medium','Средний'],['hard','Сложный']];
+      const activeIndex = difficultyButtons.findIndex(([key])=>key===state.letterDifficulty);
       return `<div class="min-h-screen flex flex-col px-4 pt-4 pb-6 safe-bottom">
-        <div class="flex items-center justify-between mb-5">
-          <button onclick="exitLetterGame()" class="w-[35px] h-[35px] rounded-full bg-[#111827] hover:bg-[#172033] border border-slate-800 inline-flex items-center justify-center text-slate-300 leading-none font-extrabold"><span style="font-size:26px;transform:translateY(-3px)">←</span></button>
-          <div class="text-xs font-extrabold tracking-widest text-slate-300">ИГРОВЫЕ ЗАДАНИЯ</div>
+        <div class="relative flex items-center justify-center mb-5 min-h-[35px]">
+          <button onclick="exitLetterGame()" class="absolute left-0 w-[38px] h-[38px] rounded-full bg-[#111827] hover:bg-[#172033] border border-slate-800 inline-flex items-center justify-center text-slate-300 leading-none font-extrabold"><span style="font-size:26px;transform:translateY(-3px)">←</span></button>
+          <div class="text-xs font-extrabold tracking-widest text-slate-300 text-center">ИГРОВЫЕ ЗАДАНИЯ</div>
         </div>
-        <div class="flex-1 flex flex-col items-center justify-center text-center">
-          <div class="text-3xl font-black tracking-[.12em] text-white mb-3">${display}</div>
-          <div class="text-sm text-slate-400">${q.ru}</div>
-          <div class="grid grid-cols-3 grid-rows-2 gap-3 w-full mt-10 max-w-sm">
-            ${q.options.map(letter=>{let cls='background:#111827;border-color:#334155;color:#fff;';if(state.letterAnswered&&letter===q.answer)cls='background:#065f46;border-color:#34d399;color:#d1fae5;';else if(state.letterAnswered&&letter===state.letterSelected)cls='background:#9f1239;border-color:#fb7185;color:#ffe4e6;';return `<button ${state.letterAnswered?'disabled':''} onclick="chooseLetterAnswer('${letter}')" style="${cls} opacity:1;" class="border rounded-2xl py-4 text-xl font-black transition shadow-sm disabled:opacity-100">${letter.toUpperCase()}</button>`;}).join('')}
+        <div class="flex justify-center w-full mb-7">
+          <div class="relative grid grid-cols-3 w-full max-w-sm rounded-xl bg-[#111827] border border-slate-700 p-1 overflow-hidden">
+            <div class="absolute top-1 bottom-1 left-1 rounded-lg bg-[#14B8A6] shadow-[0_0_14px_rgba(20,184,166,0.28)] transition-transform duration-300 ease-in-out" style="width:calc((100% - 8px)/3);transform:translateX(${activeIndex*100}%)"></div>
+            ${difficultyButtons.map(([key,label])=>`<button type="button" onclick="setLetterDifficulty('${key}')" class="relative z-10 rounded-lg py-2.5 text-xs font-extrabold transition-colors duration-300 ${state.letterDifficulty===key?'text-white':'text-slate-300'}">${label}</button>`).join('')}
           </div>
         </div>
+        <div class="flex-1 flex flex-col items-center justify-center text-center" style="transform:translateY(-29px)">
+          <div class="w-full max-w-sm rounded-2xl border border-slate-700 bg-[#111827] px-4 py-4 shadow-sm">
+            <div class="text-2xl font-black tracking-[.06em] text-white">${display}</div>
+            ${q.filled.length===q.answers.length?`<div class="text-sm text-slate-300 mt-3">${q.ru}</div>`:``}
+          </div>
+          <div class="grid grid-cols-3 grid-rows-2 gap-2 w-full mt-5 max-w-sm">
+            ${q.options.map(letter=>{let cls='background:#111827;border-color:#334155;color:#f8fafc;';if(q.filled.includes(letter))cls='background:#065f46;border-color:#10b981;color:#ecfdf5;';else if(q.wrong===letter)cls='background:#9f1239;border-color:#e11d48;color:#fff1f2;';return `<button ${q.filled.includes(letter)?'disabled':''} onclick="chooseLetterAnswer('${letter}')" style="${cls} opacity:1;" class="border rounded-xl py-3 text-lg font-black transition shadow-sm disabled:opacity-100">${letter.toLowerCase()}</button>`;}).join('')}
+          </div>
+          ${q.wrong?`<button type="button" onclick="nextLetterQuestion()" class="w-full max-w-sm rounded-xl py-3 mt-4 font-extrabold text-sm text-white bg-[#14B8A6] border border-[#0D9488] shadow-[0_0_14px_rgba(20,184,166,0.22)] hover:bg-[#0D9488] transition-colors duration-300">СЛЕДУЮЩЕЕ</button>`:''}
+        </div>
+        <div class="mt-auto pt-2 pb-1 text-center text-xs leading-relaxed text-slate-400">Игра тренирует память, внимание и орфографию 🧠</div>
       </div>`;
     }
     function renderLetterGameResult(){
@@ -4486,7 +4514,7 @@
         return `
           <div class="min-h-screen px-4 pt-[10px] pb-8 safe-bottom flex flex-col">
             <div class="relative flex items-center justify-between mb-8">
-              <div class="flex justify-start"><button onclick="exitWordCatchGame()" class="w-[35px] h-[35px] rounded-full bg-[#111827] hover:bg-[#172033] border border-slate-800 inline-flex items-center justify-center text-slate-300 leading-none font-extrabold transition"><span style="width: 100%; height: 100%; box-sizing: border-box; font-size: 26px; line-height: 1; display: flex; align-items: center; justify-content: center; transform: translateY(-3px);">←</span></button></div>
+              <div class="flex justify-start"><button onclick="exitWordCatchGame()" class="w-[38px] h-[38px] rounded-full bg-[#111827] hover:bg-[#172033] border border-slate-800 inline-flex items-center justify-center text-slate-300 leading-none font-extrabold transition"><span style="width: 100%; height: 100%; box-sizing: border-box; font-size: 26px; line-height: 1; display: flex; align-items: center; justify-content: center; transform: translateY(-3px);">←</span></button></div>
               <div class="absolute left-1/2 -translate-x-1/2 whitespace-nowrap text-xs font-extrabold tracking-widest text-slate-400 text-center">ИГРОВЫЕ ЗАДАНИЯ</div>
               <div class="flex justify-end"><button type="button" onclick="openFriendsModal()" class="inline-flex items-center justify-center gap-1.5 px-2.5 py-1 rounded-full bg-[#111827] hover:bg-[#172033] border border-slate-800 text-slate-200 text-[11px] font-extrabold" aria-label="Список приглашённых друзей">
                 <svg viewBox="0 0 24 24" class="w-3.5 h-3.5 text-[#cbd5e1] shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
@@ -4588,7 +4616,7 @@
         return `
           <div class="min-h-screen flex flex-col px-4 pt-4 pb-4 safe-bottom">
             <div class="flex items-center justify-between">
-              <button onclick="exitWordCatchGame()" class="w-[35px] h-[35px] rounded-full bg-[#111827] hover:bg-[#172033] border border-slate-800 inline-flex items-center justify-center text-slate-300 leading-none font-extrabold transition"><span style="width: 100%; height: 100%; box-sizing: border-box; font-size: 26px; line-height: 1; display: flex; align-items: center; justify-content: center; transform: translateY(-3px);">←</span></button>
+              <button onclick="exitWordCatchGame()" class="w-[38px] h-[38px] rounded-full bg-[#111827] hover:bg-[#172033] border border-slate-800 inline-flex items-center justify-center text-slate-300 leading-none font-extrabold transition"><span style="width: 100%; height: 100%; box-sizing: border-box; font-size: 26px; line-height: 1; display: flex; align-items: center; justify-content: center; transform: translateY(-3px);">←</span></button>
               
             </div>
             <div class="mt-4 mb-0 rounded-2xl bg-[#111827] border border-slate-800 px-4 py-3 shadow-lg flex items-center justify-center text-center">
@@ -4614,7 +4642,7 @@
       return `
         <div class="min-h-screen px-5 py-4 flex flex-col">
           <div class="flex items-center justify-start">
-            <button onclick="openWordCatchGame()" class="w-[35px] h-[35px] rounded-full bg-[#111827] hover:bg-[#172033] border border-slate-800 inline-flex items-center justify-center text-slate-300 leading-none font-extrabold transition" aria-label="Назад к настройкам игры"><span style="width: 100%; height: 100%; box-sizing: border-box; font-size: 26px; line-height: 1; display: flex; align-items: center; justify-content: center; transform: translateY(-3px);">←</span></button>
+            <button onclick="openWordCatchGame()" class="w-[38px] h-[38px] rounded-full bg-[#111827] hover:bg-[#172033] border border-slate-800 inline-flex items-center justify-center text-slate-300 leading-none font-extrabold transition" aria-label="Назад к настройкам игры"><span style="width: 100%; height: 100%; box-sizing: border-box; font-size: 26px; line-height: 1; display: flex; align-items: center; justify-content: center; transform: translateY(-3px);">←</span></button>
           </div>
           <div class="flex-1 flex flex-col items-center justify-center text-center w-full max-w-sm mx-auto relative top-[10px]">
             <div class="text-xl font-black text-white leading-snug px-2">${resultMessage}</div>
@@ -4907,7 +4935,7 @@
             <button
               type="button"
               onclick="quitToHome()"
-              class="w-[35px] h-[35px] rounded-full bg-slate-800/90 hover:bg-slate-800 border border-slate-700/70 flex items-center justify-center text-slate-300 text-sm font-bold transition"
+              class="w-[38px] h-[38px] rounded-full bg-slate-800/90 hover:bg-slate-800 border border-slate-700/70 flex items-center justify-center text-slate-300 text-sm font-bold transition"
               aria-label="Назад"
             >
               <span style="width: 100%; height: 100%; box-sizing: border-box; font-size: 26px; line-height: 1; display: flex; align-items: center; justify-content: center; transform: translateY(-3px);">←</span>
@@ -4925,7 +4953,7 @@
             <button
               type="button"
               onclick="quitToHome()"
-              class="w-[35px] h-[35px] rounded-full bg-slate-800/90 hover:bg-slate-800 border border-slate-700/70 flex items-center justify-center text-slate-300 text-sm font-bold transition"
+              class="w-[38px] h-[38px] rounded-full bg-slate-800/90 hover:bg-slate-800 border border-slate-700/70 flex items-center justify-center text-slate-300 text-sm font-bold transition"
               aria-label="Назад"
             >
               <span style="width: 100%; height: 100%; box-sizing: border-box; font-size: 26px; line-height: 1; display: flex; align-items: center; justify-content: center; transform: translateY(-3px);">←</span>

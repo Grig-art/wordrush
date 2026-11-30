@@ -76,14 +76,14 @@
     }
 
 
-    .wr-game-yellow { background: #FBBF24 !important; color: #111827 !important; border: 1px solid #F59E0B !important; transition: filter .15s ease, transform .15s ease; }
+    .wr-game-yellow { background: #FBBF24 !important; color: #292524 !important; border: 1px solid #D99A12 !important; transition: filter .15s ease, transform .15s ease; }
     .wr-game-yellow:hover { filter: none !important; }
     .wr-game-start-glow { box-shadow: 0 0 0 2px rgba(251,191,36,.30), 0 0 18px rgba(251,191,36,.42), 0 6px 18px rgba(251,191,36,.20) !important; }
     .wr-game-yellow:active { transform: scale(.98); }
     .wr-game-level-selected { box-shadow: 0 0 0 2px rgba(251,191,36,.35), 0 5px 18px rgba(251,191,36,.18); }
     .wr-game-level-locked { opacity: .72; }
-    button.wr-game-time-yellow { background: #FBBF24 !important; color: #111827 !important; border: 1px solid #FBBF24 !important; }
-    button.wr-game-time-selected { background: #FBBF24 !important; color: #111827 !important; border: 1px solid #FBBF24 !important; outline: none !important; }
+    button.wr-game-time-yellow { background: #FBBF24 !important; color: #292524 !important; border: 1px solid #D99A12 !important; transition: box-shadow .15s ease, transform .15s ease; }
+    button.wr-game-time-selected { background: #FBBF24 !important; color: #292524 !important; border: 1px solid #D99A12 !important; outline: none !important; box-shadow: inset 0 0 0 2px #fff7ed, 0 0 0 3px #292524, 0 4px 12px rgba(251,191,36,.22) !important; box-sizing: border-box !important; }
 
     .level-card {
       background: #111827;
@@ -177,8 +177,9 @@
   .wr-falling-word { position:absolute; top:0; z-index:4; animation:wr-word-fall 4.8s linear forwards; border:1px solid rgba(96,165,250,.38); background:linear-gradient(135deg,#1e293b,#111827); color:#f8fafc; border-radius:14px; padding:10px 14px; font-weight:800; font-size:15px; box-shadow:0 8px 24px rgba(0,0,0,.28); white-space:nowrap; }
   .wr-falling-word:active { transform:scale(.96); }
   .wr-falling-word.wr-caught-correct { background:linear-gradient(135deg,#16a34a,#15803d) !important; border:1px solid rgba(134,239,172,.95) !important; color:#fff !important; box-shadow:0 0 24px rgba(34,197,94,.55) !important; animation-play-state:paused !important; transform:scale(1.04); }
-  .wr-falling-word.wr-caught-wrong, .wr-falling-word.wr-word-missed { background:linear-gradient(135deg,#e11d48,#9f1239) !important; border:1px solid rgba(253,164,175,.95) !important; color:#fff !important; box-shadow:0 0 24px rgba(244,63,94,.55) !important; animation-play-state:paused !important; transform:scale(1.04); }
-  .wr-target-missed { color:#fb7185 !important; transition:color .12s ease; }
+  .wr-falling-word.wr-caught-wrong { background:linear-gradient(135deg,#e11d48,#9f1239) !important; border:1px solid rgba(253,164,175,.95) !important; color:#fff !important; box-shadow:0 0 24px rgba(244,63,94,.55) !important; animation-play-state:paused !important; transform:scale(1.04); }
+  .wr-falling-word.wr-word-missed { background:linear-gradient(135deg,#16a34a,#15803d) !important; border:1px solid rgba(134,239,172,.95) !important; color:#fff !important; box-shadow:0 0 24px rgba(34,197,94,.55) !important; animation-play-state:paused !important; transform:scale(1.04); }
+  .wr-target-missed { color:#86efac !important; transition:color .12s ease; }
   .wr-level-choice { background-color:#111827 !important; background-image:none !important; opacity:1 !important; }
   .wr-level-choice.wr-level-selected { background-color:#172235 !important; background-image:none !important; }
   .wr-game-field { position:relative; overflow:hidden; min-height:58vh; }
@@ -3294,6 +3295,7 @@
     const state = {
       ...loadState(),
       screen: 'home',
+      homeView: 'sections',
       activeCategory: 'words', // 'words' | 'tenses' | 'phrases' | 'articles' | 'prepositions'
       selectedPhraseSet: 'PH_DAILY',
       selectedArticleSet: 'ART_A_AN',
@@ -3741,7 +3743,15 @@
                 </div>
                 <button type="button" onclick="openWordCatchGame()" class="level-card w-full rounded-2xl px-4 py-[11px] text-left flex items-center justify-between gap-3">
                   <div class="flex items-center gap-3 min-w-0">
-                    <div class="w-11 h-11 rounded-xl bg-blue-500/15 border border-blue-400/20 flex items-center justify-center text-2xl leading-none shrink-0">🎯</div>
+                    <div class="w-11 h-11 rounded-xl bg-blue-500/15 border border-blue-400/20 flex items-center justify-center shrink-0">
+                      <svg width="34" height="34" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+                        <path d="M4 15.5C5.2 7.8 11.6 3 20 3s14.8 4.8 16 12.5H4Z" fill="#60A5FA" stroke="#BFDBFE" stroke-width="1.5" stroke-linejoin="round"/>
+                        <path d="M4 15.5 20 3l16 12.5M12 15.5 20 3l8 12.5M20 3v12.5" stroke="#DBEAFE" stroke-width="1.1" stroke-linecap="round"/>
+                        <path d="M4 15.5 16 25M36 15.5 24 25M20 15.5 20 25" stroke="#CBD5E1" stroke-width="1.2" stroke-linecap="round"/>
+                        <rect x="13.5" y="24" width="13" height="8" rx="2" fill="#1E293B" stroke="#93C5FD" stroke-width="1"/>
+                        <text x="20" y="29.8" text-anchor="middle" font-size="5.5" font-weight="800" fill="#FBBF24" letter-spacing=".4">ABC</text>
+                      </svg>
+                    </div>
                     <div class="min-w-0">
                       <div class="text-base font-extrabold text-white leading-tight">Лови слово</div>
                     </div>
@@ -3950,7 +3960,7 @@
         ? 'НАБОРЫ ПРЕДЛОГОВ'
         : (isArticlesTab
           ? 'НАБОРЫ АРТИКЛЕЙ'
-          : (isPhrasesTab ? 'НАБОРЫ ФРАЗ' : (isTensesTab ? 'ВЫБЕРИ ВРЕМЯ' : 'УРОВЕНЬ СЛОВ')));
+          : (isPhrasesTab ? 'НАБОРЫ ФРАЗ' : (isTensesTab ? 'ВЫБЕРИ ВРЕМЯ' : 'ВЫБЕРИ УРОВЕНЬ')));
 
       const countsHtml = activeCounts.map((cnt) => {
         const active = effectiveCount === cnt;
@@ -3994,7 +4004,7 @@
                 </button>
               </div>
               <div class="flex justify-center">
-                ${renderLogoHeader()}
+                ${(isTensesTab || state.activeCategory === 'words') ? '<div class="text-xs font-extrabold tracking-widest text-slate-300">ГРАММАТИКА</div>' : renderLogoHeader()}
               </div>
               <div class="flex justify-end">
                 <button
@@ -4057,7 +4067,7 @@
             <button
               type="button"
               onclick="startRound()"
-              class="w-full py-3.5 rounded-2xl btn-primary-gradient font-extrabold text-sm tracking-wide transition"
+              class="btn-primary-gradient w-full py-3.5 rounded-2xl font-extrabold text-sm tracking-wide transition"
             >
               ${startButtonText}
             </button>
@@ -4156,7 +4166,7 @@
             <button
               type="button"
               onclick="${isMistakesMode ? 'startMistakesRound()' : 'startRound()'}"
-              class="w-full py-3.5 rounded-2xl btn-primary-gradient font-extrabold text-sm tracking-wide transition"
+              class="btn-primary-gradient w-full py-3.5 rounded-2xl font-extrabold text-sm tracking-wide transition"
             >
               ${isMistakesMode && state.wrongWords.length === 0 ? 'НОВЫЙ РАУНД (A1)' : 'СЫГРАТЬ ЕЩЁ РАЗ'}
             </button>
@@ -4193,18 +4203,44 @@
           <div class="min-h-screen px-4 pt-[10px] pb-8 safe-bottom flex flex-col">
             <div class="flex items-center justify-between mb-8">
               <button onclick="exitWordCatchGame()" class="w-[35px] h-[35px] rounded-full bg-[#111827] hover:bg-[#172033] border border-slate-800 inline-flex items-center justify-center text-slate-300 leading-none font-extrabold transition"><span style="width: 100%; height: 100%; box-sizing: border-box; font-size: 26px; line-height: 1; display: flex; align-items: center; justify-content: center; transform: translateY(-3px);">←</span></button>
-              <div class="text-xs font-extrabold tracking-widest text-slate-400">ИГРОВОЕ ЗАДАНИЕ</div>
+              <div class="text-xs font-extrabold tracking-widest text-slate-400">ИГРОВЫЕ ЗАДАНИЯ</div>
               <button type="button" onclick="openFriendsModal()" class="inline-flex items-center justify-center gap-1.5 px-2.5 py-1 rounded-full bg-[#111827] hover:bg-[#172033] border border-slate-800 text-slate-200 text-[11px] font-extrabold" aria-label="Список приглашённых друзей">
                 <svg viewBox="0 0 24 24" class="w-3.5 h-3.5 text-[#cbd5e1] shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
                 <span class="text-[#e5e7eb]">${state.invitedFriends}</span>
               </button>
             </div>
             <div class="text-center mt-5 relative -top-[30px]">
-              <div class="text-5xl mb-4">🎯</div>
-              <h1 class="text-2xl font-extrabold text-white relative -top-[10px]">Лови правильное слово</h1>
+              <div class="relative mx-auto mb-4" style="width:300px;height:66px;max-width:100%;" aria-hidden="true">
+<svg width="22" height="22" viewBox="0 0 40 40" fill="none" aria-hidden="true" class="absolute opacity-90" style="left:2%;top:2px;transform:rotate(-18deg);">
+<path d="M4 15.5C5.2 7.8 11.6 3 20 3s14.8 4.8 16 12.5H4Z" fill="#64748B" stroke="#94A3B8" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M4 15.5 20 3l16 12.5M12 15.5 20 3l8 12.5M20 3v12.5" stroke="#E2E8F0" stroke-width="1.1" stroke-linecap="round"/>
+<path d="M4 15.5 16 25M36 15.5 24 25M20 15.5 20 25" stroke="#94A3B8" stroke-width="1.2" stroke-linecap="round"/>
+<rect x="13.5" y="24" width="13" height="8" rx="2" fill="#334155" stroke="#94A3B8" stroke-width="1"/><text x="20" y="29.8" text-anchor="middle" font-size="5.5" font-weight="800" fill="#F1F5F9" letter-spacing=".4">ABC</text></svg><svg width="22" height="22" viewBox="0 0 40 40" fill="none" aria-hidden="true" class="absolute opacity-90" style="left:19%;top:31px;transform:rotate(12deg);">
+<path d="M4 15.5C5.2 7.8 11.6 3 20 3s14.8 4.8 16 12.5H4Z" fill="#64748B" stroke="#94A3B8" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M4 15.5 20 3l16 12.5M12 15.5 20 3l8 12.5M20 3v12.5" stroke="#E2E8F0" stroke-width="1.1" stroke-linecap="round"/>
+<path d="M4 15.5 16 25M36 15.5 24 25M20 15.5 20 25" stroke="#94A3B8" stroke-width="1.2" stroke-linecap="round"/>
+<rect x="13.5" y="24" width="13" height="8" rx="2" fill="#334155" stroke="#94A3B8" stroke-width="1"/><text x="20" y="29.8" text-anchor="middle" font-size="5.5" font-weight="800" fill="#F1F5F9" letter-spacing=".4">ABC</text></svg><svg width="22" height="22" viewBox="0 0 40 40" fill="none" aria-hidden="true" class="absolute opacity-90" style="left:27%;top:0px;transform:rotate(22deg);">
+<path d="M4 15.5C5.2 7.8 11.6 3 20 3s14.8 4.8 16 12.5H4Z" fill="#64748B" stroke="#94A3B8" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M4 15.5 20 3l16 12.5M12 15.5 20 3l8 12.5M20 3v12.5" stroke="#E2E8F0" stroke-width="1.1" stroke-linecap="round"/>
+<path d="M4 15.5 16 25M36 15.5 24 25M20 15.5 20 25" stroke="#94A3B8" stroke-width="1.2" stroke-linecap="round"/>
+<rect x="13.5" y="24" width="13" height="8" rx="2" fill="#334155" stroke="#94A3B8" stroke-width="1"/><text x="20" y="29.8" text-anchor="middle" font-size="5.5" font-weight="800" fill="#F1F5F9" letter-spacing=".4">ABC</text></svg><svg width="22" height="22" viewBox="0 0 40 40" fill="none" aria-hidden="true" class="absolute opacity-90" style="left:67%;top:29px;transform:rotate(-12deg);">
+<path d="M4 15.5C5.2 7.8 11.6 3 20 3s14.8 4.8 16 12.5H4Z" fill="#64748B" stroke="#94A3B8" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M4 15.5 20 3l16 12.5M12 15.5 20 3l8 12.5M20 3v12.5" stroke="#E2E8F0" stroke-width="1.1" stroke-linecap="round"/>
+<path d="M4 15.5 16 25M36 15.5 24 25M20 15.5 20 25" stroke="#94A3B8" stroke-width="1.2" stroke-linecap="round"/>
+<rect x="13.5" y="24" width="13" height="8" rx="2" fill="#334155" stroke="#94A3B8" stroke-width="1"/><text x="20" y="29.8" text-anchor="middle" font-size="5.5" font-weight="800" fill="#F1F5F9" letter-spacing=".4">ABC</text></svg><svg width="22" height="22" viewBox="0 0 40 40" fill="none" aria-hidden="true" class="absolute opacity-90" style="left:76%;top:1px;transform:rotate(15deg);">
+<path d="M4 15.5C5.2 7.8 11.6 3 20 3s14.8 4.8 16 12.5H4Z" fill="#64748B" stroke="#94A3B8" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M4 15.5 20 3l16 12.5M12 15.5 20 3l8 12.5M20 3v12.5" stroke="#E2E8F0" stroke-width="1.1" stroke-linecap="round"/>
+<path d="M4 15.5 16 25M36 15.5 24 25M20 15.5 20 25" stroke="#94A3B8" stroke-width="1.2" stroke-linecap="round"/>
+<rect x="13.5" y="24" width="13" height="8" rx="2" fill="#334155" stroke="#94A3B8" stroke-width="1"/><text x="20" y="29.8" text-anchor="middle" font-size="5.5" font-weight="800" fill="#F1F5F9" letter-spacing=".4">ABC</text></svg><svg width="22" height="22" viewBox="0 0 40 40" fill="none" aria-hidden="true" class="absolute opacity-90" style="left:94%;top:25px;transform:rotate(-20deg);">
+<path d="M4 15.5C5.2 7.8 11.6 3 20 3s14.8 4.8 16 12.5H4Z" fill="#64748B" stroke="#94A3B8" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M4 15.5 20 3l16 12.5M12 15.5 20 3l8 12.5M20 3v12.5" stroke="#E2E8F0" stroke-width="1.1" stroke-linecap="round"/>
+<path d="M4 15.5 16 25M36 15.5 24 25M20 15.5 20 25" stroke="#94A3B8" stroke-width="1.2" stroke-linecap="round"/>
+<rect x="13.5" y="24" width="13" height="8" rx="2" fill="#334155" stroke="#94A3B8" stroke-width="1"/><text x="20" y="29.8" text-anchor="middle" font-size="5.5" font-weight="800" fill="#F1F5F9" letter-spacing=".4">ABC</text></svg><div class="absolute inset-0 flex items-center justify-center text-5xl leading-none">🎯</div>
+</div>
+<h1 class="text-2xl font-extrabold text-white relative -top-[10px]">Лови правильное слово</h1>
             </div>
             <div class="mt-0 relative -top-[20px]">
-              <div class="text-xs font-extrabold tracking-widest text-slate-400 mb-3">УРОВЕНЬ СЛОВ</div>
+              <div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 mb-2">УРОВЕНЬ СЛОВ</div>
               <div class="grid grid-cols-2 gap-2">
                 ${levels.map(l => {
                   const unlocked = isLevelUnlocked(l);
@@ -4234,9 +4270,9 @@
               </div>
             </div>
             <div class="mt-0 mb-3">
-              <div class="text-xs font-extrabold tracking-widest text-slate-400 mb-3">ВРЕМЯ ИГРЫ</div>
+              <div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 mb-2">ВРЕМЯ</div>
               <div class="grid grid-cols-3 gap-2">
-                ${[30,60,90].map(seconds => `<button type="button" onclick="setWordCatchDuration(${seconds})" class="rounded-xl py-3 font-extrabold wr-game-time-yellow ${state.gameDuration===seconds ? 'wr-game-time-selected' : ''}">${seconds} сек.</button>`).join('')}
+                ${[30,60,90].map(seconds => `<button type="button" onclick="setWordCatchDuration(${seconds})" class="rounded-xl py-3 font-extrabold inline-flex items-center justify-center gap-1.5 wr-game-time-yellow ${state.gameDuration===seconds ? 'wr-game-time-selected' : ''}"><span>${seconds} сек.</span></button>`).join('')}
               </div>
             </div>
             <div class="mb-4 rounded-2xl border border-slate-800 bg-[#111827] p-4 text-sm text-slate-300 space-y-2">
@@ -4252,39 +4288,42 @@
           <div class="min-h-screen flex flex-col px-4 pt-4 pb-4 safe-bottom">
             <div class="flex items-center justify-between">
               <button onclick="exitWordCatchGame()" class="w-[35px] h-[35px] rounded-full bg-[#111827] hover:bg-[#172033] border border-slate-800 inline-flex items-center justify-center text-slate-300 leading-none font-extrabold transition"><span style="width: 100%; height: 100%; box-sizing: border-box; font-size: 26px; line-height: 1; display: flex; align-items: center; justify-content: center; transform: translateY(-3px);">←</span></button>
-              <div class="text-xs font-extrabold tracking-widest text-slate-400">ЛОВИ СЛОВО</div>
-              <div class="text-sm font-extrabold text-amber-300"><span id="wr-game-time">${state.gameDuration || 30}</span> сек.</div>
+              
             </div>
-            <div class="grid grid-cols-2 gap-3 mt-5">
-              <div class="rounded-xl bg-[#111827] border border-slate-800 p-3"><div class="text-[10px] uppercase text-slate-500 font-bold">Очки</div><div id="wr-game-score" class="text-2xl font-black text-white">0</div></div>
-              <div class="rounded-xl bg-[#111827] border border-slate-800 p-3"><div class="text-[10px] uppercase text-slate-500 font-bold">Перевод слова</div><div id="wr-game-target" class="text-xl font-black text-white truncate">—</div></div>
+            <div class="mt-4 mb-2 rounded-2xl bg-[#111827] border border-slate-800 px-4 py-3 text-center shadow-lg">
+              <div id="wr-game-target" class="text-xl font-black text-white leading-tight">—</div>
             </div>
-            <div id="wr-game-field" class="wr-game-field flex-1 mt-4 rounded-2xl border border-slate-800/80 bg-[#0b111d]">
+            <div id="wr-game-field" class="wr-game-field flex-1 mt-2 rounded-2xl border border-slate-800/80 bg-[#0b111d]">
+              <div class="absolute top-3 left-3 z-10 text-xs font-extrabold text-slate-200">Очки: <span id="wr-game-score" class="text-white">0</span></div>
+              <div class="absolute top-3 right-3 z-10 text-sm font-extrabold text-amber-300" id="wr-game-timer-wrap"><span id="wr-game-time">${state.gameDuration || 30}</span> сек.</div>
             </div>
-            <div class="text-center text-xs text-slate-500 mt-3">За правильный ответ +10 · за ошибку −3</div>
           </div>`;
       }
       return `
-        <div class="min-h-screen px-5 py-10 flex flex-col items-center justify-center text-center">
-          <div class="text-6xl mb-4">🏆</div><div class="text-2xl font-black text-white">Время вышло!</div>
-          <div class="text-slate-400 mt-2">Твой результат</div><div class="text-5xl font-black text-blue-300 mt-2">${state.gameScore}</div>
-          <div class="text-sm text-slate-400 mt-1">очков</div>
-          <div class="text-sm text-amber-300 mt-3">Личный рекорд: ${state.gameBestScore}</div>
-          <div class="text-xs text-slate-500 mt-1">${state.gameScore >= state.gameBestScore && state.gameScore > 0 ? 'Новый рекорд!' : 'Попробуй улучшить результат в следующем раунде.'}</div>
-          <button
-            type="button"
-            onclick="openWordCatchGame()"
-            class="wr-game-yellow w-full py-3.5 rounded-2xl font-extrabold text-sm tracking-wide transition mt-8"
-          >
-            СЫГРАТЬ ЕЩЁ РАЗ
-          </button>
-          <button
-            type="button"
-            onclick="exitWordCatchGame()"
-            class="w-full py-3 rounded-2xl bg-[#111827] hover:bg-[#172033] border border-slate-800 text-sm font-bold text-slate-200 transition mt-3"
-          >
-            В МЕНЮ
-          </button>
+        <div class="min-h-screen px-5 py-4 flex flex-col">
+          <div class="flex items-center justify-start">
+            <button onclick="openWordCatchGame()" class="w-[35px] h-[35px] rounded-full bg-[#111827] hover:bg-[#172033] border border-slate-800 inline-flex items-center justify-center text-slate-300 leading-none font-extrabold transition" aria-label="Назад к настройкам игры"><span style="width: 100%; height: 100%; box-sizing: border-box; font-size: 26px; line-height: 1; display: flex; align-items: center; justify-content: center; transform: translateY(-3px);">←</span></button>
+          </div>
+          <div class="flex-1 flex flex-col items-center justify-center text-center">
+            <div class="text-6xl mb-4">🏆</div><div class="text-2xl font-black text-white">Время вышло!</div>
+            <div class="text-slate-400 mt-2">Твой результат</div><div class="text-5xl font-black text-blue-300 mt-2">${state.gameScore}</div>
+            <div class="text-sm text-slate-400 mt-1">очков</div>
+            <div class="text-sm text-amber-300 mt-3">Личный рекорд: ${state.gameBestScore}</div>
+            <button
+              type="button"
+              onclick="startWordCatchGame()"
+              class="wr-game-yellow w-full py-3.5 rounded-2xl font-extrabold text-sm tracking-wide transition mt-8"
+            >
+              СЫГРАТЬ ЕЩЁ РАЗ
+            </button>
+            <button
+              type="button"
+              onclick="exitWordCatchGame()"
+              class="w-full py-3 rounded-2xl bg-[#111827] hover:bg-[#172033] border border-slate-800 text-sm font-bold text-slate-200 transition mt-3"
+            >
+              В МЕНЮ
+            </button>
+          </div>
         </div>`;
     }
 
@@ -4307,11 +4346,17 @@
       render();
       updateWordCatchHud();
       spawnWordCatchWord();
-      state.gameSpawner = setInterval(spawnWordCatchWord, 850);
+      spawnWordCatchWord();
+      state.gameSpawner = setInterval(() => { spawnWordCatchWord(); spawnWordCatchWord(); }, 850);
       state.gameTimer = setInterval(() => {
         state.gameSeconds--;
         const timer = document.getElementById('wr-game-time');
+        const timerWrap = document.getElementById('wr-game-timer-wrap');
         if (timer) timer.textContent = String(state.gameSeconds);
+        if (timerWrap) {
+          timerWrap.classList.toggle('text-rose-500', state.gameSeconds <= 10);
+          timerWrap.classList.toggle('text-amber-300', state.gameSeconds > 10);
+        }
         if (state.gameSeconds <= 0) finishWordCatchGame();
       }, 1000);
     }
@@ -4354,8 +4399,49 @@
       node.type = 'button';
       node.className = 'wr-falling-word';
       node.textContent = item.en;
-      const maxLeft = Math.max(8, field.clientWidth - 150);
-      node.style.left = `${8 + Math.random() * maxLeft}px`;
+      // Подбираем свободную горизонтальную позицию: активные слова не должны
+      // пересекаться даже тогда, когда находятся на разной высоте.
+      node.style.visibility = 'hidden';
+      node.style.left = '0px';
+      field.appendChild(node);
+      const wordWidth = node.getBoundingClientRect().width;
+      const fieldWidth = field.clientWidth;
+      const maxLeft = Math.max(0, fieldWidth - wordWidth - 8);
+      const fieldRect = field.getBoundingClientRect();
+      const wordHeight = node.getBoundingClientRect().height;
+      const occupied = Array.from(field.querySelectorAll('.wr-falling-word:not(:disabled)'))
+        .filter(other => other !== node && other.isConnected)
+        .map(other => {
+          const r = other.getBoundingClientRect();
+          return {
+            left: r.left - fieldRect.left,
+            right: r.right - fieldRect.left,
+            top: r.top - fieldRect.top,
+            bottom: r.bottom - fieldRect.top
+          };
+        });
+      const candidates = [];
+      for (let x = 8; x <= maxLeft; x += 8) {
+        // Запрещаем пересечение именно рядом стоящих по высоте слов;
+        // слова на разных уровнях могут использовать одну колонку.
+        const overlaps = occupied.some(r =>
+          x < r.right + 14 && x + wordWidth + 14 > r.left &&
+          -wordHeight < r.bottom + 18 && wordHeight + 18 > r.top
+        );
+        if (!overlaps) candidates.push(x);
+      }
+      if (!candidates.length) {
+        node.remove();
+        // Не теряем появление слова: повторяем попытку, когда падающие слова
+        // немного сместятся вниз и освободят место.
+        setTimeout(() => {
+          if (state.gamePhase === 'playing') spawnWordCatchWord();
+        }, 180);
+        return;
+      }
+      const chosenLeft = candidates[Math.floor(Math.random() * candidates.length)];
+      node.style.left = `${chosenLeft}px`;
+      node.style.visibility = '';
       node.style.animationDuration = `${3.8 + Math.random() * 1.5}s`;
 
       node.onclick = () => {
@@ -4395,8 +4481,7 @@
           if (targetLabel) targetLabel.classList.add('wr-target-missed');
           state.gameScore = Math.max(0, state.gameScore - 3);
           updateWordCatchHud();
-          // На мгновение подсвечиваем пропущенный русский перевод красным, затем переключаем цель.
-          if (targetLabel) targetLabel.classList.add('wr-target-missed');
+          // На мгновение подсвечиваем пропущенное правильное слово и перевод зелёным, затем переключаем цель.
           setTimeout(() => {
             advanceWordCatchTarget();
             updateWordCatchHud();
@@ -4407,7 +4492,6 @@
         requestAnimationFrame(watchWordBoundary);
       };
 
-      field.appendChild(node);
       requestAnimationFrame(watchWordBoundary);
 
       node.addEventListener('animationend', () => {

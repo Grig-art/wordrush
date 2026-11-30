@@ -186,6 +186,9 @@
   .wr-level-choice { background-color:#111827 !important; background-image:none !important; opacity:1 !important; }
   .wr-level-choice.wr-level-selected { background-color:#172235 !important; background-image:none !important; }
   .wr-game-field { position:relative; overflow:hidden; min-height:58vh; }
+  @media (max-width: 640px) {
+    .wr-result-content { transform: translateY(-30px); }
+  }
 </style>
 </head>
 <body class="grid-bg min-h-screen text-slate-100 flex flex-col">
@@ -4359,7 +4362,7 @@
           <div class="flex items-center justify-start">
             <button onclick="openWordCatchGame()" class="w-[35px] h-[35px] rounded-full bg-[#111827] hover:bg-[#172033] border border-slate-800 inline-flex items-center justify-center text-slate-300 leading-none font-extrabold transition" aria-label="Назад к настройкам игры"><span style="width: 100%; height: 100%; box-sizing: border-box; font-size: 26px; line-height: 1; display: flex; align-items: center; justify-content: center; transform: translateY(-3px);">←</span></button>
           </div>
-          <div class="flex-1 flex flex-col items-center justify-center text-center w-full max-w-sm mx-auto relative top-[10px]">
+          <div class="wr-result-content flex-1 flex flex-col items-center justify-center text-center w-full max-w-sm mx-auto relative top-[10px]">
             <div class="text-xl font-black text-white leading-snug px-2">${resultMessage}</div>
             <div class="mt-6 flex flex-col items-center">
               <div class="relative w-[230px] h-[230px] flex items-center justify-center">

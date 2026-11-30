@@ -4251,9 +4251,10 @@
 <path d="M4 15.5C5.2 7.8 11.6 3 20 3s14.8 4.8 16 12.5H4Z" fill="#64748B" stroke="#94A3B8" stroke-width="1.5" stroke-linejoin="round"/>
 <path d="M4 15.5 20 3l16 12.5M12 15.5 20 3l8 12.5M20 3v12.5" stroke="#E2E8F0" stroke-width="1.1" stroke-linecap="round"/>
 <path d="M4 15.5 16 25M36 15.5 24 25M20 15.5 20 25" stroke="#94A3B8" stroke-width="1.2" stroke-linecap="round"/>
-<rect x="13.5" y="24" width="13" height="8" rx="2" fill="#334155" stroke="#94A3B8" stroke-width="1"/><text x="20" y="29.8" text-anchor="middle" font-size="5.5" font-weight="800" fill="#F1F5F9" letter-spacing=".4">ABC</text></svg><div class="absolute inset-0 flex items-center justify-center leading-none" style="font-size:53px;">🎯</div>
+<rect x="13.5" y="24" width="13" height="8" rx="2" fill="#334155" stroke="#94A3B8" stroke-width="1"/><text x="20" y="29.8" text-anchor="middle" font-size="5.5" font-weight="800" fill="#F1F5F9" letter-spacing=".4">ABC</text></svg><div class="absolute inset-0 flex items-center justify-center leading-none" style="font-size:63px;">🎯</div>
 </div>
 <h1 class="text-2xl font-extrabold text-white relative -top-[17px]">Лови правильное слово</h1>
+<div class="text-xs text-slate-400 relative -top-[14px]">Игра тренирует память и скорость реакции 🧠</div>
             </div>
             <div class="mt-0 relative -top-[27px]">
               <div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 mb-2">УРОВЕНЬ СЛОВ</div>
@@ -4291,13 +4292,12 @@
                 ${[30,60,90].map(seconds => `<button type="button" onclick="setWordCatchDuration(${seconds})" class="rounded-xl py-3 font-extrabold inline-flex items-center justify-center gap-1.5 wr-game-time-yellow ${state.gameDuration===seconds ? 'wr-game-time-selected' : ''}"><span>${seconds} сек.</span></button>`).join('')}
               </div>
             </div>
-            <div class="mb-4 relative -top-[15px] rounded-2xl border border-slate-800 bg-[#111827] p-4 text-sm text-slate-300 space-y-2">
+            <button onclick="startWordCatchGame()" class="wr-game-yellow wr-game-start-glow relative -top-[10px] mt-auto w-full rounded-2xl font-extrabold py-4 text-base">Начать игру</button>
+            <div class="mb-4 mt-3 relative -top-[10px] rounded-2xl border border-slate-800 bg-[#111827] p-4 text-sm text-slate-300 space-y-2">
               <div class="flex justify-between"><span>Правильное слово</span><b class="text-emerald-300">+10 очков</b></div>
               <div class="flex justify-between"><span>Неправильное слово или пропуск</span><b class="text-rose-300">−3 очка</b></div>
               <div class="text-xs text-slate-400 pt-1">Очки показывают результат раунда, а лучший результат сохраняется как личный рекорд.</div>
-              <div class="text-xs text-slate-400 mt-[5px]">Игра тренирует память и скорость реакции 🧠</div>
             </div>
-            <button onclick="startWordCatchGame()" class="wr-game-yellow wr-game-start-glow relative -top-[10px] mt-auto w-full rounded-2xl font-extrabold py-4 text-base">Начать игру</button>
           </div>`;
       }
       if (state.gamePhase === 'playing') {

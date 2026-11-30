@@ -4321,12 +4321,12 @@
       const scoreProgress = Math.round(scoreRatio * 100);
       const scoreTone = scoreRatio >= 1 ? { ring: '#22C55E', glow: 'rgba(34,197,94,.20)' } : scoreRatio >= .5 ? { ring: '#FBBF24', glow: 'rgba(251,191,36,.18)' } : { ring: '#38BDF8', glow: 'rgba(56,189,248,.16)' };
       let resultMessage;
-      if (state.gameScore <= 0) resultMessage = 'Начни набирать очки!';
-      else if (previousBest <= 0) resultMessage = 'Первый результат есть! Теперь попробуй побить его.';
-      else if (state.gameScore > previousBest) resultMessage = 'Новый личный рекорд! Отличный результат!';
-      else if (scoreRatio >= .8) resultMessage = 'Совсем немного не хватило до рекорда!';
-      else if (scoreRatio >= .5) resultMessage = 'Ты набрал больше половины своего рекорда!';
-      else if (scoreRatio > 0) resultMessage = 'В этот раз меньше рекорда. Попробуй ещё раз!';
+      if (state.gameScore <= 0) resultMessage = 'Первый раунд всегда разминка.';
+      else if (state.gameScore <= 5) resultMessage = 'Неплохое начало.';
+      else if (state.gameScore <= 10) resultMessage = 'Ты в ритме, не останавливайся';
+      else if (state.gameScore < 60) resultMessage = 'Отличный результат!';
+      else if (state.gameScore < 90) resultMessage = 'Мощно!';
+      else resultMessage = 'Мало кто доходит до такого.';
       return `
         <div class="min-h-screen px-5 py-4 flex flex-col">
           <div class="flex items-center justify-start">

@@ -3181,7 +3181,7 @@
       if (allowed.includes(numeric)) return numeric;
       const maxAllowed = allowed[allowed.length - 1];
       if (numeric > maxAllowed) return maxAllowed;
-      return allowed[1] || allowed[0];
+      return allowed[0];
     }
 
     const STORAGE_KEY = 'word_rush_state_v1';
@@ -3241,7 +3241,7 @@
             })),
             selectedLevel: parsed.selectedLevel || 'A1',
             selectedTense: TENSES.some(t => t.id === parsed.selectedTense) ? parsed.selectedTense : 'PS',
-            questionCount: WORD_QUESTION_COUNTS.includes(Number(parsed.questionCount)) ? Number(parsed.questionCount) : 10,
+            questionCount: WORD_QUESTION_COUNTS.includes(Number(parsed.questionCount)) ? Number(parsed.questionCount) : WORD_QUESTION_COUNTS[0],
             refCode: parsed.refCode || generateRefCode(),
             lastRoundWordsByLevel: parsed.lastRoundWordsByLevel && typeof parsed.lastRoundWordsByLevel === 'object'
               ? parsed.lastRoundWordsByLevel
@@ -3260,7 +3260,7 @@
         invitedFriendsList: [],
         selectedLevel: 'A1',
         selectedTense: 'PS',
-        questionCount: 10,
+        questionCount: WORD_QUESTION_COUNTS[0],
         refCode: generateRefCode(),
         lastRoundWordsByLevel: {},
         seenWordsByLevel: {},
@@ -4293,10 +4293,10 @@
               <button onclick="exitWordCatchGame()" class="w-[35px] h-[35px] rounded-full bg-[#111827] hover:bg-[#172033] border border-slate-800 inline-flex items-center justify-center text-slate-300 leading-none font-extrabold transition"><span style="width: 100%; height: 100%; box-sizing: border-box; font-size: 26px; line-height: 1; display: flex; align-items: center; justify-content: center; transform: translateY(-3px);">←</span></button>
               
             </div>
-            <div class="mt-4 mb-2 rounded-2xl bg-[#111827] border border-slate-800 px-4 py-3 text-center shadow-lg">
-              <div id="wr-game-target" class="text-xl font-black text-white leading-tight">—</div>
+            <div class="mt-4 mb-0 rounded-2xl bg-[#111827] border border-slate-800 px-4 py-3 shadow-lg flex items-center justify-center text-center">
+              <div id="wr-game-target" class="w-full text-center text-[26px] font-black text-white leading-tight">—</div>
             </div>
-            <div id="wr-game-field" class="wr-game-field flex-1 mt-2 rounded-2xl border border-slate-800/80 bg-[#0b111d]">
+            <div id="wr-game-field" class="wr-game-field flex-1 mt-[5px] rounded-2xl border border-slate-800/80 bg-[#0b111d]">
               <div class="absolute top-3 left-3 z-10 text-xs font-extrabold text-slate-200">Очки: <span id="wr-game-score" class="text-white">0</span></div>
               <div class="absolute top-3 right-3 z-10 text-sm font-extrabold text-amber-300" id="wr-game-timer-wrap"><span id="wr-game-time">${state.gameDuration || 30}</span> сек.</div>
             </div>
@@ -5249,7 +5249,7 @@
       state.invitedFriendsList = [];
       state.selectedLevel = 'A1';
       state.selectedTense = 'PS';
-      state.questionCount = 10;
+      state.questionCount = WORD_QUESTION_COUNTS[0];
       state.refCode = generateRefCode();
       state.lastRoundWordsByLevel = {};
       state.seenWordsByLevel = {};

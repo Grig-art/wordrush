@@ -187,9 +187,6 @@
   .wr-level-choice { background-color:#111827 !important; background-image:none !important; opacity:1 !important; }
   .wr-level-choice.wr-level-selected { background-color:#172235 !important; background-image:none !important; }
   .wr-game-field { position:relative; overflow:hidden; min-height:58vh; }
-  @media (max-width: 640px) {
-    .wr-result-content { transform: translateY(-35px); }
-  }
 </style>
 </head>
 <body class="grid-bg min-h-screen text-slate-100 flex flex-col">
@@ -3329,7 +3326,14 @@
       gameTarget: null,
       gamePool: [],
       gameCorrectSpawned: false,
-      gamePhase: 'setup'
+      gamePhase: 'setup',
+      pictureQuestionCount: 10,
+      pictureCategory: 'Разное',
+      pictureQuestions: [],
+      pictureIndex: 0,
+      pictureAnswered: false,
+      pictureAdvanceTimer: null,
+      pictureCorrectCount: 0
     };
 
     function findWordInBank(en, preferredLevel) {
@@ -3644,6 +3648,12 @@
           root.innerHTML = renderResult();
         } else if (state.screen === 'game') {
           root.innerHTML = renderWordCatchGame();
+        } else if (state.screen === 'pictureSetup') {
+          root.innerHTML = renderPictureGameSetup();
+        } else if (state.screen === 'pictureGame') {
+          root.innerHTML = renderPictureGame();
+        } else if (state.screen === 'pictureResult') {
+          root.innerHTML = renderPictureGameResult();
         }
       } catch (err) {
         root.innerHTML = `<div class="p-4 text-sm text-rose-300">Ошибка отрисовки: ${err.message}</div>`;
@@ -3762,6 +3772,15 @@
                     </div>
                     <div class="min-w-0">
                       <div class="text-base font-extrabold text-white leading-tight">Лови слово</div>
+                    </div>
+                  </div>
+                  <span class="text-slate-400 text-base font-extrabold">→</span>
+                </button>
+                <button type="button" onclick="openPictureGameSetup()" class="level-card w-full rounded-2xl px-4 py-[11px] text-left flex items-center justify-between gap-3">
+                  <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-11 h-11 rounded-xl bg-blue-500/15 border border-blue-400/20 flex items-center justify-center shrink-0 text-2xl">🖼️</div>
+                    <div class="min-w-0">
+                      <div class="text-base font-extrabold text-white leading-tight">Угадай по картинке</div>
                     </div>
                   </div>
                   <span class="text-slate-400 text-base font-extrabold">→</span>
@@ -4202,6 +4221,144 @@
       `;
     }
 
+    function openPictureGameSetup() {
+      state.pictureQuestionCount = 10;
+      state.screen = 'pictureSetup';
+      render();
+    }
+
+    function setPictureQuestionCount(count) {
+      state.pictureQuestionCount = count;
+      render();
+    }
+
+    function setPictureCategory(category) {
+      state.pictureCategory = category;
+      render();
+    }
+
+    function exitPictureGameSetup() {
+      state.screen = 'home';
+      state.homeView = 'sections';
+      render();
+    }
+
+    function renderPictureGameSetup() {
+      const counts = [10, 20, 30, 50];
+      const categories = ['Разное', 'Животные', 'Еда и напитки', 'Дом и мебель', 'Транспорт', 'Одежда и аксессуары', 'Природа', 'Предметы и инструменты', 'Места и здания', 'Люди и профессии'];
+      const categoryEmojis = { 'Разное': '🧩', 'Животные': '🐾', 'Еда и напитки': '🍎', 'Дом и мебель': '🛋️', 'Транспорт': '🚗', 'Одежда и аксессуары': '👕', 'Природа': '🌿', 'Предметы и инструменты': '🛠️', 'Места и здания': '🏙️', 'Люди и профессии': '👩‍⚕️' };
+      return `
+        <div class="min-h-screen px-4 pt-[10px] pb-8 safe-bottom flex flex-col">
+          <div class="relative flex items-center justify-between mb-5">
+            <div class="flex justify-start"><button onclick="exitPictureGameSetup()" class="w-[35px] h-[35px] rounded-full bg-[#111827] hover:bg-[#172033] border border-slate-800 inline-flex items-center justify-center text-slate-300 leading-none font-extrabold transition"><span style="width:100%;height:100%;box-sizing:border-box;font-size:26px;line-height:1;display:flex;align-items:center;justify-content:center;transform:translateY(-3px);">←</span></button></div>
+            <div class="absolute left-1/2 -translate-x-1/2 whitespace-nowrap text-xs font-extrabold tracking-widest text-slate-300 text-center">ИГРОВЫЕ ЗАДАНИЯ</div>
+            <div class="w-[35px]"></div>
+          </div>
+
+          <div class="flex-1 flex flex-col">
+            <div style="position:relative;width:150px;height:150px;margin:8px auto 0">
+              <div style="position:absolute;inset:0;border-radius:32px;background:rgba(167,139,250,.18);border:1px solid rgba(255,255,255,.1);transform:rotate(-8deg)"></div>
+              <div style="position:absolute;inset:0;border-radius:32px;background:rgba(96,165,250,.18);border:1px solid rgba(255,255,255,.1);transform:rotate(6deg)"></div>
+              <div style="position:absolute;inset:0;border-radius:32px;background:linear-gradient(145deg,rgba(255,255,255,.14),rgba(255,255,255,.05));border:1px solid rgba(255,255,255,.2);box-shadow:0 0 60px rgba(124,196,255,.25);display:flex;align-items:center;justify-content:center">
+                <svg width="70" height="70" viewBox="0 0 24 24" fill="none" stroke="#bfdbfe" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Место для картинки"><rect x="3" y="4" width="18" height="16" rx="3"></rect><circle cx="9" cy="10" r="1.8"></circle><path d="M3 17l5-5 4 4 3-3 6 6"></path></svg>
+              </div>
+            </div>
+            <h1 class="text-2xl font-extrabold text-white text-center leading-tight">Угадай слово по картинке</h1>
+            <div class="mt-2 text-sm text-slate-400 text-center leading-relaxed">Запоминай английские слова через изображения и тренируй зрительную память.</div>
+
+            <div class="mt-7">
+              <div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 mb-3">Выбери набор</div>
+              <div class="grid grid-cols-2 gap-2">
+                ${categories.map(category => `
+                  <button type="button" onclick="setPictureCategory('${category}')" class="w-full min-w-0 rounded-xl px-3 py-3 text-sm font-bold border transition inline-flex items-center justify-start text-left gap-2 ${state.pictureCategory === category ? 'bg-[#FBBF24] text-[#292524] border-transparent shadow-[0_0_0_2px_rgba(251,191,36,.25)]' : 'bg-[#111827] text-slate-300 border-slate-800'}"><span class="shrink-0 text-base leading-none">${categoryEmojis[category]}</span><span class="min-w-0">${category}</span></button>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="w-full mt-5">
+              <div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 mb-3">Количество вопросов</div>
+              <div class="grid grid-cols-4 gap-2">
+                ${counts.map(count => `
+                  <button type="button" onclick="setPictureQuestionCount(${count})" class="rounded-xl py-3 font-extrabold inline-flex items-center justify-center gap-1.5 wr-game-time-yellow ${state.pictureQuestionCount === count ? 'wr-game-time-selected' : ''}">${count}</button>
+                `).join('')}
+              </div>
+            </div>
+            <div class="mt-auto w-full pt-8">
+              <button type="button" onclick="startPictureGame()" class="wr-game-yellow wr-game-start-glow relative -top-[10px] mt-auto w-full rounded-2xl font-extrabold py-4 text-base">Начать игру</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+
+
+    // Локальный набор картинок для игры. Очки не начисляются.
+    const PICTURE_WORDS = [
+      ['Apple','Яблоко','🍎','Еда и напитки'],['Banana','Банан','🍌','Еда и напитки'],['Bread','Хлеб','🍞','Еда и напитки'],['Cheese','Сыр','🧀','Еда и напитки'],['Carrot','Морковь','🥕','Еда и напитки'],
+      ['Dog','Собака','🐶','Животные'],['Cat','Кошка','🐱','Животные'],['Elephant','Слон','🐘','Животные'],['Rabbit','Кролик','🐰','Животные'],['Butterfly','Бабочка','🦋','Животные'],
+      ['Chair','Стул','🪑','Дом и мебель'],['Sofa','Диван','🛋️','Дом и мебель'],['Bed','Кровать','🛏️','Дом и мебель'],['Lamp','Лампа','💡','Дом и мебель'],['Clock','Часы','🕰️','Дом и мебель'],
+      ['Car','Машина','🚗','Транспорт'],['Bicycle','Велосипед','🚲','Транспорт'],['Bus','Автобус','🚌','Транспорт'],['Train','Поезд','🚆','Транспорт'],['Airplane','Самолёт','✈️','Транспорт'],
+      ['Hat','Шляпа','👒','Одежда и аксессуары'],['T-shirt','Футболка','👕','Одежда и аксессуары'],['Shoes','Обувь','👟','Одежда и аксессуары'],['Glasses','Очки','👓','Одежда и аксессуары'],['Watch','Наручные часы','⌚','Одежда и аксессуары'],
+      ['Tree','Дерево','🌳','Природа'],['Flower','Цветок','🌷','Природа'],['Sun','Солнце','☀️','Природа'],['Mountain','Гора','⛰️','Природа'],['Cloud','Облако','☁️','Природа'],
+      ['Hammer','Молоток','🔨','Предметы и инструменты'],['Key','Ключ','🔑','Предметы и инструменты'],['Scissors','Ножницы','✂️','Предметы и инструменты'],['Camera','Фотоаппарат','📷','Предметы и инструменты'],['Book','Книга','📘','Предметы и инструменты'],
+      ['House','Дом','🏠','Места и здания'],['School','Школа','🏫','Места и здания'],['Hospital','Больница','🏥','Места и здания'],['Castle','Замок','🏰','Места и здания'],['Bridge','Мост','🌉','Места и здания'],
+      ['Doctor','Врач','🧑‍⚕️','Люди и профессии'],['Chef','Повар','🧑‍🍳','Люди и профессии'],['Teacher','Учитель','🧑‍🏫','Люди и профессии'],['Police officer','Полицейский','👮','Люди и профессии'],['Artist','Художник','🧑‍🎨','Люди и профессии'],
+      ['Cup','Чашка','☕','Разное'],['Umbrella','Зонт','☂️','Разное'],['Gift','Подарок','🎁','Разное'],['Ball','Мяч','⚽','Разное'],['Pencil','Карандаш','✏️','Разное']
+    ].map(([en,ru,visual,category])=>({en,ru,visual,category}));
+
+    function shufflePictureItems(items) {
+      const a = [...items];
+      for (let i=a.length-1;i>0;i--) { const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; }
+      return a;
+    }
+    function startPictureGame() {
+      const pool = state.pictureCategory === 'Разное' ? PICTURE_WORDS : PICTURE_WORDS.filter(x=>x.category===state.pictureCategory);
+      if (!pool.length) { showToast('В этом наборе пока нет картинок'); return; }
+      const shuffled = shufflePictureItems(pool);
+      state.pictureQuestions = Array.from({length:state.pictureQuestionCount},(_,i)=>shuffled[i%shuffled.length]);
+      state.pictureQuestions = state.pictureQuestions.map((q,i)=>({ ...q, options: shufflePictureItems([q,...shufflePictureItems(PICTURE_WORDS.filter(x=>x.en!==q.en)).slice(0,2)]), key:i }));
+      state.pictureIndex=0; state.pictureAnswered=false; state.pictureSelected=null; state.pictureCorrectCount=0;
+      state.screen='pictureGame'; render();
+    }
+    function choosePictureAnswer(index) {
+      if (state.pictureAnswered) return;
+      state.pictureAnswered=true;
+      const q=state.pictureQuestions[state.pictureIndex];
+      if (q.options[index].en===q.en) state.pictureCorrectCount++;
+      render();
+      state.pictureAdvanceTimer=setTimeout(()=>{
+        state.pictureIndex++; state.pictureSelected=null;
+        if (state.pictureIndex>=state.pictureQuestions.length) { state.screen='pictureResult'; render(); }
+        else { state.pictureAnswered=false; render(); }
+      },750);
+    }
+    function exitPictureGame() {
+      if (state.pictureAdvanceTimer) clearTimeout(state.pictureAdvanceTimer);
+      state.pictureAdvanceTimer=null; state.screen='pictureSetup'; render();
+    }
+    function renderPictureGame() {
+      const q=state.pictureQuestions[state.pictureIndex];
+      if (!q) return '';
+      const progress=state.pictureIndex+1;
+      return `<div class="min-h-screen px-4 pt-4 pb-8 safe-bottom flex flex-col">
+        <div class="flex items-center justify-between mb-7">
+          <button onclick="exitPictureGame()" class="w-[35px] h-[35px] rounded-full bg-[#111827] border border-slate-800 inline-flex items-center justify-center text-slate-300" aria-label="Назад"><span style="font-size:26px;transform:translateY(-3px)">←</span></button>
+          <div class="text-sm font-extrabold text-slate-300 tabular-nums">${progress} / ${state.pictureQuestions.length}</div>
+        </div>
+        <div class="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden mb-4"><div class="h-full rounded-full" style="width:${progress/state.pictureQuestions.length*100}%;background:#FBBF24"></div></div>
+        <div class="flex-1 flex flex-col items-center justify-center gap-0">
+          <div class="w-[210px] h-[210px] flex items-center justify-center"><span style="font-size:112px;line-height:1">${q.visual}</span></div>
+          <div class="grid grid-cols-1 gap-2.5 w-full mt-3">
+            ${q.options.map((opt,i)=>{const correct=opt.en===q.en; const selected=state.pictureAnswered&&state.pictureSelected===i; let cls='bg-[#111827] border-slate-800 text-slate-100'; if(state.pictureAnswered&&correct) cls='bg-emerald-500/15 border-emerald-400 text-emerald-300'; else if(selected) cls='bg-rose-500/15 border-rose-400 text-rose-300'; return `<button ${state.pictureAnswered?'disabled':''} onclick="state.pictureSelected=${i};choosePictureAnswer(${i})" class="w-full rounded-2xl border py-4 px-4 text-base font-extrabold transition ${cls}">${opt.en}</button>`;}).join('')}
+          </div>
+        </div>
+      </div>`;
+    }
+    function renderPictureGameResult() {
+      return `<div class="min-h-screen px-5 py-6 flex flex-col safe-bottom"><button onclick="exitPictureGame()" class="w-[35px] h-[35px] rounded-full bg-[#111827] border border-slate-800 inline-flex items-center justify-center text-slate-300"><span style="font-size:26px;transform:translateY(-3px)">←</span></button><div class="flex-1 flex flex-col items-center justify-center text-center"><div class="text-5xl mb-5">🎉</div><h2 class="text-2xl font-black text-white">Раунд завершён!</h2><p class="text-slate-400 mt-3">Ты прошёл все ${state.pictureQuestions.length} вопросов.</p><p class="text-sm text-slate-500 mt-2">Правильных ответов: ${state.pictureCorrectCount} из ${state.pictureQuestions.length}</p></div><button onclick="startPictureGame()" class="wr-game-yellow w-full rounded-2xl py-4 font-extrabold">СЫГРАТЬ ЕЩЁ РАЗ</button><button onclick="exitPictureGame()" class="w-full rounded-2xl py-3 mt-3 bg-[#111827] border border-slate-800 text-slate-200 font-bold">В МЕНЮ</button></div>`;
+    }
+
     function openWordCatchGame() {
       clearWordCatchTimers();
       state.gamePhase = 'setup';
@@ -4301,7 +4458,6 @@
               </div>
             </div>
             <div class="mt-0 mb-3 relative -top-[15px]">
-              <div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 mb-2">ВРЕМЯ</div>
               <div class="grid grid-cols-3 gap-2">
                 ${[30,60,90].map(seconds => `<button type="button" onclick="setWordCatchDuration(${seconds})" class="rounded-xl py-3 font-extrabold inline-flex items-center justify-center gap-1.5 wr-game-time-yellow ${state.gameDuration===seconds ? 'wr-game-time-selected' : ''}"><span>${seconds} сек.</span></button>`).join('')}
               </div>
@@ -4363,7 +4519,7 @@
           <div class="flex items-center justify-start">
             <button onclick="openWordCatchGame()" class="w-[35px] h-[35px] rounded-full bg-[#111827] hover:bg-[#172033] border border-slate-800 inline-flex items-center justify-center text-slate-300 leading-none font-extrabold transition" aria-label="Назад к настройкам игры"><span style="width: 100%; height: 100%; box-sizing: border-box; font-size: 26px; line-height: 1; display: flex; align-items: center; justify-content: center; transform: translateY(-3px);">←</span></button>
           </div>
-          <div class="wr-result-content flex-1 flex flex-col items-center justify-center text-center w-full max-w-sm mx-auto relative top-[10px]">
+          <div class="flex-1 flex flex-col items-center justify-center text-center w-full max-w-sm mx-auto relative top-[10px]">
             <div class="text-xl font-black text-white leading-snug px-2">${resultMessage}</div>
             <div class="mt-6 flex flex-col items-center">
               <div class="relative w-[230px] h-[230px] flex items-center justify-center">

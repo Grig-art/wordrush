@@ -3320,6 +3320,7 @@
       gameSeconds: 60,
       gameDuration: 30,
       gameBestScore: 0,
+      gamePreviousBestScore: 0,
       gameScore: 0,
       gameTarget: null,
       gamePool: [],
@@ -4083,6 +4084,7 @@
     function renderResult() {
       const total = state.questions.length;
       const accuracy = total > 0 ? Math.round((state.score / total) * 100) : 0;
+      const progressWidth = Math.max(0, Math.min(100, accuracy));
       const isMistakesMode = Boolean(state.isMistakesRound);
       const { emoji, headline, motivation } = getHeadlineAndMotivation(state.score, total);
       const randomQuote = MISTAKE_QUOTES[Math.floor(Math.random() * MISTAKE_QUOTES.length)];
@@ -4095,77 +4097,88 @@
           </div>
         `
         : `
-          <div class="text-2xl leading-none mb-1">${emoji}</div>
-          <div class="text-lg font-extrabold text-white tracking-tight leading-snug">
+          <div class="text-3xl leading-none mb-2">${emoji}</div>
+          <div class="text-xl font-black text-white tracking-tight leading-snug">
             ${headline}
           </div>
-          <p class="text-xs text-slate-400 leading-snug mt-0.5 mb-2 max-w-xs mx-auto">
+          <p class="text-xs text-slate-400 leading-relaxed mt-1 max-w-xs mx-auto">
             ${motivation}
           </p>
         `;
 
-      const wordsHtml = state.history.map((item) => {
+      const wordsHtml = state.history.map((item, index) => {
         const cardStyle = item.isCorrect
-          ? 'bg-[#0D2926] border-[#16A878]/55'
-          : 'bg-[#2B1720] border-[#D95770]/55';
+          ? 'bg-[#0D2926]/80 border-[#16A878]/35'
+          : 'bg-[#2B1720]/80 border-[#D95770]/35';
+        const status = item.isCorrect
+          ? '<span class="text-[10px] font-extrabold uppercase tracking-wider text-[#22D3A8]">Верно</span>'
+          : '<span class="text-[10px] font-extrabold uppercase tracking-wider text-[#FB7185]">Ошибка</span>';
 
         return `
-          <div class="rounded-2xl ${cardStyle} border px-3.5 py-2.5 flex items-start">
+          <div class="rounded-2xl ${cardStyle} border px-3.5 py-3 flex items-center gap-3">
+            <div class="w-7 h-7 rounded-full ${item.isCorrect ? 'bg-[#16A878]/15 text-[#22D3A8]' : 'bg-[#D95770]/15 text-[#FB7185]'} flex items-center justify-center text-xs font-black shrink-0">${index + 1}</div>
             <div class="flex flex-col min-w-0 flex-1 gap-0.5">
               <span class="text-sm font-bold text-white leading-snug break-words">${item.en}</span>
-              <span class="text-xs font-extrabold ${item.isCorrect ? 'text-[#16A878]' : 'text-[#D95770]'} leading-snug break-words">
-                ${item.timedOut ? 'Время вышло' : item.ru}
+              <span class="text-xs text-slate-400 leading-snug break-words">
+                ${item.timedOut ? 'Время вышло · ' : ''}${item.ru}
               </span>
             </div>
+            <div class="shrink-0">${status}</div>
           </div>
         `;
       }).join('');
 
       return `
         <div class="flex-1 flex flex-col px-4 pt-3 safe-bottom min-h-screen">
-          <div>
-            <div class="grid grid-cols-3 items-center">
-              <div class="flex justify-start">
-                <button
-                  type="button"
-                  onclick="closeMiniApp()"
-                  class="w-[35px] h-[35px] rounded-full bg-slate-800/90 hover:bg-slate-800 border border-slate-700/70 flex items-center justify-center text-slate-300 text-sm font-bold transition"
-                  aria-label="Закрыть"
-                >
-                  ✕
-                </button>
-              </div>
-              <div class="flex justify-center">
-                ${renderLogoHeader()}
-              </div>
-              <div class="w-9"></div>
+          <div class="grid grid-cols-3 items-center mb-4">
+            <div class="flex justify-start">
+              <button
+                type="button"
+                onclick="closeMiniApp()"
+                class="w-[35px] h-[35px] rounded-full bg-slate-800/90 hover:bg-slate-800 border border-slate-700/70 flex items-center justify-center text-slate-300 text-sm font-bold transition"
+                aria-label="Закрыть"
+              >
+                ✕
+              </button>
             </div>
+            <div class="flex justify-center">${renderLogoHeader()}</div>
+            <div class="w-9"></div>
+          </div>
 
-            <div class="rounded-3xl bg-[#111827] border border-slate-800 px-4 py-3.5 mb-3 text-center shadow-xl" style="margin-top: 22px;">
+          <div class="rounded-[28px] bg-gradient-to-b from-[#182538] to-[#111827] border border-slate-700/70 px-4 pt-5 pb-4 text-center shadow-xl relative overflow-hidden">
+            <div class="absolute -top-14 left-1/2 -translate-x-1/2 w-44 h-44 rounded-full bg-cyan-400/5 blur-2xl pointer-events-none"></div>
+            <div class="relative">
               ${headerBlockHtml}
-
-              <div class="grid grid-cols-2 gap-2.5 mt-2.5">
-                <div class="rounded-2xl bg-[#0b101b] border border-slate-800/90 py-2 px-3">
-                  <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-0.5">Правильно</div>
-                  <div class="text-2xl font-black tracking-tight">
-                    <span class="text-[#22D3C5]">${state.score}</span><span class="text-[#8290A5]">/${total}</span>
+              <div class="grid grid-cols-2 gap-2.5 mt-4">
+                <div class="rounded-2xl bg-[#0b101b]/90 border border-slate-700/70 py-3 px-2">
+                  <div class="text-[10px] font-extrabold uppercase tracking-widest text-slate-400 mb-1">Правильно</div>
+                  <div class="text-3xl font-black tracking-tight leading-none">
+                    <span class="text-[#22D3C5]">${state.score}</span><span class="text-[#8290A5] text-xl">/${total}</span>
                   </div>
                 </div>
-                <div class="rounded-2xl bg-[#0b101b] border border-slate-800/90 py-2 px-3">
-                  <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-0.5">Точность</div>
-                  <div class="text-2xl font-black tracking-tight ${accuracy >= 50 ? 'text-[#16A878]' : 'text-[#D95770]'}">
-                    ${accuracy}%
-                  </div>
+                <div class="rounded-2xl bg-[#0b101b]/90 border border-slate-700/70 py-3 px-2">
+                  <div class="text-[10px] font-extrabold uppercase tracking-widest text-slate-400 mb-1">Точность</div>
+                  <div class="text-3xl font-black tracking-tight leading-none ${accuracy >= 50 ? 'text-[#22D3A8]' : 'text-[#FB7185]'}">${accuracy}%</div>
                 </div>
               </div>
-            </div>
-
-            <div class="space-y-2 overflow-y-auto pr-0.5">
-              ${wordsHtml}
+              <div class="mt-3 px-1">
+                <div class="h-2 rounded-full bg-[#080D17] overflow-hidden border border-slate-700/50">
+                  <div class="h-full rounded-full bg-gradient-to-r from-[#14B8A6] to-[#67E8F9]" style="width:${progressWidth}%;"></div>
+                </div>
+                <div class="flex justify-between text-[10px] font-bold text-slate-500 mt-1.5"><span>РЕЗУЛЬТАТ РАУНДА</span><span>${state.score} из ${total}</span></div>
+              </div>
             </div>
           </div>
 
-          <div class="space-y-2" style="margin-top: 20px;">
+          <div class="flex items-center justify-between mt-5 mb-2 px-1">
+            <div class="text-xs font-extrabold uppercase tracking-widest text-slate-300">Разбор ответов</div>
+            <div class="text-[10px] font-bold text-slate-500">${state.history.length} ${state.history.length === 1 ? 'вопрос' : 'вопросов'}</div>
+          </div>
+          <div class="space-y-2 overflow-y-auto pr-0.5 flex-1 min-h-0">
+            ${wordsHtml}
+          </div>
+
+          <div class="space-y-2 pt-4 pb-1 mt-3">
             <button
               type="button"
               onclick="${isMistakesMode ? 'startMistakesRound()' : 'startRound()'}"
@@ -4281,7 +4294,8 @@
             <div class="mb-4 relative -top-[15px] rounded-2xl border border-slate-800 bg-[#111827] p-4 text-sm text-slate-300 space-y-2">
               <div class="flex justify-between"><span>Правильное слово</span><b class="text-emerald-300">+10 очков</b></div>
               <div class="flex justify-between"><span>Неправильное слово или пропуск</span><b class="text-rose-300">−3 очка</b></div>
-              <div class="text-xs text-slate-400 pt-1">Очки показывают результат раунда. Лучший результат сохраняется как твой личный рекорд.</div>
+              <div class="text-xs text-slate-400 pt-1">Очки показывают результат раунда, а лучший результат сохраняется как личный рекорд.</div>
+              <div class="text-xs text-slate-400 mt-[5px]">Игра тренирует память и скорость реакции 🧠</div>
             </div>
             <button onclick="startWordCatchGame()" class="wr-game-yellow wr-game-start-glow relative -top-[10px] mt-auto w-full rounded-2xl font-extrabold py-4 text-base">Начать игру</button>
           </div>`;
@@ -4302,16 +4316,38 @@
             </div>
           </div>`;
       }
+      const previousBest = Math.max(0, Number(state.gamePreviousBestScore) || 0);
+      const scoreRatio = previousBest > 0 ? Math.max(0, Math.min(1, state.gameScore / previousBest)) : 1;
+      const scoreProgress = Math.round(scoreRatio * 100);
+      const scoreTone = scoreRatio >= 1 ? { ring: '#22C55E', glow: 'rgba(34,197,94,.20)' } : scoreRatio >= .5 ? { ring: '#FBBF24', glow: 'rgba(251,191,36,.18)' } : { ring: '#38BDF8', glow: 'rgba(56,189,248,.16)' };
+      let resultMessage;
+      if (state.gameScore <= 0) resultMessage = 'Начни набирать очки!';
+      else if (previousBest <= 0) resultMessage = 'Первый результат есть! Теперь попробуй побить его.';
+      else if (state.gameScore > previousBest) resultMessage = 'Новый личный рекорд! Отличный результат!';
+      else if (scoreRatio >= .8) resultMessage = 'Совсем немного не хватило до рекорда!';
+      else if (scoreRatio >= .5) resultMessage = 'Ты набрал больше половины своего рекорда!';
+      else if (scoreRatio > 0) resultMessage = 'В этот раз меньше рекорда. Попробуй ещё раз!';
       return `
         <div class="min-h-screen px-5 py-4 flex flex-col">
           <div class="flex items-center justify-start">
             <button onclick="openWordCatchGame()" class="w-[35px] h-[35px] rounded-full bg-[#111827] hover:bg-[#172033] border border-slate-800 inline-flex items-center justify-center text-slate-300 leading-none font-extrabold transition" aria-label="Назад к настройкам игры"><span style="width: 100%; height: 100%; box-sizing: border-box; font-size: 26px; line-height: 1; display: flex; align-items: center; justify-content: center; transform: translateY(-3px);">←</span></button>
           </div>
-          <div class="flex-1 flex flex-col items-center justify-center text-center">
-            <div class="text-6xl mb-4">🏆</div><div class="text-2xl font-black text-white">Время вышло!</div>
-            <div class="text-slate-400 mt-2">Твой результат</div><div class="text-5xl font-black text-blue-300 mt-2">${state.gameScore}</div>
-            <div class="text-sm text-slate-400 mt-1">очков</div>
-            <div class="text-sm text-amber-300 mt-3">Личный рекорд: ${state.gameBestScore}</div>
+          <div class="flex-1 flex flex-col items-center justify-center text-center w-full max-w-sm mx-auto">
+            <div class="text-xl font-black text-white leading-snug px-2">${resultMessage}</div>
+            <div class="mt-6 flex flex-col items-center">
+              <div class="relative w-[230px] h-[230px] flex items-center justify-center">
+                <svg width="230" height="230" viewBox="0 0 230 230" style="position:absolute;inset:0;transform:rotate(-90deg)" role="img" aria-label="${state.gameScore} из ${previousBest || state.gameScore} очков до рекорда">
+                  <defs><linearGradient id="wr-result-ring-gradient" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7cc4ff"></stop><stop offset="1" stop-color="#a78bfa"></stop></linearGradient></defs>
+                  <circle cx="115" cy="115" r="100" fill="none" stroke="rgba(255,255,255,.09)" stroke-width="14"></circle>
+                  <circle cx="115" cy="115" r="100" fill="none" stroke="url(#wr-result-ring-gradient)" stroke-width="14" stroke-linecap="round" stroke-dasharray="${Math.round(628 * scoreRatio)} 628"></circle>
+                </svg>
+                <div class="relative z-10 flex flex-col items-center justify-center">
+                  <div class="text-5xl font-black tabular-nums leading-none bg-clip-text text-transparent" style="background-image:linear-gradient(135deg,#7cc4ff 0%,#a78bfa 100%);">${state.gameScore}</div>
+                  <div class="mt-2 text-[11px] font-extrabold uppercase tracking-[.18em] bg-clip-text text-transparent" style="background-image:linear-gradient(135deg,#7cc4ff 0%,#a78bfa 100%);">ОЧКИ</div>
+                </div>
+              </div>
+            </div>
+            <div class="text-sm font-bold mt-4" style="color:#FBBF24">Личный рекорд: <span class="tabular-nums" style="color:#FBBF24">${state.gameBestScore}</span></div>
             <button
               type="button"
               onclick="startWordCatchGame()"
@@ -4341,6 +4377,7 @@
       pool = pool.filter(w => w.en && w.ru);
       if (pool.length < 5) { showToast('Недостаточно слов для игры'); return; }
       state.gamePool = shuffleArray(pool);
+      state.gamePreviousBestScore = state.gameBestScore || 0;
       state.gameTarget = state.gamePool[0];
       state.gameCorrectSpawned = false;
       state.gameScore = 0;

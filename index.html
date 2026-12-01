@@ -4359,12 +4359,33 @@
       for (let i=a.length-1;i>0;i--) { const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; }
       return a;
     }
+    // Одна фотография может соответствовать только одному слову в пределах набора.
+    function uniquePictureItems(items) {
+      const seenImages = new Set();
+      const seenWords = new Set();
+      return items.filter(item => {
+        if (!item.img || !item.en) return false;
+        const image = item.img.trim();
+        const word = item.en.trim().toLowerCase();
+        if (seenImages.has(image) || seenWords.has(word)) return false;
+        seenImages.add(image);
+        seenWords.add(word);
+        return true;
+      });
+    }
     function startPictureGame() {
-      const pool = PICTURE_WORDS.filter(x => x.category === state.pictureCategory && x.img);
-      if (!pool.length) { showToast('В этом наборе пока нет слов'); return; }
+      const pool = uniquePictureItems(PICTURE_WORDS.filter(x => x.category === state.pictureCategory));
+      if (!pool.length) { showToast('В этом наборе пока нет слов с уникальными картинками'); return; }
       const shuffled = shufflePictureItems(pool);
-      state.pictureQuestions = Array.from({length:state.pictureQuestionCount},(_,i)=>shuffled[i%shuffled.length]);
-      state.pictureQuestions = state.pictureQuestions.map((q,i)=>({ ...q, options: shufflePictureItems([q,...shufflePictureItems(PICTURE_WORDS.filter(x=>x.en!==q.en)).slice(0,2)]), key:i }));
+      const roundSize = Math.min(state.pictureQuestionCount, shuffled.length);
+      if (roundSize < state.pictureQuestionCount) {
+        showToast(`В этой категории ${roundSize} уникальных картинок — раунд будет из ${roundSize} вопросов`);
+      }
+      const distractorPool = uniquePictureItems(PICTURE_WORDS);
+      state.pictureQuestions = shuffled.slice(0, roundSize).map((q,i)=>{
+        const distractors = shufflePictureItems(distractorPool.filter(x => x.img !== q.img && x.en.toLowerCase() !== q.en.toLowerCase())).slice(0,2);
+        return { ...q, options: shufflePictureItems([q,...distractors]), key:i };
+      });
       state.pictureIndex=0; state.pictureAnswered=false; state.pictureSelected=null; state.pictureCorrectCount=0;
       state.screen='pictureGame'; render();
     }

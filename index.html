@@ -6,7 +6,6 @@
   <title>Английский Быстро — Telegram Mini App</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://cdn.tailwindcss.com"></script>
-  <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap');
 
@@ -204,15 +203,28 @@
     .picture-theme .picture-answer-btn:focus,
     .picture-theme .picture-answer-btn:focus-visible {
       background:#86198f !important; background-color:#86198f !important;
-      color:#fff !important; border-color:#e879f9 !important;
-      box-shadow:0 0 0 2px rgba(232,121,249,.2),0 4px 14px rgba(192,38,211,.2) !important;
+      color:#fff !important; border-color:#86198f !important;
+      box-shadow:0 4px 16px rgba(192,38,211,.24) !important;
       outline:none !important;
     }
     .picture-theme .picture-primary-btn {
       background:#86198f !important; background-color:#86198f !important;
       color:#fff !important; border:1px solid #86198f !important;
-      box-shadow:0 0 0 2px rgba(232,121,249,.12),0 4px 16px rgba(192,38,211,.24) !important;
+      box-shadow:0 4px 16px rgba(192,38,211,.24) !important;
     }
+    .picture-theme .picture-category-btn {
+      -webkit-appearance:none !important;
+      -webkit-tap-highlight-color:transparent !important;
+      outline:0 !important;
+    }
+    .picture-theme .picture-category-btn:focus,
+    .picture-theme .picture-category-btn:focus-visible,
+    .picture-theme .picture-category-btn:active {
+      outline:0 !important;
+      border:1px solid #86198f !important;
+      box-shadow:0 4px 16px rgba(192,38,211,.24) !important;
+    }
+    .picture-theme .picture-category-btn::-moz-focus-inner { border:0 !important; }
     .picture-theme .picture-primary-btn:active {
       background:#6b217a !important; background-color:#6b217a !important;
     }
@@ -3683,45 +3695,10 @@
           root.innerHTML = renderLetterGame();
         } else if (state.screen === 'letterResult') {
           root.innerHTML = renderLetterGameResult();
-        } else if (state.screen === 'bugatti') {
-          root.innerHTML = renderBugattiViewer();
         }
       } catch (err) {
         root.innerHTML = `<div class="p-4 text-sm text-rose-300">Ошибка отрисовки: ${err.message}</div>`;
       }
-    }
-
-    function openBugattiViewer() {
-      state.screen = 'bugatti';
-      render();
-    }
-
-    function closeBugattiViewer() {
-      state.screen = 'home';
-      state.homeView = 'sections';
-      render();
-    }
-
-    function renderBugattiViewer() {
-      return `
-        <div class="min-h-screen px-4 pt-4 pb-6 safe-bottom flex flex-col" style="background:#090d16;">
-          <div class="flex items-center justify-between gap-3">
-            <button type="button" onclick="closeBugattiViewer()" class="w-[38px] h-[38px] rounded-full inline-flex items-center justify-center bg-[#111827] border border-slate-800 text-slate-200 text-[26px] font-extrabold" aria-label="Назад"><span style="transform:translateY(-3px)">←</span></button>
-            <div class="text-right min-w-0">
-              <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">3D-МОДЕЛЬ</div>
-              <h1 class="text-lg font-extrabold text-white leading-tight">Bugatti Tourbillon</h1>
-            </div>
-          </div>
-          <div class="flex-1 flex flex-col justify-center">
-            <div class="rounded-3xl overflow-hidden border border-slate-800" style="background:radial-gradient(ellipse at 50% 45%, #1e293b 0%, #111827 55%, #090d16 100%);">
-              <model-viewer src="./bugatti_tourbillon.glb" alt="3D-модель автомобиля Bugatti Tourbillon" camera-controls touch-action="pan-y" auto-rotate auto-rotate-delay="0" rotation-per-second="12deg" shadow-intensity="1.2" exposure="1.05" environment-image="neutral" interaction-prompt="none" loading="eager" style="display:block;width:100%;height:min(66vh,620px);--poster-color:transparent;">
-              </model-viewer>
-            </div>
-            <p class="text-center text-xs text-slate-400 font-medium mt-4">Вращай модель пальцем и приближай двумя пальцами</p>
-          </div>
-          <button type="button" onclick="closeBugattiViewer()" class="w-full rounded-2xl py-3.5 mt-3 font-extrabold text-slate-200 bg-[#111827] border border-slate-800">НАЗАД</button>
-        </div>
-      `;
     }
 
     function renderHome() {
@@ -3808,27 +3785,7 @@
                   <span class="text-slate-400 text-base font-extrabold">→</span>
                 </button>
                 </div>
-                <div class="space-y-2.5 pt-1">
-                  <div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">3D-МОДЕЛЬ</div>
-                  <button type="button" onclick="openBugattiViewer()" class="level-card w-full rounded-2xl px-4 py-[14px] text-left flex items-center justify-between gap-3">
-                    <div class="flex items-center gap-3 min-w-0">
-                      <div class="w-11 h-11 rounded-xl bg-blue-500/15 border border-blue-400/20 flex items-center justify-center shrink-0">
-                        <svg viewBox="0 0 40 40" width="34" height="34" fill="none" aria-hidden="true">
-                          <path d="M7 23.5 9.5 17c.6-1.6 2-2.5 3.7-2.5h13.6c1.7 0 3.1.9 3.7 2.5l2.5 6.5v5H7v-5Z" fill="#1E293B" stroke="#93C5FD" stroke-width="1.5" stroke-linejoin="round"/>
-                          <path d="m12 17 2-4h12l2 4M8 23.5h24" stroke="#BFDBFE" stroke-width="1.5" stroke-linecap="round"/>
-                          <path d="M12 21h16" stroke="#60A5FA" stroke-width="1.5" stroke-linecap="round"/>
-                          <circle cx="12" cy="28.5" r="3" fill="#0F172A" stroke="#CBD5E1" stroke-width="1.5"/>
-                          <circle cx="28" cy="28.5" r="3" fill="#0F172A" stroke="#CBD5E1" stroke-width="1.5"/>
-                        </svg>
-                      </div>
-                      <div class="min-w-0">
-                        <div class="text-base font-extrabold text-white leading-tight">Bugatti Tourbillon</div>
-                        <div class="text-xs text-slate-400 font-medium mt-0.5">Интерактивная 3D-модель</div>
-                      </div>
-                    </div>
-                    <span class="text-slate-400 text-base font-extrabold">→</span>
-                  </button>
-                </div>
+                
                 <div class="space-y-2.5 pt-1">
                 <div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">
                   Грамматика
@@ -4423,9 +4380,28 @@
         else { state.pictureAnswered=false; render(); }
       },750);
     }
+    function backPictureStep() {
+      if (state.pictureAdvanceTimer) clearTimeout(state.pictureAdvanceTimer);
+      state.pictureAdvanceTimer=null;
+      if (state.screen === 'pictureResult') {
+        state.screen = 'pictureGame';
+        state.pictureIndex = Math.max(0, state.pictureQuestions.length - 1);
+        state.pictureAnswered = true;
+        state.pictureSelected = null;
+      } else if (state.screen === 'pictureGame') {
+        state.screen = 'pictureSetup';
+      } else {
+        state.screen = 'home';
+        state.homeView = 'sections';
+      }
+      render();
+    }
     function exitPictureGame() {
       if (state.pictureAdvanceTimer) clearTimeout(state.pictureAdvanceTimer);
-      state.pictureAdvanceTimer=null; state.screen='pictureSetup'; render();
+      state.pictureAdvanceTimer=null;
+      state.screen = 'home';
+      state.homeView = 'sections';
+      render();
     }
     function renderPictureGame() {
       const q=state.pictureQuestions[state.pictureIndex];
@@ -4433,7 +4409,7 @@
       const progress=state.pictureIndex+1;
       return `<div class="picture-theme min-h-screen px-4 pt-4 pb-8 safe-bottom flex flex-col">
         <div class="flex items-center justify-between mb-7">
-          <button onclick="exitPictureGame()" class="picture-back-btn w-[38px] h-[38px] rounded-full inline-flex items-center justify-center" aria-label="Назад"><span style="font-size:26px;transform:translateY(-3px)">←</span></button>
+          <button onclick="backPictureStep()" class="picture-back-btn w-[38px] h-[38px] rounded-full inline-flex items-center justify-center" aria-label="Назад"><span style="font-size:26px;transform:translateY(-3px)">←</span></button>
           <div class="text-sm font-extrabold text-slate-300 tabular-nums">${progress} / ${state.pictureQuestions.length}</div>
         </div>
         <div class="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden mb-4"><div class="h-full rounded-full" style="width:${progress/state.pictureQuestions.length*100}%;background:#10b981"></div></div>
@@ -4450,7 +4426,7 @@
       </div>`;
     }
     function renderPictureGameResult() {
-      return `<div class="picture-theme min-h-screen px-5 py-6 flex flex-col safe-bottom"><button onclick="exitPictureGame()" class="picture-back-btn w-[38px] h-[38px] rounded-full inline-flex items-center justify-center"><span style="font-size:26px;transform:translateY(-3px)">←</span></button><div class="flex-1 flex flex-col items-center justify-center text-center"><div class="text-5xl mb-5">🎉</div><h2 class="text-2xl font-black text-white">Раунд завершён!</h2><p class="text-base font-bold text-slate-300 mt-3">Правильных ответов: ${state.pictureCorrectCount} из ${state.pictureQuestions.length}.</p></div><button onclick="startPictureGame()" class="picture-primary-btn w-full rounded-2xl py-4 font-extrabold">СЫГРАТЬ ЕЩЁ РАЗ</button><button onclick="exitPictureGame()" class="picture-secondary-btn w-full rounded-2xl py-3 mt-3 font-bold">В МЕНЮ</button></div>`;
+      return `<div class="picture-theme min-h-screen px-5 py-6 flex flex-col safe-bottom"><button onclick="backPictureStep()" class="picture-back-btn w-[38px] h-[38px] rounded-full inline-flex items-center justify-center"><span style="font-size:26px;transform:translateY(-3px)">←</span></button><div class="flex-1 flex flex-col items-center justify-center text-center"><div class="text-5xl mb-5">🎉</div><h2 class="text-2xl font-black text-white">Раунд завершён!</h2><p class="text-base font-bold text-slate-300 mt-3">Правильных ответов: ${state.pictureCorrectCount} из ${state.pictureQuestions.length}.</p></div><button onclick="startPictureGame()" class="picture-primary-btn w-full rounded-2xl py-4 font-extrabold">СЫГРАТЬ ЕЩЁ РАЗ</button><button onclick="exitPictureGame()" class="picture-secondary-btn w-full rounded-2xl py-3 mt-3 font-bold">В МЕНЮ</button></div>`;
     }
 
     // Игра «Заполни пропущенную букву»: запускается сразу при нажатии на карточку.
@@ -5612,13 +5588,15 @@
           </div>
         `;
       } else {
-        listEl.innerHTML = list.map((friend) => `
-          <div class="rounded-2xl bg-[#0b101b] border border-slate-800/90 px-3.5 py-2.5 flex items-center justify-between gap-3">
-            <div class="flex items-center min-w-0">
-              <span class="text-xs font-bold text-white truncate">${escapeHtml(friend.name)}</span>
-            </div>
+        listEl.innerHTML = `
+          <div class="rounded-2xl bg-[#0b101b] border border-slate-800/90 px-3.5">
+            ${list.map((friend, index) => `
+              <div class="flex items-center min-w-0 py-3 ${index < list.length - 1 ? 'border-b border-slate-700/80' : ''}">
+                <span class="text-xs font-bold text-white truncate">${escapeHtml(friend.name)}</span>
+              </div>
+            `).join('')}
           </div>
-        `).join('');
+        `;
       }
 
       modal.classList.remove('hidden');

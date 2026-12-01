@@ -6,6 +6,7 @@
   <title>Английский Быстро — Telegram Mini App</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap');
 
@@ -3682,10 +3683,45 @@
           root.innerHTML = renderLetterGame();
         } else if (state.screen === 'letterResult') {
           root.innerHTML = renderLetterGameResult();
+        } else if (state.screen === 'bugatti') {
+          root.innerHTML = renderBugattiViewer();
         }
       } catch (err) {
         root.innerHTML = `<div class="p-4 text-sm text-rose-300">Ошибка отрисовки: ${err.message}</div>`;
       }
+    }
+
+    function openBugattiViewer() {
+      state.screen = 'bugatti';
+      render();
+    }
+
+    function closeBugattiViewer() {
+      state.screen = 'home';
+      state.homeView = 'sections';
+      render();
+    }
+
+    function renderBugattiViewer() {
+      return `
+        <div class="min-h-screen px-4 pt-4 pb-6 safe-bottom flex flex-col" style="background:#090d16;">
+          <div class="flex items-center justify-between gap-3">
+            <button type="button" onclick="closeBugattiViewer()" class="w-[38px] h-[38px] rounded-full inline-flex items-center justify-center bg-[#111827] border border-slate-800 text-slate-200 text-[26px] font-extrabold" aria-label="Назад"><span style="transform:translateY(-3px)">←</span></button>
+            <div class="text-right min-w-0">
+              <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">3D-МОДЕЛЬ</div>
+              <h1 class="text-lg font-extrabold text-white leading-tight">Bugatti Tourbillon</h1>
+            </div>
+          </div>
+          <div class="flex-1 flex flex-col justify-center">
+            <div class="rounded-3xl overflow-hidden border border-slate-800" style="background:radial-gradient(ellipse at 50% 45%, #1e293b 0%, #111827 55%, #090d16 100%);">
+              <model-viewer src="./bugatti_tourbillon.glb" alt="3D-модель автомобиля Bugatti Tourbillon" camera-controls touch-action="pan-y" auto-rotate auto-rotate-delay="0" rotation-per-second="12deg" shadow-intensity="1.2" exposure="1.05" environment-image="neutral" interaction-prompt="none" loading="eager" style="display:block;width:100%;height:min(66vh,620px);--poster-color:transparent;">
+              </model-viewer>
+            </div>
+            <p class="text-center text-xs text-slate-400 font-medium mt-4">Вращай модель пальцем и приближай двумя пальцами</p>
+          </div>
+          <button type="button" onclick="closeBugattiViewer()" class="w-full rounded-2xl py-3.5 mt-3 font-extrabold text-slate-200 bg-[#111827] border border-slate-800">НАЗАД</button>
+        </div>
+      `;
     }
 
     function renderHome() {
@@ -3771,6 +3807,27 @@
                   </div>
                   <span class="text-slate-400 text-base font-extrabold">→</span>
                 </button>
+                </div>
+                <div class="space-y-2.5 pt-1">
+                  <div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">3D-МОДЕЛЬ</div>
+                  <button type="button" onclick="openBugattiViewer()" class="level-card w-full rounded-2xl px-4 py-[14px] text-left flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3 min-w-0">
+                      <div class="w-11 h-11 rounded-xl bg-blue-500/15 border border-blue-400/20 flex items-center justify-center shrink-0">
+                        <svg viewBox="0 0 40 40" width="34" height="34" fill="none" aria-hidden="true">
+                          <path d="M7 23.5 9.5 17c.6-1.6 2-2.5 3.7-2.5h13.6c1.7 0 3.1.9 3.7 2.5l2.5 6.5v5H7v-5Z" fill="#1E293B" stroke="#93C5FD" stroke-width="1.5" stroke-linejoin="round"/>
+                          <path d="m12 17 2-4h12l2 4M8 23.5h24" stroke="#BFDBFE" stroke-width="1.5" stroke-linecap="round"/>
+                          <path d="M12 21h16" stroke="#60A5FA" stroke-width="1.5" stroke-linecap="round"/>
+                          <circle cx="12" cy="28.5" r="3" fill="#0F172A" stroke="#CBD5E1" stroke-width="1.5"/>
+                          <circle cx="28" cy="28.5" r="3" fill="#0F172A" stroke="#CBD5E1" stroke-width="1.5"/>
+                        </svg>
+                      </div>
+                      <div class="min-w-0">
+                        <div class="text-base font-extrabold text-white leading-tight">Bugatti Tourbillon</div>
+                        <div class="text-xs text-slate-400 font-medium mt-0.5">Интерактивная 3D-модель</div>
+                      </div>
+                    </div>
+                    <span class="text-slate-400 text-base font-extrabold">→</span>
+                  </button>
                 </div>
                 <div class="space-y-2.5 pt-1">
                 <div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">

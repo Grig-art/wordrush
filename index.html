@@ -503,12 +503,20 @@
       { id: 'PREP_MIX', title: 'MIX', subtitle: 'Все предлоги и выражения', requiredFriends: 3 }
     ];
 
+    const MODAL_SETS = [
+      { id: 'MOD_CAN', title: 'Умение и возможность', subtitle: 'can, could, be able to', requiredFriends: 0 },
+      { id: 'MOD_DUTY', title: 'Долг и совет', subtitle: 'must, have to, should, ought to, needn’t', requiredFriends: 0 },
+      { id: 'MOD_PROB', title: 'Вероятность и догадки', subtitle: 'may, might, could, must, can’t', requiredFriends: 1 },
+      { id: 'MOD_MIX', title: 'MIX', subtitle: 'Все модальные глаголы и выражения', requiredFriends: 3 }
+    ];
+
     const MISTAKES_LEVEL_ID = 'MISTAKES';
     const WORD_QUESTION_COUNTS = [5, 10, 20, 30, 40, 50];
     const TENSE_QUESTION_COUNTS = [5, 10, 20];
     const PHRASE_QUESTION_COUNTS = [5, 10, 20];
     const ARTICLE_QUESTION_COUNTS = [5, 10, 20];
     const PREPOSITION_QUESTION_COUNTS = [5, 10, 20];
+    const MODAL_QUESTION_COUNTS = [5, 10, 20];
     const QUESTION_COUNTS = WORD_QUESTION_COUNTS;
     const QUESTION_TIME_MS = 7000;
 
@@ -3227,7 +3235,141 @@
 
     const PREPOSITION_BANK = createPrepositionBank();
 
+    function createModalBank() {
+      const sets = {
+        MOD_CAN: [
+          ['Birds ___ fly, but penguins can’t.', 'can', ['must', 'should', 'have to']],
+          ['When I was a child, I ___ climb any tree.', 'could', ['can', 'must', 'may']],
+          ['After weeks of training, he finally ___ run ten kilometres.', 'was able to', ['can', 'must', 'may']],
+          ['I’m afraid I ___ help you with that right now.', 'can’t', ['mustn’t', 'needn’t', 'don’t can']],
+          ['___ you open the window, please?', 'Could', ['Must', 'Ought', 'Need']],
+          ['My grandfather ___ swim across the lake when he was young.', 'could', ['can', 'must', 'may']],
+          ['I haven’t ___ to finish the report yet.', 'been able', ['could', 'can', 'be able']],
+          ['Will you ___ to come to the meeting next week?', 'be able', ['can', 'could', 'been able']],
+          ['Look! The baby ___ walk now!', 'can', ['must', 'ought', 'needs']],
+          ['We ___ hear the music from the next room. It’s so loud!', 'can', ['to can', 'ought', 'needs']],
+          ['You ___ borrow my bike if you like.', 'can', ['must', 'have to', 'ought']],
+          ['When we lived by the sea, we ___ swim every day.', 'could', ['can', 'must', 'may']],
+          ['He broke his leg, so he ___ play in the final last week.', 'couldn’t', ['can’t', 'mustn’t', 'needn’t']],
+          ['Sorry, I ___ understand. Could you speak more slowly?', 'can’t', ['mustn’t', 'needn’t', 'don’t can']],
+          ['___ I speak to the manager, please?', 'Can', ['Must', 'Ought', 'Do']],
+          ['She hasn’t ___ to call me back all day.', 'been able', ['could', 'can', 'be able']],
+          ['I’d love to ___ to play the piano.', 'be able', ['can', 'could', 'been able']],
+          ['He ___ speak Spanish, but he can’t write it well.', 'can', ['must', 'ought', 'needs']],
+          ['They ___ buy the tickets online last night, so they went to the box office.', 'couldn’t', ['can’t', 'mustn’t', 'needn’t']],
+          ['Is she ___ to swim?', 'able', ['can', 'could', 'be']],
+          ['Nobody ___ tell me where the station was.', 'could', ['can', 'must', 'may']],
+          ['If I had more free time, I ___ learn to paint.', 'could', ['can', 'must', 'shall']],
+          ['Please speak louder. I ___ hear you.', 'can’t', ['mustn’t', 'needn’t', 'don’t can']],
+          ['We were lost, but luckily a stranger ___ show us the way.', 'was able to', ['can', 'must', 'may']]
+        ],
+        MOD_DUTY: [
+          ['You ___ wear a seatbelt. It’s the law.', 'must', ['may', 'might', 'can’t']],
+          ['You ___ see a doctor. You look really ill.', 'should', ['mustn’t', 'needn’t', 'can’t']],
+          ['Students ___ wear a uniform at our school.', 'have to', ['can', 'might', 'would']],
+          ['You ___ smoke in the hospital. It’s forbidden.', 'mustn’t', ['needn’t', 'don’t have to', 'may']],
+          ['You ___ come early tomorrow. We start at ten, not nine.', 'don’t have to', ['mustn’t', 'can’t', 'ought']],
+          ['I ___ finish this essay tonight. It’s due tomorrow morning.', 'have to', ['can', 'might', 'would']],
+          ['You ___ drink more water. It’s good for your health.', 'should', ['mustn’t', 'can’t', 'needn’t']],
+          ['We ___ hurry. The train leaves in five minutes!', 'must', ['mustn’t', 'needn’t', 'don’t have']],
+          ['He ___ to work on Sundays. He’s free.', 'doesn’t have', ['mustn’t', 'don’t have', 'hasn’t']],
+          ['Yesterday I ___ get up at five to catch my flight.', 'had to', ['must', 'should', 'have to']],
+          ['You ___ be rude to your teachers.', 'shouldn’t', ['needn’t', 'don’t have to', 'ought']],
+          ['___ I take an umbrella? Is it going to rain?', 'Should', ['Would', 'Ought', 'Did']],
+          ['You ___ pay for the tickets. They’re free.', 'don’t have to', ['mustn’t', 'ought', 'don’t']],
+          ['Children ___ to go to bed early on school days.', 'ought', ['must', 'should', 'can']],
+          ['I ___ to call my mum tonight. It’s her birthday.', 'need', ['must', 'should', 'may']],
+          ['You ___ tell anyone. It’s a secret!', 'mustn’t', ['needn’t', 'don’t have to', 'ought']],
+          ['We ___ leave now, or we’ll miss the bus.', 'must', ['needn’t', 'mustn’t', 'didn’t']],
+          ['You ___ finish the whole book today. Take your time.', 'needn’t', ['must', 'have to', 'should']],
+          ['Doctors say we ___ eat less sugar.', 'should', ['mustn’t', 'needn’t', 'can’t']],
+          ['She ___ to wear glasses all day.', 'has', ['must', 'should', 'can']],
+          ['You ___ be late for the interview.', 'mustn’t', ['needn’t', 'don’t have to', 'ought']],
+          ['___ we bring anything to the party?', 'Should', ['Ought', 'Are', 'Have']],
+          ['I’m sorry, but you ___ park here. This is a private garage.', 'can’t', ['needn’t', 'don’t have to', 'ought']],
+          ['He ___ study hard if he wants to pass the exam.', 'must', ['mustn’t', 'needn’t', 'can’t']]
+        ],
+        MOD_PROB: [
+          ['Take an umbrella. It ___ rain later.', 'might', ['mustn’t', 'needn’t', 'can’t']],
+          ['He’s been working all day. He ___ be very tired.', 'must', ['can’t', 'needn’t', 'mustn’t']],
+          ['That ___ be Anna. She is in Paris this week.', 'can’t', ['must', 'needn’t', 'shall']],
+          ['I’m not sure where my keys are. They ___ be in the car.', 'might', ['can’t', 'mustn’t', 'needn’t']],
+          ['The lights are off and the door is locked. They ___ be at home.', 'can’t', ['must', 'needn’t', 'shall']],
+          ['She ___ come to the party, but she isn’t sure yet.', 'may', ['must', 'can’t', 'needn’t']],
+          ['Look at those dark clouds! It ___ rain soon.', 'might', ['mustn’t', 'needn’t', 'ought']],
+          ['She ___ have missed the bus. That’s why she’s late.', 'must', ['can’t', 'needn’t', 'shall']],
+          ['He ___ have stolen the money. He’s the most honest person I know.', 'can’t', ['must', 'needn’t', 'shall']],
+          ['I ___ go to the cinema tonight, or I might stay at home.', 'may', ['must', 'can’t', 'needn’t']],
+          ['You ___ be hungry already. You just ate a huge lunch!', 'can’t', ['must', 'needn’t', 'shall']],
+          ['They ___ arrive late because of the traffic.', 'could', ['needn’t', 'ought', 'shall']],
+          ['She has a Ferrari and three houses. She ___ be very rich.', 'must', ['can’t', 'needn’t', 'shouldn’t']],
+          ['It ___ be true. Nobody could believe such a story.', 'can’t', ['must', 'may', 'shall']],
+          ['Don’t touch it! It ___ be dangerous.', 'might', ['mustn’t', 'needn’t', 'ought']],
+          ['He ___ be at work now. I saw him leave an hour ago.', 'can’t', ['must', 'needn’t', 'shall']],
+          ['I’m not sure, but she ___ know the answer.', 'might', ['mustn’t', 'needn’t', 'ought']],
+          ['We ___ have taken the wrong road. Let’s check the map.', 'might', ['mustn’t', 'needn’t', 'shan’t']],
+          ['The test ___ be difficult, but I’ll try my best.', 'may', ['mustn’t', 'needn’t', 'shan’t']],
+          ['Her phone is off. She ___ be sleeping.', 'might', ['mustn’t', 'needn’t', 'ought']],
+          ['He ___ have heard the news. He looked really shocked.', 'must', ['can’t', 'needn’t', 'shan’t']],
+          ['She ___ have seen me. I was hiding behind the tree.', 'can’t', ['must', 'needn’t', 'shan’t']],
+          ['It ___ snow tomorrow, according to the forecast.', 'may', ['mustn’t', 'needn’t', 'shan’t']],
+          ['There’s someone at the door. It ___ be the postman; he always comes at nine.', 'must', ['can’t', 'needn’t', 'shan’t']]
+        ],
+        MOD_MIX: [
+          ['___ I open the window? It’s hot in here.', 'Shall', ['Must', 'Did', 'Are']],
+          ['___ you like some more coffee?', 'Would', ['Can', 'Must', 'Shall']],
+          ['You ___ to be eighteen to vote in this country.', 'have', ['must', 'should', 'may']],
+          ['He ___ speak French when he lived in Paris.', 'could', ['must', 'may', 'shall']],
+          ['___ you pass me the salt, please?', 'Would', ['Must', 'Ought', 'Are']],
+          ['You ___ park here. There’s a “No parking” sign.', 'mustn’t', ['needn’t', 'may', 'shall']],
+          ['If I were you, I ___ talk to her.', 'would', ['will', 'must', 'shall']],
+          ['Tom ___ to wake up early every day because he works far away.', 'has', ['must', 'should', 'can']],
+          ['___ I borrow your pen for a second?', 'May', ['Must', 'Ought', 'Would']],
+          ['You ___ to see this film. It’s fantastic!', 'ought', ['must', 'should', 'can']],
+          ['She ___ to call the police yesterday because of the noise.', 'had', ['must', 'should', 'has']],
+          ['He ___ work on Saturdays, but sometimes he does extra hours.', 'doesn’t have to', ['mustn’t', 'can’t', 'hasn’t to']],
+          ['She looks so happy. She ___ have won the prize.', 'must', ['needn’t', 'shan’t', 'ought']],
+          ['I ___ swim when I was five, but now I swim every day.', 'could', ['can', 'must', 'may']],
+          ['You ___ worry. Everything will be fine.', 'needn’t', ['ought', 'shan’t', 'don’t have']],
+          ['___ we meet at six o’clock?', 'Shall', ['Ought', 'Did', 'Are']],
+          ['He ___ be a doctor. He doesn’t know anything about medicine.', 'can’t', ['must', 'needn’t', 'shan’t']],
+          ['I’m sorry, I ___ come to the meeting yesterday. I was ill.', 'couldn’t', ['can’t', 'mustn’t', 'needn’t']],
+          ['Passengers ___ use their phones during take-off. It’s forbidden.', 'mustn’t', ['needn’t', 'may', 'could']],
+          ['I ___ finish this by Friday, or my boss will be angry.', 'have to', ['can’t', 'mustn’t', 'didn’t']],
+          ['It ___ rain this afternoon, so take an umbrella just in case.', 'might', ['mustn’t', 'needn’t', 'shan’t']],
+          ['___ you help me with my homework, please?', 'Could', ['Must', 'Ought', 'Need']],
+          ['We ___ to hurry. We have plenty of time.', 'don’t have', ['mustn’t', 'needn’t', 'shouldn’t']],
+          ['She ___ be over fifty. She looks very young.', 'can’t', ['must', 'ought', 'shall']],
+          ['Take a jacket. It ___ get cold later.', 'may', ['mustn’t', 'needn’t', 'shan’t']],
+          ['You ___ better see a doctor about that cough.', 'had', ['have', 'should', 'must']],
+          ['We ___ not to be late. The boss is very strict.', 'ought', ['must', 'should', 'can']],
+          ['He ___ have gone home already. His coat isn’t here.', 'must', ['can’t', 'needn’t', 'shan’t']],
+          ['When I was a kid, we ___ play outside until dark.', 'could', ['must', 'should', 'ought']]
+        ]
+      };
+
+      const bank = {};
+      for (const [setId, items] of Object.entries(sets)) {
+        const setObj = MODAL_SETS.find(s => s.id === setId);
+        bank[setId] = items.map(([sentence, ru, distractors]) => ({
+          mode: 'modal',
+          modalSetId: setId,
+          en: sentence,
+          ipa: setObj ? setObj.title : 'МОДАЛЬНЫЕ ГЛАГОЛЫ',
+          ru,
+          distractors,
+          level: setId
+        }));
+      }
+      return bank;
+    }
+
+    const MODAL_BANK = createModalBank();
+
     function getAllowedCountsForCategory(category, levelId) {
+      if (category === 'modals' || MODAL_BANK[levelId]) {
+        return MODAL_QUESTION_COUNTS;
+      }
       if (category === 'prepositions' || PREPOSITION_BANK[levelId]) {
         return PREPOSITION_QUESTION_COUNTS;
       }
@@ -3367,10 +3509,11 @@
       ...loadState(),
       screen: 'home',
       homeView: 'sections',
-      activeCategory: 'words', // 'words' | 'tenses' | 'phrases' | 'articles' | 'prepositions'
+      activeCategory: 'words', // 'words' | 'tenses' | 'phrases' | 'articles' | 'prepositions' | 'modals'
       selectedPhraseSet: 'PH_DAILY',
       selectedArticleSet: 'ART_A_AN',
       selectedPrepSet: 'PREP_TIME',
+      selectedModalSet: 'MOD_CAN',
       isMistakesRound: false,
       questions: [],
       currentIndex: 0,
@@ -3431,9 +3574,17 @@
         const found = ARTICLE_BANK[preferredLevel].find(item => item.en === en);
         if (found) return { ...found, mode: 'article', level: preferredLevel };
       }
+      if (preferredLevel && MODAL_BANK[preferredLevel]) {
+        const found = MODAL_BANK[preferredLevel].find(item => item.en === en);
+        if (found) return { ...found, mode: 'modal', level: preferredLevel };
+      }
       if (preferredLevel && PREPOSITION_BANK[preferredLevel]) {
         const found = PREPOSITION_BANK[preferredLevel].find(item => item.en === en);
         if (found) return { ...found, mode: 'preposition', level: preferredLevel };
+      }
+      for (const [mId, items] of Object.entries(MODAL_BANK)) {
+        const found = items.find(item => item.en === en);
+        if (found) return { ...found, mode: 'modal', level: mId };
       }
       for (const [prId, items] of Object.entries(PREPOSITION_BANK)) {
         const found = items.find(item => item.en === en);
@@ -3498,6 +3649,10 @@
       if (articleSetObj) {
         return state.invitedFriends >= (articleSetObj.requiredFriends || 0);
       }
+      const modalSetObj = MODAL_SETS.find(m => m.id === levelId);
+      if (modalSetObj) {
+        return state.invitedFriends >= (modalSetObj.requiredFriends || 0);
+      }
       const prepSetObj = PREPOSITION_SETS.find(pr => pr.id === levelId);
       if (prepSetObj) {
         return state.invitedFriends >= (prepSetObj.requiredFriends || 0);
@@ -3521,6 +3676,9 @@
       }
       if (ARTICLE_BANK[levelId]) {
         return ARTICLE_BANK[levelId].map(item => ({ ...item, mode: 'article', articleSetId: levelId, level: levelId }));
+      }
+      if (MODAL_BANK[levelId]) {
+        return MODAL_BANK[levelId].map(item => ({ ...item, mode: 'modal', modalSetId: levelId, level: levelId }));
       }
       if (PREPOSITION_BANK[levelId]) {
         return PREPOSITION_BANK[levelId].map(item => ({ ...item, mode: 'preposition', prepSetId: levelId, level: levelId }));
@@ -3887,6 +4045,18 @@
                   <span class="text-slate-400 text-base font-extrabold">→</span>
                 </button>
 
+                <button
+                  type="button"
+                  onclick="openSection('modals')"
+                  class="level-card w-full rounded-2xl px-4 py-[14px] text-left flex items-center justify-between gap-3"
+                >
+                  <div>
+                    <div class="text-base font-extrabold text-white leading-tight">Модальные глаголы</div>
+                    <div class="text-xs text-slate-400 font-medium mt-0.5">can, must, should, may и другие</div>
+                  </div>
+                  <span class="text-slate-400 text-base font-extrabold">→</span>
+                </button>
+
 
               </div>
             </div>
@@ -3902,7 +4072,8 @@
       const isPhrasesTab = state.activeCategory === 'phrases';
       const isArticlesTab = state.activeCategory === 'articles';
       const isPrepositionsTab = state.activeCategory === 'prepositions';
-      const isGrammarCategory = ['words', 'tenses', 'phrases', 'articles', 'prepositions'].includes(state.activeCategory);
+      const isModalsTab = state.activeCategory === 'modals';
+      const isGrammarCategory = ['words', 'tenses', 'phrases', 'articles', 'prepositions', 'modals'].includes(state.activeCategory);
       const activeCounts = getAllowedCountsForCategory(state.activeCategory, state.selectedLevel);
       const effectiveCount = normalizeQuestionCount(state.questionCount, state.activeCategory, state.selectedLevel);
 
@@ -4081,17 +4252,56 @@
         `;
       }).join('');
 
-      const activeCardsHtml = isPrepositionsTab
+      const modalCardsHtml = MODAL_SETS.map((md) => {
+        const unlocked = isLevelUnlocked(md.id);
+        const isSelected = isModalsTab && state.selectedModalSet === md.id && unlocked;
+        const reqFriends = md.requiredFriends || 0;
+
+        let rightBadge = '';
+        if (!unlocked) {
+          rightBadge = `
+            <span class="relative z-10 opacity-100 inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-[#1e293b] border border-slate-700 text-[10px] font-bold self-start shrink-0">
+              <svg viewBox="0 0 24 24" class="w-3 h-3 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+                <circle cx="9" cy="7" r="4"></circle>
+                <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
+                <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+              </svg>
+              <span class="text-amber-300">${state.invitedFriends}/${reqFriends}</span>
+            </span>
+          `;
+        }
+
+        return `
+          <button
+            type="button"
+            onclick="handleModalSetClick('${md.id}')"
+            class="level-card ${isGrammarCategory ? 'grammar-level-card' : ''} ${isSelected ? 'selected' : ''} ${!unlocked ? 'locked' : ''} rounded-2xl px-3.5 py-3 text-left flex flex-col justify-between gap-1"
+          >
+            <div class="w-full flex items-center justify-between gap-2">
+              <div class="text-base font-extrabold text-white leading-tight break-words ${!unlocked ? 'locked-dim' : ''}">${md.title}</div>
+              ${rightBadge}
+            </div>
+            <div class="w-full text-xs text-slate-400 font-medium break-words ${!unlocked ? 'locked-dim' : ''}">${md.subtitle}</div>
+          </button>
+        `;
+      }).join('');
+
+      const activeCardsHtml = isModalsTab
+        ? modalCardsHtml
+        : (isPrepositionsTab
         ? prepositionCardsHtml
         : (isArticlesTab
           ? articleCardsHtml
-          : (isPhrasesTab ? phraseCardsHtml : (isTensesTab ? tenseCardsHtml : levelCardsHtml)));
+          : (isPhrasesTab ? phraseCardsHtml : (isTensesTab ? tenseCardsHtml : levelCardsHtml))));
 
-      const sectionLabel = isPrepositionsTab
+      const sectionLabel = isModalsTab
+        ? 'НАБОРЫ МОДАЛЬНЫХ ГЛАГОЛОВ'
+        : (isPrepositionsTab
         ? 'НАБОРЫ ПРЕДЛОГОВ'
         : (isArticlesTab
           ? 'НАБОРЫ АРТИКЛЕЙ'
-          : (isPhrasesTab ? 'НАБОРЫ ФРАЗ' : (isTensesTab ? 'ВЫБЕРИ ВРЕМЯ' : 'ВЫБЕРИ УРОВЕНЬ')));
+          : (isPhrasesTab ? 'НАБОРЫ ФРАЗ' : (isTensesTab ? 'ВЫБЕРИ ВРЕМЯ' : 'ВЫБЕРИ УРОВЕНЬ'))));
 
       const countsHtml = activeCounts.map((cnt) => {
         const active = effectiveCount === cnt;
@@ -4162,7 +4372,7 @@
                 </span>
               </div>
 
-              <div class="grid ${isTensesTab || isPhrasesTab || isArticlesTab || isPrepositionsTab ? 'grid-cols-1' : 'grid-cols-2'} gap-2.5">
+              <div class="grid ${isTensesTab || isPhrasesTab || isArticlesTab || isPrepositionsTab || isModalsTab ? 'grid-cols-1' : 'grid-cols-2'} gap-2.5">
                 ${activeCardsHtml}
               </div>
             </div>
@@ -4239,16 +4449,23 @@
           : 'bg-[#2B1720]/80 border-[#D95770]/35';
         const status = item.isCorrect
           ? '<span class="text-[10px] font-extrabold uppercase tracking-wider text-[#22D3A8]">Верно</span>'
-          : '<span class="text-[10px] font-extrabold uppercase tracking-wider text-[#FB7185]">Ошибка</span>';
+          : '<span class="text-[10px] font-extrabold uppercase tracking-wider text-[#FB7185]">Неверно</span>';
+
+        const hasBlank = typeof item.en === 'string' && item.en.includes('___');
+        const answerShown = item.ru === '— (без артикля)' ? '—' : item.ru;
+        const sentenceHtml = hasBlank
+          ? item.en.replace('___', `<span class="underline decoration-[#16A878] text-[#16A878] font-extrabold">${answerShown}</span>`)
+          : item.en;
 
         return `
           <div class="rounded-2xl ${cardStyle} border px-3.5 py-3 flex items-center gap-3">
             <div class="w-7 h-7 rounded-full ${item.isCorrect ? 'bg-[#16A878]/15 text-[#22D3A8]' : 'bg-[#D95770]/15 text-[#FB7185]'} flex items-center justify-center text-xs font-black shrink-0">${index + 1}</div>
             <div class="flex flex-col min-w-0 flex-1 gap-0.5">
-              <span class="text-sm font-bold text-white leading-snug break-words">${item.en}</span>
-              <span class="text-xs text-slate-400 leading-snug break-words">
+              <span class="text-sm font-bold text-white leading-snug break-words">${sentenceHtml}</span>
+              ${hasBlank ? '' : `<span class="text-xs text-slate-400 leading-snug break-words">
                 ${item.timedOut ? 'Время вышло · ' : ''}${item.ru}
-              </span>
+              </span>`}
+              ${(!item.isCorrect && item.chosenText) ? `<span class="text-xs leading-snug break-words text-slate-400">Твой ответ: <span class="text-[#FB7185] font-bold">${item.chosenText}</span></span>` : ''}
             </div>
             <div class="shrink-0">${status}</div>
           </div>
@@ -4262,10 +4479,10 @@
               <button
                 type="button"
                 onclick="closeMiniApp()"
-                class="w-[38px] h-[38px] rounded-full bg-slate-800/90 hover:bg-slate-800 border border-slate-700/70 flex items-center justify-center text-slate-300 text-sm font-bold transition"
-                aria-label="Закрыть"
+                class="app-back-btn w-[38px] h-[38px] rounded-full bg-slate-800/90 hover:bg-slate-800 border border-slate-700/70 flex items-center justify-center text-slate-300 text-sm font-bold transition"
+                aria-label="Назад"
               >
-                ✕
+                <span style="width: 100%; height: 100%; box-sizing: border-box; font-size: 26px; line-height: 1; display: flex; align-items: center; justify-content: center; transform: translateY(-3px);">←</span>
               </button>
             </div>
             <div class="flex justify-center">${renderLogoHeader()}</div>
@@ -4280,7 +4497,7 @@
                 <div class="rounded-2xl bg-[#0b101b]/90 border border-slate-700/70 py-3 px-2">
                   <div class="text-[10px] font-extrabold uppercase tracking-widest text-slate-400 mb-1">Правильно</div>
                   <div class="text-3xl font-black tracking-tight leading-none">
-                    <span class="text-[#22D3C5]">${state.score}</span><span class="text-[#8290A5] text-xl">/${total}</span>
+                    <span class="text-[#22D3A8]">${state.score}</span><span class="text-[#8290A5]">/${total}</span>
                   </div>
                 </div>
                 <div class="rounded-2xl bg-[#0b101b]/90 border border-slate-700/70 py-3 px-2">
@@ -4288,20 +4505,10 @@
                   <div class="text-3xl font-black tracking-tight leading-none ${accuracy >= 50 ? 'text-[#22D3A8]' : 'text-[#FB7185]'}">${accuracy}%</div>
                 </div>
               </div>
-              <div class="mt-3 px-1">
-                <div class="h-2 rounded-full bg-[#080D17] overflow-hidden border border-slate-700/50">
-                  <div class="h-full rounded-full bg-gradient-to-r from-[#14B8A6] to-[#67E8F9]" style="width:${progressWidth}%;"></div>
-                </div>
-                <div class="flex justify-between text-[10px] font-bold text-slate-500 mt-1.5"><span>РЕЗУЛЬТАТ РАУНДА</span><span>${state.score} из ${total}</span></div>
-              </div>
             </div>
           </div>
 
-          <div class="flex items-center justify-between mt-5 mb-2 px-1">
-            <div class="text-xs font-extrabold uppercase tracking-widest text-slate-300">Разбор ответов</div>
-            <div class="text-[10px] font-bold text-slate-500">${state.history.length} ${state.history.length === 1 ? 'вопрос' : 'вопросов'}</div>
-          </div>
-          <div class="space-y-2 overflow-y-auto pr-0.5 flex-1 min-h-0">
+          <div class="space-y-2 overflow-y-auto pr-0.5 flex-1 min-h-0 mt-5">
             ${wordsHtml}
           </div>
 
@@ -4377,8 +4584,8 @@
                 `).join('')}
               </div>
             </div>
-            <div class="mt-auto w-full pt-8">
-              <button type="button" onclick="startPictureGame()" class="picture-primary-btn relative -top-[10px] mt-auto w-full rounded-2xl font-extrabold py-4 text-base">Начать игру</button>
+            <div class="w-full mt-6">
+              <button type="button" onclick="startPictureGame()" class="picture-primary-btn w-full rounded-2xl font-extrabold py-4 text-base">Начать игру</button>
             </div>
             <div class="mt-3 pb-2 text-xs text-slate-400 text-center">Запоминай английские слова через изображения и тренируй зрительную память. 💡</div>
           </div>
@@ -5027,11 +5234,12 @@
       const isPhraseMode = q.mode === 'phrase';
       const isArticleMode = q.mode === 'article';
       const isPrepositionMode = q.mode === 'preposition';
-      const isInteractiveStepMode = isSentenceMode || isPhraseMode || isArticleMode || isPrepositionMode;
+      const isModalMode = q.mode === 'modal';
+      const isInteractiveStepMode = isSentenceMode || isPhraseMode || isArticleMode || isPrepositionMode || isModalMode;
       const articleDisplayValue = q.ru === '— (без артикля)' ? '—' : q.ru;
       const filledSentence = isSentenceMode && state.answered
         ? q.en.replace('___', `<span class="underline decoration-[#16A878] text-[#16A878] font-extrabold">${q.ru}</span>`)
-        : ((isArticleMode || isPrepositionMode) && state.answered
+        : ((isArticleMode || isPrepositionMode || isModalMode) && state.answered
           ? q.en.replace('___', `<span class="underline decoration-[#16A878] text-[#16A878] font-extrabold">${articleDisplayValue}</span>`)
           : q.en);
       const wordClass = isInteractiveStepMode
@@ -5128,7 +5336,7 @@
     function startQuestionTimer() {
       clearTimers();
       const currentQ = state.questions[state.currentIndex];
-      if (!currentQ || currentQ.mode === 'tense' || currentQ.mode === 'phrase' || currentQ.mode === 'article' || currentQ.mode === 'preposition') {
+      if (!currentQ || currentQ.mode === 'tense' || currentQ.mode === 'phrase' || currentQ.mode === 'article' || currentQ.mode === 'preposition' || currentQ.mode === 'modal') {
         return;
       }
       state.questionStartTime = performance.now();
@@ -5189,11 +5397,12 @@
         ru: q.ru,
         level: q.level,
         isCorrect: Boolean(chosen.isCorrect),
+        chosenText: chosen.text,
         timedOut: false
       });
 
       render();
-      if (q.mode !== 'tense' && q.mode !== 'phrase' && q.mode !== 'article' && q.mode !== 'preposition') {
+      if (q.mode !== 'tense' && q.mode !== 'phrase' && q.mode !== 'article' && q.mode !== 'preposition' && q.mode !== 'modal') {
         scheduleNextQuestion();
       }
     }
@@ -5216,7 +5425,7 @@
       });
 
       render();
-      if (q.mode !== 'tense' && q.mode !== 'phrase' && q.mode !== 'article' && q.mode !== 'preposition') {
+      if (q.mode !== 'tense' && q.mode !== 'phrase' && q.mode !== 'article' && q.mode !== 'preposition' && q.mode !== 'modal') {
         scheduleNextQuestion();
       }
     }
@@ -5275,8 +5484,8 @@
       }
       if (accuracy < 50) {
         return {
-          emoji: '💪',
-          headline: 'Хороший старт!',
+          emoji: '📚',
+          headline: 'Есть над чем поработать!',
           motivation: 'Ошибки уже попали в работу над ошибками — разберём их и станет легче.'
         };
       }
@@ -5302,7 +5511,7 @@
     }
 
     function openSection(category) {
-      if (category === 'words' || category === 'tenses' || category === 'phrases' || category === 'articles' || category === 'prepositions') {
+      if (category === 'words' || category === 'tenses' || category === 'phrases' || category === 'articles' || category === 'prepositions' || category === 'modals') {
         state.activeCategory = category;
         state.homeView = 'category';
         const levelForCount = category === 'tenses'
@@ -5311,7 +5520,7 @@
             ? state.selectedPhraseSet
             : (category === 'articles'
               ? state.selectedArticleSet
-              : (category === 'prepositions' ? state.selectedPrepSet : state.selectedLevel)));
+              : (category === 'prepositions' ? state.selectedPrepSet : (category === 'modals' ? state.selectedModalSet : state.selectedLevel))));
         state.questionCount = normalizeQuestionCount(state.questionCount, category, levelForCount);
         render();
       }
@@ -5360,8 +5569,21 @@
       render();
     }
 
+    function handleModalSetClick(setId) {
+      if (!isLevelUnlocked(setId)) {
+        openInviteModal('modals', setId);
+        return;
+      }
+      state.activeCategory = 'modals';
+      state.selectedModalSet = setId;
+      state.selectedLevel = setId;
+      state.questionCount = normalizeQuestionCount(state.questionCount, 'modals', setId);
+      saveState();
+      render();
+    }
+
     function switchCategory(category) {
-      if (category === 'words' || category === 'tenses' || category === 'phrases' || category === 'articles' || category === 'prepositions') {
+      if (category === 'words' || category === 'tenses' || category === 'phrases' || category === 'articles' || category === 'prepositions' || category === 'modals') {
         state.activeCategory = category;
         const levelForCount = category === 'tenses'
           ? state.selectedTense
@@ -5369,7 +5591,7 @@
             ? state.selectedPhraseSet
             : (category === 'articles'
               ? state.selectedArticleSet
-              : (category === 'prepositions' ? state.selectedPrepSet : state.selectedLevel)));
+              : (category === 'prepositions' ? state.selectedPrepSet : (category === 'modals' ? state.selectedModalSet : state.selectedLevel))));
         state.questionCount = normalizeQuestionCount(state.questionCount, category, levelForCount);
         saveState();
         render();
@@ -5433,7 +5655,7 @@
           ? (state.selectedPhraseSet || 'PH_DAILY')
           : (state.activeCategory === 'articles'
             ? (state.selectedArticleSet || 'ART_INDEF')
-            : (state.activeCategory === 'prepositions' ? (state.selectedPrepSet || 'PREP_TIME') : state.selectedLevel)));
+            : (state.activeCategory === 'prepositions' ? (state.selectedPrepSet || 'PREP_TIME') : (state.activeCategory === 'modals' ? (state.selectedModalSet || 'MOD_CAN') : state.selectedLevel))));
 
       if (state.selectedLevel === MISTAKES_LEVEL_ID && isLevelUnlocked(MISTAKES_LEVEL_ID)) {
         targetId = MISTAKES_LEVEL_ID;
@@ -5442,6 +5664,7 @@
       const isPhraseTarget = Boolean(PHRASE_BANK[targetId]);
       const isArticleTarget = Boolean(ARTICLE_BANK[targetId]);
       const isPrepTarget = Boolean(PREPOSITION_BANK[targetId]);
+      const isModalTarget = Boolean(MODAL_BANK[targetId]);
       const isTenseTarget = Boolean(TENSE_BANK[targetId]) || targetId === 'MIX';
       if (isPhraseTarget) {
         if (!isLevelUnlocked(targetId)) {
@@ -5464,6 +5687,13 @@
         }
         state.activeCategory = 'prepositions';
         state.selectedPrepSet = targetId;
+      } else if (isModalTarget) {
+        if (!isLevelUnlocked(targetId)) {
+          targetId = 'MOD_CAN';
+          state.selectedModalSet = 'MOD_CAN';
+        }
+        state.activeCategory = 'modals';
+        state.selectedModalSet = targetId;
       } else if (isTenseTarget) {
         if (!isLevelUnlocked(targetId)) {
           targetId = 'PS';
@@ -5485,6 +5715,7 @@
         if (isPhraseTarget) return { ...item, mode: 'phrase', phraseSetId: item.phraseSetId || targetId };
         if (isArticleTarget) return { ...item, mode: 'article', articleSetId: item.articleSetId || targetId };
         if (isPrepTarget) return { ...item, mode: 'preposition', prepSetId: item.prepSetId || targetId };
+        if (isModalTarget) return { ...item, mode: 'modal', modalSetId: item.modalSetId || targetId };
         if (isTenseTarget) return { ...item, mode: 'tense', tenseId: item.tenseId || targetId };
         return item;
       });
@@ -5508,6 +5739,8 @@
           state.selectedLevel = isLevelUnlocked(state.selectedPhraseSet) ? state.selectedPhraseSet : 'PH_DAILY';
         } else if (state.activeCategory === 'articles') {
           state.selectedLevel = isLevelUnlocked(state.selectedArticleSet) ? state.selectedArticleSet : 'ART_A_AN';
+        } else if (state.activeCategory === 'modals') {
+          state.selectedLevel = isLevelUnlocked(state.selectedModalSet) ? state.selectedModalSet : 'MOD_CAN';
         } else if (state.activeCategory === 'prepositions') {
           state.selectedLevel = isLevelUnlocked(state.selectedPrepSet) ? state.selectedPrepSet : 'PREP_TIME';
         } else {
@@ -5592,7 +5825,8 @@
         tenses: TENSES,
         phrases: PHRASE_SETS,
         articles: ARTICLE_SETS,
-        prepositions: PREPOSITION_SETS
+        prepositions: PREPOSITION_SETS,
+        modals: MODAL_SETS
       };
       const sourceItems = lists[source] || LEVELS;
       const lockedItems = sourceItems.filter(item => (item.requiredFriends || 0) > state.invitedFriends);

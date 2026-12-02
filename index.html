@@ -187,6 +187,12 @@
       border:1px solid #1e293b !important; color:#e2e8f0 !important;
       box-shadow:0 2px 8px rgba(0,0,0,.22) !important;
     }
+    /* Единый стиль стрелки «назад» во всём приложении (как в игре «Угадай слово по картинке») */
+    .app-back-btn {
+      background:#111827 !important; background-color:#111827 !important;
+      border:1px solid #1e293b !important; color:#e2e8f0 !important;
+      box-shadow:0 2px 8px rgba(0,0,0,.22) !important;
+    }
     .picture-theme .picture-secondary-btn,
     .picture-theme .picture-category-btn,
     .picture-theme .picture-choice-btn,
@@ -4122,7 +4128,7 @@
                 <button
                   type="button"
                   onclick="backToSections()"
-                  class="w-[38px] h-[38px] rounded-full bg-[#111827] hover:bg-[#172033] border border-slate-800 inline-flex items-center justify-center text-slate-300 leading-none font-extrabold transition"
+                  class="app-back-btn w-[38px] h-[38px] rounded-full bg-[#111827] hover:bg-[#172033] border border-slate-800 inline-flex items-center justify-center text-slate-300 leading-none font-extrabold transition"
                   aria-label="К разделам"
                 >
                   <span style="width: 100%; height: 100%; box-sizing: border-box; font-size: 26px; line-height: 1; display: flex; align-items: center; justify-content: center; transform: translateY(-3px);">←</span>
@@ -4478,7 +4484,7 @@
       </div>`;
     }
     function renderPictureGameResult() {
-      return `<div class="picture-theme min-h-screen px-5 py-6 flex flex-col safe-bottom"><button onclick="backPictureStep()" class="picture-back-btn w-[38px] h-[38px] rounded-full inline-flex items-center justify-center"><span style="font-size:26px;transform:translateY(-3px)">←</span></button><div class="flex-1 flex flex-col items-center justify-center text-center"><div class="text-5xl mb-5">🎉</div><h2 class="text-2xl font-black text-white">Раунд завершён!</h2><p class="text-base font-bold text-slate-300 mt-3">Правильных ответов: ${state.pictureCorrectCount} из ${state.pictureQuestions.length}.</p></div><button onclick="startPictureGame()" class="picture-primary-btn w-full rounded-2xl py-4 font-extrabold">СЫГРАТЬ ЕЩЁ РАЗ</button><button onclick="exitPictureGame()" class="picture-secondary-btn w-full rounded-2xl py-3 mt-3 font-bold">В МЕНЮ</button></div>`;
+      return `<div class="picture-theme min-h-screen px-5 py-6 flex flex-col safe-bottom"><button onclick="backPictureStep()" class="picture-back-btn w-[38px] h-[38px] rounded-full inline-flex items-center justify-center"><span style="font-size:26px;transform:translateY(-3px)">←</span></button><div class="flex-1 flex flex-col items-center justify-center text-center"><div class="text-5xl mb-5">🎉</div><h2 class="text-2xl font-black text-white">Раунд завершён!</h2><p class="text-base font-bold text-slate-300 mt-3">Правильных ответов: ${state.pictureCorrectCount} из ${state.pictureQuestions.length}.</p></div><div style="margin-bottom:24px"><button onclick="startPictureGame()" class="picture-primary-btn w-full rounded-2xl py-4 font-extrabold">СЫГРАТЬ ЕЩЁ РАЗ</button><button onclick="exitPictureGame()" class="picture-secondary-btn w-full rounded-2xl py-3 mt-3 font-bold">В МЕНЮ</button></div></div>`;
     }
 
     // Игра «Заполни пропущенную букву»: запускается сразу при нажатии на карточку.
@@ -4575,7 +4581,7 @@
       const activeIndex = difficultyButtons.findIndex(([key])=>key===state.letterDifficulty);
       return `<div class="min-h-screen flex flex-col px-4 pt-4 pb-6 safe-bottom">
         <div class="relative flex items-center justify-center mb-5 min-h-[35px]">
-          <button onclick="exitLetterGame()" class="absolute left-0 top-1/2 -translate-y-1/2 z-30 w-[38px] h-[38px] min-w-[38px] min-h-[38px] shrink-0 p-0 rounded-full bg-[#111827] hover:bg-[#172033] border border-slate-800 inline-flex items-center justify-center text-slate-300 leading-none font-extrabold cursor-pointer pointer-events-auto" aria-label="Назад" style="touch-action:manipulation"><span style="font-size:26px;transform:translateY(-3px);pointer-events:none">←</span></button>
+          <button onclick="exitLetterGame()" class="app-back-btn absolute left-0 top-1/2 -translate-y-1/2 z-30 w-[38px] h-[38px] min-w-[38px] min-h-[38px] shrink-0 p-0 rounded-full bg-[#111827] hover:bg-[#172033] border border-slate-800 inline-flex items-center justify-center text-slate-300 leading-none font-extrabold cursor-pointer pointer-events-auto" aria-label="Назад" style="touch-action:manipulation"><span style="font-size:26px;transform:translateY(-3px);pointer-events:none">←</span></button>
           <div class="text-xs font-extrabold tracking-widest text-slate-300 text-center">ИГРОВЫЕ ЗАДАНИЯ</div>
         </div>
         <div class="relative -top-[50px] flex flex-1 w-full flex-col items-center justify-center text-center">
@@ -4599,7 +4605,7 @@
     }
     function renderLetterGameResult(){
       const total=state.letterQuestions.length;
-      return `<div class="min-h-screen px-5 py-6 flex flex-col safe-bottom"><button onclick="exitLetterGame()" aria-label="Назад" style="touch-action:manipulation" class="relative z-30 w-[38px] h-[38px] min-w-[38px] min-h-[38px] shrink-0 p-0 rounded-full bg-[#111827] border border-slate-800 inline-flex items-center justify-center text-slate-300 cursor-pointer pointer-events-auto"><span style="font-size:26px;transform:translateY(-3px);pointer-events:none">←</span></button><div class="flex-1 flex flex-col items-center justify-center text-center"><div class="text-5xl mb-5">🎉</div><h2 class="text-2xl font-black text-white">Раунд завершён!</h2></div><button onclick="openLetterGame()" class="wr-game-yellow w-full rounded-2xl py-4 font-extrabold">СЫГРАТЬ ЕЩЁ РАЗ</button><button onclick="exitLetterGame()" class="w-full rounded-2xl py-3 mt-3 bg-[#111827] border border-slate-800 text-slate-200 font-bold">В МЕНЮ</button></div>`;
+      return `<div class="min-h-screen px-5 py-6 flex flex-col safe-bottom"><button onclick="exitLetterGame()" aria-label="Назад" style="touch-action:manipulation" class="app-back-btn relative z-30 w-[38px] h-[38px] min-w-[38px] min-h-[38px] shrink-0 p-0 rounded-full bg-[#111827] border border-slate-800 inline-flex items-center justify-center text-slate-300 cursor-pointer pointer-events-auto"><span style="font-size:26px;transform:translateY(-3px);pointer-events:none">←</span></button><div class="flex-1 flex flex-col items-center justify-center text-center"><div class="text-5xl mb-5">🎉</div><h2 class="text-2xl font-black text-white">Раунд завершён!</h2></div><button onclick="openLetterGame()" class="wr-game-yellow w-full rounded-2xl py-4 font-extrabold">СЫГРАТЬ ЕЩЁ РАЗ</button><button onclick="exitLetterGame()" class="w-full rounded-2xl py-3 mt-3 bg-[#111827] border border-slate-800 text-slate-200 font-bold">В МЕНЮ</button></div>`;
     }
 
     function openWordCatchGame() {
@@ -4632,7 +4638,7 @@
         return `
           <div class="min-h-screen px-4 pt-[10px] pb-8 safe-bottom flex flex-col">
             <div class="relative flex items-center justify-between mb-8">
-              <div class="flex justify-start"><button onclick="exitWordCatchGame()" class="w-[38px] h-[38px] rounded-full bg-[#111827] hover:bg-[#172033] border border-slate-800 inline-flex items-center justify-center text-slate-300 leading-none font-extrabold transition"><span style="width: 100%; height: 100%; box-sizing: border-box; font-size: 26px; line-height: 1; display: flex; align-items: center; justify-content: center; transform: translateY(-3px);">←</span></button></div>
+              <div class="flex justify-start"><button onclick="exitWordCatchGame()" class="app-back-btn w-[38px] h-[38px] rounded-full bg-[#111827] hover:bg-[#172033] border border-slate-800 inline-flex items-center justify-center text-slate-300 leading-none font-extrabold transition"><span style="width: 100%; height: 100%; box-sizing: border-box; font-size: 26px; line-height: 1; display: flex; align-items: center; justify-content: center; transform: translateY(-3px);">←</span></button></div>
               <div class="absolute left-1/2 -translate-x-1/2 whitespace-nowrap text-xs font-extrabold tracking-widest text-slate-400 text-center">ИГРОВЫЕ ЗАДАНИЯ</div>
               <div class="flex justify-end"><button type="button" onclick="openFriendsModal()" class="inline-flex items-center justify-center gap-1.5 px-2.5 py-1 rounded-full bg-[#111827] hover:bg-[#172033] border border-slate-800 text-slate-200 text-[11px] font-extrabold" aria-label="Список приглашённых друзей">
                 <svg viewBox="0 0 24 24" class="w-3.5 h-3.5 text-[#cbd5e1] shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
@@ -4735,7 +4741,7 @@
         return `
           <div class="min-h-screen flex flex-col px-4 pt-4 pb-4 safe-bottom">
             <div class="flex items-center justify-between">
-              <button onclick="exitWordCatchGame()" class="w-[38px] h-[38px] rounded-full bg-[#111827] hover:bg-[#172033] border border-slate-800 inline-flex items-center justify-center text-slate-300 leading-none font-extrabold transition"><span style="width: 100%; height: 100%; box-sizing: border-box; font-size: 26px; line-height: 1; display: flex; align-items: center; justify-content: center; transform: translateY(-3px);">←</span></button>
+              <button onclick="exitWordCatchGame()" class="app-back-btn w-[38px] h-[38px] rounded-full bg-[#111827] hover:bg-[#172033] border border-slate-800 inline-flex items-center justify-center text-slate-300 leading-none font-extrabold transition"><span style="width: 100%; height: 100%; box-sizing: border-box; font-size: 26px; line-height: 1; display: flex; align-items: center; justify-content: center; transform: translateY(-3px);">←</span></button>
               
             </div>
             <div class="mt-4 mb-0 rounded-2xl bg-[#111827] border border-slate-800 px-4 py-3 shadow-lg flex items-center justify-center text-center">
@@ -4761,7 +4767,7 @@
       return `
         <div class="min-h-screen px-5 py-4 flex flex-col">
           <div class="flex items-center justify-start">
-            <button onclick="openWordCatchGame()" class="w-[38px] h-[38px] rounded-full bg-[#111827] hover:bg-[#172033] border border-slate-800 inline-flex items-center justify-center text-slate-300 leading-none font-extrabold transition" aria-label="Назад к настройкам игры"><span style="width: 100%; height: 100%; box-sizing: border-box; font-size: 26px; line-height: 1; display: flex; align-items: center; justify-content: center; transform: translateY(-3px);">←</span></button>
+            <button onclick="openWordCatchGame()" class="app-back-btn w-[38px] h-[38px] rounded-full bg-[#111827] hover:bg-[#172033] border border-slate-800 inline-flex items-center justify-center text-slate-300 leading-none font-extrabold transition" aria-label="Назад к настройкам игры"><span style="width: 100%; height: 100%; box-sizing: border-box; font-size: 26px; line-height: 1; display: flex; align-items: center; justify-content: center; transform: translateY(-3px);">←</span></button>
           </div>
           <div class="flex-1 flex flex-col items-center justify-center text-center w-full max-w-sm mx-auto relative top-[10px]">
             <div class="text-xl font-black text-white leading-snug px-2">${resultMessage}</div>
@@ -5054,7 +5060,7 @@
             <button
               type="button"
               onclick="quitToHome()"
-              class="w-[38px] h-[38px] rounded-full bg-slate-800/90 hover:bg-slate-800 border border-slate-700/70 flex items-center justify-center text-slate-300 text-sm font-bold transition"
+              class="app-back-btn w-[38px] h-[38px] rounded-full bg-slate-800/90 hover:bg-slate-800 border border-slate-700/70 flex items-center justify-center text-slate-300 text-sm font-bold transition"
               aria-label="Назад"
             >
               <span style="width: 100%; height: 100%; box-sizing: border-box; font-size: 26px; line-height: 1; display: flex; align-items: center; justify-content: center; transform: translateY(-3px);">←</span>
@@ -5072,7 +5078,7 @@
             <button
               type="button"
               onclick="quitToHome()"
-              class="w-[38px] h-[38px] rounded-full bg-slate-800/90 hover:bg-slate-800 border border-slate-700/70 flex items-center justify-center text-slate-300 text-sm font-bold transition"
+              class="app-back-btn w-[38px] h-[38px] rounded-full bg-slate-800/90 hover:bg-slate-800 border border-slate-700/70 flex items-center justify-center text-slate-300 text-sm font-bold transition"
               aria-label="Назад"
             >
               <span style="width: 100%; height: 100%; box-sizing: border-box; font-size: 26px; line-height: 1; display: flex; align-items: center; justify-content: center; transform: translateY(-3px);">←</span>

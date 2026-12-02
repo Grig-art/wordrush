@@ -510,6 +510,13 @@
       { id: 'MOD_MIX', title: 'MIX', subtitle: 'Все модальные глаголы и выражения', requiredFriends: 3 }
     ];
 
+    const PRONOUN_SETS = [
+      { id: 'PRON_PERSONAL', title: 'Личные местоимения', subtitle: 'I / me, he / him, they / them', requiredFriends: 0 },
+      { id: 'PRON_POSS', title: 'Притяжательные', subtitle: 'my / mine, your / yours, their / theirs', requiredFriends: 0 },
+      { id: 'PRON_REFL', title: 'Возвратные', subtitle: 'myself, himself, themselves', requiredFriends: 1 },
+      { id: 'PRON_MIX', title: 'MIX', subtitle: 'Все местоимения и сочетания', requiredFriends: 3 }
+    ];
+
     const MISTAKES_LEVEL_ID = 'MISTAKES';
     const WORD_QUESTION_COUNTS = [5, 10, 20, 30, 40, 50];
     const TENSE_QUESTION_COUNTS = [5, 10, 20];
@@ -517,6 +524,7 @@
     const ARTICLE_QUESTION_COUNTS = [5, 10, 20];
     const PREPOSITION_QUESTION_COUNTS = [5, 10, 20];
     const MODAL_QUESTION_COUNTS = [5, 10, 20];
+    const PRONOUN_QUESTION_COUNTS = [5, 10, 20];
     const QUESTION_COUNTS = WORD_QUESTION_COUNTS;
     const QUESTION_TIME_MS = 7000;
 
@@ -3366,7 +3374,139 @@
 
     const MODAL_BANK = createModalBank();
 
+    function createPronounBank() {
+      const sets = {
+        PRON_PERSONAL: [
+          ['My brother is tall. ___ plays basketball every day.', 'He', ['Him', 'His', 'Himself']],
+          ['I love my grandmother. I visit ___ every weekend.', 'her', ['she', 'hers', 'herself']],
+          ['Anna and I are friends. ___ study together.', 'We', ['Us', 'Our', 'Ours']],
+          ['Can you help ___ with this bag, please?', 'me', ['I', 'my', 'mine']],
+          ['Where are the keys? I can’t find ___.', 'them', ['they', 'their', 'theirs']],
+          ['This is Tom. Do you know ___?', 'him', ['he', 'his', 'himself']],
+          ['The cat is hungry. Give ___ some food.', 'it', ['its', 'itself', 'they']],
+          ['___ am a student, and my sister is a teacher.', 'I', ['Me', 'My', 'Mine']],
+          ['My parents live in Rome. We often call ___.', 'them', ['they', 'their', 'themselves']],
+          ['Are ___ coming to the party tonight, Kate?', 'you', ['your', 'yours', 'yourself']],
+          ['Mary is my best friend. I trust ___ completely.', 'her', ['she', 'hers', 'herself']],
+          ['The children are tired. ___ want to go home.', 'They', ['Them', 'Their', 'Theirs']],
+          ['Listen to ___! I have something important to say.', 'me', ['I', 'my', 'mine']],
+          ['Look at the dog! ___ is running so fast.', 'It', ['Its', 'Him', 'Itself']],
+          ['My sister and I like pizza. Mum cooks it for ___ every Friday.', 'us', ['we', 'our', 'ours']],
+          ['Peter lost his phone, so I gave ___ mine.', 'him', ['he', 'his', 'himself']],
+          ['You and Sam are late. ___ must hurry.', 'You', ['Your', 'Yours', 'Yourselves']],
+          ['I can’t hear ___. Could you speak louder?', 'you', ['your', 'yours', 'yourself']],
+          ['This is Lisa. ___ is my cousin.', 'She', ['Her', 'Hers', 'Herself']],
+          ['Please send ___ the photos. We’d love to see them.', 'us', ['we', 'our', 'ours']],
+          ['Where is Max? I need to talk to ___.', 'him', ['he', 'his', 'himself']],
+          ['It’s a beautiful city. Everyone loves ___.', 'it', ['its', 'itself', 'they']],
+          ['Our neighbours are noisy. ___ play loud music at night.', 'They', ['Them', 'Their', 'Theirs']],
+          ['Here are the tickets. Please give ___ to Dad.', 'them', ['they', 'their', 'theirs']]
+        ],
+        PRON_POSS: [
+          ['I forgot ___ umbrella at home.', 'my', ['mine', 'me', 'I']],
+          ['Is this your bag? — No, ___ is the black one.', 'mine', ['my', 'me', 'I']],
+          ['She loves ___ job. She’s a doctor.', 'her', ['hers', 'she', 'herself']],
+          ['The red car is ___. We bought it last week.', 'ours', ['our', 'us', 'we']],
+          ['Tom and Ann left ___ keys on the table.', 'their', ['theirs', 'them', 'they']],
+          ['These shoes aren’t mine. Are they ___?', 'yours', ['your', 'you', 'yourself']],
+          ['The dog is wagging ___ tail.', 'its', ['it’s', 'it', 'itself']],
+          ['We’re proud of ___ team.', 'our', ['ours', 'us', 'we']],
+          ['Is that jacket ___, Mark? — Yes, it’s mine.', 'yours', ['your', 'you', 'yourself']],
+          ['He broke ___ leg while skiing.', 'his', ['him', 'he', 'himself']],
+          ['My phone is old, but ___ is brand new.', 'hers', ['her', 'she', 'herself']],
+          ['Can I borrow ___ pen? I forgot mine.', 'your', ['yours', 'you', 'yourself']],
+          ['This house isn’t ours. It’s ___.', 'theirs', ['their', 'them', 'they']],
+          ['Anna and I did ___ homework together.', 'our', ['ours', 'us', 'we']],
+          ['Whose coat is this? — It’s ___. I left it here yesterday.', 'mine', ['my', 'me', 'I']],
+          ['The company changed ___ logo last year.', 'its', ['it’s', 'it', 'itself']],
+          ['A friend of ___ called me yesterday.', 'mine', ['my', 'me', 'I']],
+          ['She put ___ hand on my shoulder.', 'her', ['hers', 'she', 'herself']],
+          ['I like your idea, but ___ is better.', 'ours', ['our', 'us', 'we']],
+          ['Don’t take that bag. It isn’t ___.', 'yours', ['your', 'you', 'yourself']],
+          ['The kids are washing ___ hands.', 'their', ['theirs', 'them', 'they']],
+          ['Is this pencil ___ or Sara’s?', 'yours', ['your', 'you', 'yourself']],
+          ['He lost ___ wallet, so he went to the police.', 'his', ['him', 'he', 'himself']],
+          ['These books are ___, not yours.', 'mine', ['my', 'me', 'I']]
+        ],
+        PRON_REFL: [
+          ['I cut ___ while cooking dinner.', 'myself', ['me', 'my', 'mine']],
+          ['We built this treehouse by ___.', 'ourselves', ['us', 'our', 'ours']],
+          ['Be careful, or you’ll hurt ___!', 'yourself', ['you', 'your', 'yours']],
+          ['He lives by ___ in a small flat.', 'himself', ['him', 'his', 'he']],
+          ['She made the whole dress by ___.', 'herself', ['her', 'hers', 'she']],
+          ['The kids behaved ___ at the museum.', 'themselves', ['them', 'their', 'theirs']],
+          ['The old door closed by ___.', 'itself', ['its', 'it’s', 'their']],
+          ['Kids, help ___ to some cake!', 'yourselves', ['yourself', 'you', 'themselves']],
+          ['I taught ___ to play the guitar.', 'myself', ['me', 'my', 'mine']],
+          ['Please make ___ at home.', 'yourself', ['you', 'your', 'yours']],
+          ['We enjoyed ___ at the party.', 'ourselves', ['us', 'our', 'ours']],
+          ['She enjoyed ___ a lot at the concert.', 'herself', ['hers', 'she', 'his']],
+          ['They introduced ___ to the new teacher.', 'themselves', ['their', 'theirs', 'they']],
+          ['Don’t worry about us. We can take care of ___.', 'ourselves', ['us', 'our', 'ours']],
+          ['He hurt ___ while playing football.', 'himself', ['his', 'he', 'hers']],
+          ['The machine turns off by ___.', 'itself', ['its', 'it’s', 'they']],
+          ['I’m proud of ___ for finishing the marathon.', 'myself', ['me', 'my', 'mine']],
+          ['She looked at ___ in the mirror and smiled.', 'herself', ['hers', 'she', 'his']],
+          ['We told ___ that everything would be fine.', 'ourselves', ['us', 'our', 'ours']],
+          ['You did all this by ___? Impressive!', 'yourself', ['you', 'your', 'yours']],
+          ['They bought ___ a new car.', 'themselves', ['their', 'they', 'theirs']],
+          ['The little girl can feed ___ now.', 'herself', ['hers', 'she', 'his']],
+          ['I made this soup all by ___.', 'myself', ['me', 'my', 'mine']],
+          ['Tom fixed the bike by ___.', 'himself', ['his', 'he', 'hers']]
+        ],
+        PRON_MIX: [
+          ['Look at ___ flowers here! They smell lovely.', 'these', ['this', 'that', 'it']],
+          ['Who is ___ man over there?', 'that', ['these', 'those', 'them']],
+          ['There isn’t ___ milk in the fridge.', 'any', ['some', 'a', 'many']],
+          ['I’d like ___ water, please.', 'some', ['any', 'many', 'a few']],
+          ['I didn’t eat ___ yesterday.', 'anything', ['nothing', 'nobody', 'somebody']],
+          ['___ called while you were out.', 'Somebody', ['Whose', 'Which', 'Whom']],
+          ['The woman ___ lives next door is a doctor.', 'who', ['whose', 'whom', 'which']],
+          ['This is the book ___ I told you about.', 'that', ['who', 'whose', 'whom']],
+          ['___ umbrella is this? It’s been here all day.', 'Whose', ['Who', 'Whom', 'Who’s']],
+          ['My friend, ___ lives in Spain, is visiting us.', 'who', ['whose', 'whom', 'which']],
+          ['___ of these two bags is yours?', 'Which', ['What', 'Who', 'Whom']],
+          ['Everyone ___ happy at the party.', 'was', ['were', 'are', 'be']],
+          ['___ is perfect, but we can try to be better.', 'Nobody', ['Whose', 'Whom', 'Those']],
+          ['There are ___ apples left. Let’s buy more.', 'no', ['none', 'any', 'anything']],
+          ['We invited ___ our friends to the wedding.', 'all', ['every', 'each', 'any']],
+          ['___ student in the class has a laptop.', 'Every', ['All', 'Both', 'Many']],
+          ['I have ___ money left. I can’t buy lunch.', 'little', ['few', 'many', 'a few']],
+          ['She has ___ friends in this city. She feels lonely.', 'few', ['little', 'much', 'any']],
+          ['How ___ people came to the party?', 'many', ['much', 'little', 'a little']],
+          ['How ___ time do we have?', 'much', ['many', 'few', 'a few']],
+          ['Is ___ your brother over there?', 'that', ['those', 'these', 'them']],
+          ['___ are my parents in the photo.', 'These', ['This', 'That', 'It']],
+          ['I like ___ colour better than that one.', 'this', ['these', 'those', 'them']],
+          ['___ is cold today.', 'It', ['This', 'There', 'He']],
+          ['I don’t know ___ she is, but she looks kind.', 'who', ['whom', 'whose', 'which']],
+          ['There is ___ in the room. It’s completely empty.', 'nobody', ['anybody', 'somebody', 'everybody']],
+          ['I looked everywhere, but I couldn’t find my keys ___.', 'anywhere', ['somewhere', 'nowhere', 'everywhere']]
+        ]
+      };
+
+      const bank = {};
+      for (const [setId, items] of Object.entries(sets)) {
+        const setObj = PRONOUN_SETS.find(s => s.id === setId);
+        bank[setId] = items.map(([sentence, ru, distractors]) => ({
+          mode: 'pronoun',
+          pronounSetId: setId,
+          en: sentence,
+          ipa: setObj ? setObj.title : 'МЕСТОИМЕНИЯ',
+          ru,
+          distractors,
+          level: setId
+        }));
+      }
+      return bank;
+    }
+
+    const PRONOUN_BANK = createPronounBank();
+
     function getAllowedCountsForCategory(category, levelId) {
+      if (category === 'pronouns' || PRONOUN_BANK[levelId]) {
+        return PRONOUN_QUESTION_COUNTS;
+      }
       if (category === 'modals' || MODAL_BANK[levelId]) {
         return MODAL_QUESTION_COUNTS;
       }
@@ -3509,11 +3649,12 @@
       ...loadState(),
       screen: 'home',
       homeView: 'sections',
-      activeCategory: 'words', // 'words' | 'tenses' | 'phrases' | 'articles' | 'prepositions' | 'modals'
+      activeCategory: 'words', // 'words' | 'tenses' | 'phrases' | 'articles' | 'prepositions' | 'modals' | 'pronouns'
       selectedPhraseSet: 'PH_DAILY',
       selectedArticleSet: 'ART_A_AN',
       selectedPrepSet: 'PREP_TIME',
       selectedModalSet: 'MOD_CAN',
+      selectedPronounSet: 'PRON_PERSONAL',
       isMistakesRound: false,
       questions: [],
       currentIndex: 0,
@@ -3574,6 +3715,10 @@
         const found = ARTICLE_BANK[preferredLevel].find(item => item.en === en);
         if (found) return { ...found, mode: 'article', level: preferredLevel };
       }
+      if (preferredLevel && PRONOUN_BANK[preferredLevel]) {
+        const found = PRONOUN_BANK[preferredLevel].find(item => item.en === en);
+        if (found) return { ...found, mode: 'pronoun', level: preferredLevel };
+      }
       if (preferredLevel && MODAL_BANK[preferredLevel]) {
         const found = MODAL_BANK[preferredLevel].find(item => item.en === en);
         if (found) return { ...found, mode: 'modal', level: preferredLevel };
@@ -3581,6 +3726,10 @@
       if (preferredLevel && PREPOSITION_BANK[preferredLevel]) {
         const found = PREPOSITION_BANK[preferredLevel].find(item => item.en === en);
         if (found) return { ...found, mode: 'preposition', level: preferredLevel };
+      }
+      for (const [pnId, items] of Object.entries(PRONOUN_BANK)) {
+        const found = items.find(item => item.en === en);
+        if (found) return { ...found, mode: 'pronoun', level: pnId };
       }
       for (const [mId, items] of Object.entries(MODAL_BANK)) {
         const found = items.find(item => item.en === en);
@@ -3649,6 +3798,10 @@
       if (articleSetObj) {
         return state.invitedFriends >= (articleSetObj.requiredFriends || 0);
       }
+      const pronounSetObj = PRONOUN_SETS.find(pn => pn.id === levelId);
+      if (pronounSetObj) {
+        return state.invitedFriends >= (pronounSetObj.requiredFriends || 0);
+      }
       const modalSetObj = MODAL_SETS.find(m => m.id === levelId);
       if (modalSetObj) {
         return state.invitedFriends >= (modalSetObj.requiredFriends || 0);
@@ -3676,6 +3829,9 @@
       }
       if (ARTICLE_BANK[levelId]) {
         return ARTICLE_BANK[levelId].map(item => ({ ...item, mode: 'article', articleSetId: levelId, level: levelId }));
+      }
+      if (PRONOUN_BANK[levelId]) {
+        return PRONOUN_BANK[levelId].map(item => ({ ...item, mode: 'pronoun', pronounSetId: levelId, level: levelId }));
       }
       if (MODAL_BANK[levelId]) {
         return MODAL_BANK[levelId].map(item => ({ ...item, mode: 'modal', modalSetId: levelId, level: levelId }));
@@ -4057,6 +4213,18 @@
                   <span class="text-slate-400 text-base font-extrabold">→</span>
                 </button>
 
+                <button
+                  type="button"
+                  onclick="openSection('pronouns')"
+                  class="level-card w-full rounded-2xl px-4 py-[14px] text-left flex items-center justify-between gap-3"
+                >
+                  <div>
+                    <div class="text-base font-extrabold text-white leading-tight">Местоимения</div>
+                    <div class="text-xs text-slate-400 font-medium mt-0.5">Личные, притяжательные, возвратные и другие</div>
+                  </div>
+                  <span class="text-slate-400 text-base font-extrabold">→</span>
+                </button>
+
 
               </div>
             </div>
@@ -4073,7 +4241,8 @@
       const isArticlesTab = state.activeCategory === 'articles';
       const isPrepositionsTab = state.activeCategory === 'prepositions';
       const isModalsTab = state.activeCategory === 'modals';
-      const isGrammarCategory = ['words', 'tenses', 'phrases', 'articles', 'prepositions', 'modals'].includes(state.activeCategory);
+      const isPronounsTab = state.activeCategory === 'pronouns';
+      const isGrammarCategory = ['words', 'tenses', 'phrases', 'articles', 'prepositions', 'modals', 'pronouns'].includes(state.activeCategory);
       const activeCounts = getAllowedCountsForCategory(state.activeCategory, state.selectedLevel);
       const effectiveCount = normalizeQuestionCount(state.questionCount, state.activeCategory, state.selectedLevel);
 
@@ -4287,21 +4456,60 @@
         `;
       }).join('');
 
-      const activeCardsHtml = isModalsTab
+      const pronounCardsHtml = PRONOUN_SETS.map((pn) => {
+        const unlocked = isLevelUnlocked(pn.id);
+        const isSelected = isPronounsTab && state.selectedPronounSet === pn.id && unlocked;
+        const reqFriends = pn.requiredFriends || 0;
+
+        let rightBadge = '';
+        if (!unlocked) {
+          rightBadge = `
+            <span class="relative z-10 opacity-100 inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-[#1e293b] border border-slate-700 text-[10px] font-bold self-start shrink-0">
+              <svg viewBox="0 0 24 24" class="w-3 h-3 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+                <circle cx="9" cy="7" r="4"></circle>
+                <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
+                <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+              </svg>
+              <span class="text-amber-300">${state.invitedFriends}/${reqFriends}</span>
+            </span>
+          `;
+        }
+
+        return `
+          <button
+            type="button"
+            onclick="handlePronounSetClick('${pn.id}')"
+            class="level-card ${isGrammarCategory ? 'grammar-level-card' : ''} ${isSelected ? 'selected' : ''} ${!unlocked ? 'locked' : ''} rounded-2xl px-3.5 py-3 text-left flex flex-col justify-between gap-1"
+          >
+            <div class="w-full flex items-center justify-between gap-2">
+              <div class="text-base font-extrabold text-white leading-tight break-words ${!unlocked ? 'locked-dim' : ''}">${pn.title}</div>
+              ${rightBadge}
+            </div>
+            <div class="w-full text-xs text-slate-400 font-medium break-words ${!unlocked ? 'locked-dim' : ''}">${pn.subtitle}</div>
+          </button>
+        `;
+      }).join('');
+
+      const activeCardsHtml = isPronounsTab
+        ? pronounCardsHtml
+        : (isModalsTab
         ? modalCardsHtml
         : (isPrepositionsTab
         ? prepositionCardsHtml
         : (isArticlesTab
           ? articleCardsHtml
-          : (isPhrasesTab ? phraseCardsHtml : (isTensesTab ? tenseCardsHtml : levelCardsHtml))));
+          : (isPhrasesTab ? phraseCardsHtml : (isTensesTab ? tenseCardsHtml : levelCardsHtml)))));
 
-      const sectionLabel = isModalsTab
+      const sectionLabel = isPronounsTab
+        ? 'НАБОРЫ МЕСТОИМЕНИЙ'
+        : (isModalsTab
         ? 'НАБОРЫ МОДАЛЬНЫХ ГЛАГОЛОВ'
         : (isPrepositionsTab
         ? 'НАБОРЫ ПРЕДЛОГОВ'
         : (isArticlesTab
           ? 'НАБОРЫ АРТИКЛЕЙ'
-          : (isPhrasesTab ? 'НАБОРЫ ФРАЗ' : (isTensesTab ? 'ВЫБЕРИ ВРЕМЯ' : 'ВЫБЕРИ УРОВЕНЬ'))));
+          : (isPhrasesTab ? 'НАБОРЫ ФРАЗ' : (isTensesTab ? 'ВЫБЕРИ ВРЕМЯ' : 'ВЫБЕРИ УРОВЕНЬ')))));
 
       const countsHtml = activeCounts.map((cnt) => {
         const active = effectiveCount === cnt;
@@ -4327,8 +4535,8 @@
         : 'Ошибок пока нет — так держать!';
 
       const startButtonText = isMistakesSelected
-        ? `РАБОТА НАД ОШИБКАМИ (${mistakesCount}) →`
-        : 'НАЧАТЬ РАУНД →';
+        ? `РАБОТА НАД ОШИБКАМИ (${mistakesCount})`
+        : 'НАЧАТЬ РАУНД';
 
       return `
         <div class="flex-1 flex flex-col justify-between px-4 pt-2 pb-4 safe-bottom min-h-screen">
@@ -4372,7 +4580,7 @@
                 </span>
               </div>
 
-              <div class="grid ${isTensesTab || isPhrasesTab || isArticlesTab || isPrepositionsTab || isModalsTab ? 'grid-cols-1' : 'grid-cols-2'} gap-2.5">
+              <div class="grid ${isTensesTab || isPhrasesTab || isArticlesTab || isPrepositionsTab || isModalsTab || isPronounsTab ? 'grid-cols-1' : 'grid-cols-2'} gap-2.5">
                 ${activeCardsHtml}
               </div>
             </div>
@@ -5235,11 +5443,12 @@
       const isArticleMode = q.mode === 'article';
       const isPrepositionMode = q.mode === 'preposition';
       const isModalMode = q.mode === 'modal';
-      const isInteractiveStepMode = isSentenceMode || isPhraseMode || isArticleMode || isPrepositionMode || isModalMode;
+      const isPronounMode = q.mode === 'pronoun';
+      const isInteractiveStepMode = isSentenceMode || isPhraseMode || isArticleMode || isPrepositionMode || isModalMode || isPronounMode;
       const articleDisplayValue = q.ru === '— (без артикля)' ? '—' : q.ru;
       const filledSentence = isSentenceMode && state.answered
         ? q.en.replace('___', `<span class="underline decoration-[#16A878] text-[#16A878] font-extrabold">${q.ru}</span>`)
-        : ((isArticleMode || isPrepositionMode || isModalMode) && state.answered
+        : ((isArticleMode || isPrepositionMode || isModalMode || isPronounMode) && state.answered
           ? q.en.replace('___', `<span class="underline decoration-[#16A878] text-[#16A878] font-extrabold">${articleDisplayValue}</span>`)
           : q.en);
       const wordClass = isInteractiveStepMode
@@ -5336,7 +5545,7 @@
     function startQuestionTimer() {
       clearTimers();
       const currentQ = state.questions[state.currentIndex];
-      if (!currentQ || currentQ.mode === 'tense' || currentQ.mode === 'phrase' || currentQ.mode === 'article' || currentQ.mode === 'preposition' || currentQ.mode === 'modal') {
+      if (!currentQ || currentQ.mode === 'tense' || currentQ.mode === 'phrase' || currentQ.mode === 'article' || currentQ.mode === 'preposition' || currentQ.mode === 'modal' || currentQ.mode === 'pronoun') {
         return;
       }
       state.questionStartTime = performance.now();
@@ -5402,7 +5611,7 @@
       });
 
       render();
-      if (q.mode !== 'tense' && q.mode !== 'phrase' && q.mode !== 'article' && q.mode !== 'preposition' && q.mode !== 'modal') {
+      if (q.mode !== 'tense' && q.mode !== 'phrase' && q.mode !== 'article' && q.mode !== 'preposition' && q.mode !== 'modal' && q.mode !== 'pronoun') {
         scheduleNextQuestion();
       }
     }
@@ -5425,7 +5634,7 @@
       });
 
       render();
-      if (q.mode !== 'tense' && q.mode !== 'phrase' && q.mode !== 'article' && q.mode !== 'preposition' && q.mode !== 'modal') {
+      if (q.mode !== 'tense' && q.mode !== 'phrase' && q.mode !== 'article' && q.mode !== 'preposition' && q.mode !== 'modal' && q.mode !== 'pronoun') {
         scheduleNextQuestion();
       }
     }
@@ -5511,7 +5720,7 @@
     }
 
     function openSection(category) {
-      if (category === 'words' || category === 'tenses' || category === 'phrases' || category === 'articles' || category === 'prepositions' || category === 'modals') {
+      if (category === 'words' || category === 'tenses' || category === 'phrases' || category === 'articles' || category === 'prepositions' || category === 'modals' || category === 'pronouns') {
         state.activeCategory = category;
         state.homeView = 'category';
         const levelForCount = category === 'tenses'
@@ -5520,7 +5729,7 @@
             ? state.selectedPhraseSet
             : (category === 'articles'
               ? state.selectedArticleSet
-              : (category === 'prepositions' ? state.selectedPrepSet : (category === 'modals' ? state.selectedModalSet : state.selectedLevel))));
+              : (category === 'prepositions' ? state.selectedPrepSet : (category === 'modals' ? state.selectedModalSet : (category === 'pronouns' ? state.selectedPronounSet : state.selectedLevel)))));
         state.questionCount = normalizeQuestionCount(state.questionCount, category, levelForCount);
         render();
       }
@@ -5582,8 +5791,21 @@
       render();
     }
 
+    function handlePronounSetClick(setId) {
+      if (!isLevelUnlocked(setId)) {
+        openInviteModal('pronouns', setId);
+        return;
+      }
+      state.activeCategory = 'pronouns';
+      state.selectedPronounSet = setId;
+      state.selectedLevel = setId;
+      state.questionCount = normalizeQuestionCount(state.questionCount, 'pronouns', setId);
+      saveState();
+      render();
+    }
+
     function switchCategory(category) {
-      if (category === 'words' || category === 'tenses' || category === 'phrases' || category === 'articles' || category === 'prepositions' || category === 'modals') {
+      if (category === 'words' || category === 'tenses' || category === 'phrases' || category === 'articles' || category === 'prepositions' || category === 'modals' || category === 'pronouns') {
         state.activeCategory = category;
         const levelForCount = category === 'tenses'
           ? state.selectedTense
@@ -5591,7 +5813,7 @@
             ? state.selectedPhraseSet
             : (category === 'articles'
               ? state.selectedArticleSet
-              : (category === 'prepositions' ? state.selectedPrepSet : (category === 'modals' ? state.selectedModalSet : state.selectedLevel))));
+              : (category === 'prepositions' ? state.selectedPrepSet : (category === 'modals' ? state.selectedModalSet : (category === 'pronouns' ? state.selectedPronounSet : state.selectedLevel)))));
         state.questionCount = normalizeQuestionCount(state.questionCount, category, levelForCount);
         saveState();
         render();
@@ -5655,7 +5877,7 @@
           ? (state.selectedPhraseSet || 'PH_DAILY')
           : (state.activeCategory === 'articles'
             ? (state.selectedArticleSet || 'ART_INDEF')
-            : (state.activeCategory === 'prepositions' ? (state.selectedPrepSet || 'PREP_TIME') : (state.activeCategory === 'modals' ? (state.selectedModalSet || 'MOD_CAN') : state.selectedLevel))));
+            : (state.activeCategory === 'prepositions' ? (state.selectedPrepSet || 'PREP_TIME') : (state.activeCategory === 'modals' ? (state.selectedModalSet || 'MOD_CAN') : (state.activeCategory === 'pronouns' ? (state.selectedPronounSet || 'PRON_PERSONAL') : state.selectedLevel)))));
 
       if (state.selectedLevel === MISTAKES_LEVEL_ID && isLevelUnlocked(MISTAKES_LEVEL_ID)) {
         targetId = MISTAKES_LEVEL_ID;
@@ -5665,6 +5887,7 @@
       const isArticleTarget = Boolean(ARTICLE_BANK[targetId]);
       const isPrepTarget = Boolean(PREPOSITION_BANK[targetId]);
       const isModalTarget = Boolean(MODAL_BANK[targetId]);
+      const isPronounTarget = Boolean(PRONOUN_BANK[targetId]);
       const isTenseTarget = Boolean(TENSE_BANK[targetId]) || targetId === 'MIX';
       if (isPhraseTarget) {
         if (!isLevelUnlocked(targetId)) {
@@ -5687,6 +5910,13 @@
         }
         state.activeCategory = 'prepositions';
         state.selectedPrepSet = targetId;
+      } else if (isPronounTarget) {
+        if (!isLevelUnlocked(targetId)) {
+          targetId = 'PRON_PERSONAL';
+          state.selectedPronounSet = 'PRON_PERSONAL';
+        }
+        state.activeCategory = 'pronouns';
+        state.selectedPronounSet = targetId;
       } else if (isModalTarget) {
         if (!isLevelUnlocked(targetId)) {
           targetId = 'MOD_CAN';
@@ -5716,6 +5946,7 @@
         if (isArticleTarget) return { ...item, mode: 'article', articleSetId: item.articleSetId || targetId };
         if (isPrepTarget) return { ...item, mode: 'preposition', prepSetId: item.prepSetId || targetId };
         if (isModalTarget) return { ...item, mode: 'modal', modalSetId: item.modalSetId || targetId };
+        if (isPronounTarget) return { ...item, mode: 'pronoun', pronounSetId: item.pronounSetId || targetId };
         if (isTenseTarget) return { ...item, mode: 'tense', tenseId: item.tenseId || targetId };
         return item;
       });
@@ -5739,6 +5970,8 @@
           state.selectedLevel = isLevelUnlocked(state.selectedPhraseSet) ? state.selectedPhraseSet : 'PH_DAILY';
         } else if (state.activeCategory === 'articles') {
           state.selectedLevel = isLevelUnlocked(state.selectedArticleSet) ? state.selectedArticleSet : 'ART_A_AN';
+        } else if (state.activeCategory === 'pronouns') {
+          state.selectedLevel = isLevelUnlocked(state.selectedPronounSet) ? state.selectedPronounSet : 'PRON_PERSONAL';
         } else if (state.activeCategory === 'modals') {
           state.selectedLevel = isLevelUnlocked(state.selectedModalSet) ? state.selectedModalSet : 'MOD_CAN';
         } else if (state.activeCategory === 'prepositions') {
@@ -5826,7 +6059,8 @@
         phrases: PHRASE_SETS,
         articles: ARTICLE_SETS,
         prepositions: PREPOSITION_SETS,
-        modals: MODAL_SETS
+        modals: MODAL_SETS,
+        pronouns: PRONOUN_SETS
       };
       const sourceItems = lists[source] || LEVELS;
       const lockedItems = sourceItems.filter(item => (item.requiredFriends || 0) > state.invitedFriends);

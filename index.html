@@ -7002,7 +7002,6 @@
 
           <div class="flex-1 flex flex-col">
             <div>
-              <div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 mb-3">Выбери категорию</div>
               <div class="grid grid-cols-2 gap-2">
                 ${categories.map(category => `
                   <button type="button" onclick="setPictureCategory('${category}')" class="picture-category-btn w-full min-w-0 rounded-xl px-3 py-3 text-sm font-bold border transition inline-flex items-center justify-start text-left gap-2 ${state.pictureCategory === category ? 'picture-category-selected' : ''}"><span class="shrink-0 text-base leading-none">${categoryEmojis[category]}</span><span class="min-w-0">${category}</span></button>
@@ -7111,13 +7110,13 @@
           <button onclick="backPictureStep()" class="picture-back-btn w-[38px] h-[38px] rounded-full inline-flex items-center justify-center" aria-label="Назад"><span style="font-size:26px;transform:translateY(-3px)">←</span></button>
           <div class="text-sm font-extrabold text-slate-300 tabular-nums">${progress} / ${state.pictureQuestions.length}</div>
         </div>
-        <div class="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden mb-4"><div class="h-full rounded-full" style="width:${progress/state.pictureQuestions.length*100}%;background:#10b981"></div></div>
-        <div class="flex-1 flex flex-col items-center justify-center gap-0">
-          <div class="w-full flex items-center justify-center rounded-3xl overflow-hidden">
-            ${q.img ? `<img src="${q.img}" alt="${q.en}" loading="eager" referrerpolicy="no-referrer" style="display:block;width:100%;max-width:none;height:auto;max-height:calc(55vh + 20px);object-fit:contain;border-radius:22px" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">` : ''}
+        <div class="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden"><div class="h-full rounded-full" style="width:${progress/state.pictureQuestions.length*100}%;background:#10b981"></div></div>
+        <div class="flex-1 flex flex-col items-center justify-start pt-[30px] gap-0">
+          <div class="w-full flex items-center justify-center">
+            ${q.img ? `<img src="${q.img}" alt="${q.en}" loading="eager" referrerpolicy="no-referrer" style="display:block;width:auto;max-width:100%;height:auto;max-height:36vh;object-fit:contain;border-radius:18px" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">` : ''}
             <div style="${q.img ? 'display:none;' : 'display:flex;'}width:100%;min-height:230px;align-items:center;justify-content:center;color:#94a3b8;font-size:72px;">🖼️</div>
           </div>
-          <div class="grid grid-cols-1 gap-2.5 w-full mt-3">
+          <div class="grid grid-cols-1 gap-2.5 w-full mt-[30px]">
             ${q.options.map((opt,i)=>{const correct=opt.en===q.en; const selected=state.pictureAnswered&&state.pictureSelected===i; let cls=''; if(state.pictureAnswered&&correct) cls='picture-correct'; else if(selected) cls='picture-wrong'; return `<button ${state.pictureAnswered?'disabled':''} onclick="state.pictureSelected=${i};choosePictureAnswer(${i})" class="picture-answer-btn ${cls} w-full rounded-2xl border py-4 px-4 text-base font-extrabold transition">${opt.en}</button>`;}).join('')}
           </div>
         </div>
@@ -7132,7 +7131,7 @@
         <div class="picture-theme flex-1 flex flex-col px-4 pt-3 pb-4 safe-bottom min-h-screen">
           <div class="grid grid-cols-3 items-center mb-4">
             <div class="flex justify-start">
-              <button type="button" onclick="backPictureStep()" class="picture-back-btn w-[38px] h-[38px] rounded-full inline-flex items-center justify-center transition" aria-label="Назад"><span style="font-size:26px;transform:translateY(-3px)">←</span></button>
+              <button type="button" onclick="openPictureGameSetup()" class="picture-back-btn w-[38px] h-[38px] rounded-full inline-flex items-center justify-center transition" aria-label="Назад"><span style="font-size:26px;transform:translateY(-3px)">←</span></button>
             </div>
             <div class="flex justify-center">${renderLogoHeader()}</div>
             <div class="w-9"></div>
@@ -7304,7 +7303,7 @@
         <div class="flex-1 flex flex-col px-4 pt-3 pb-4 safe-bottom min-h-screen">
           <div class="grid grid-cols-3 items-center mb-4">
             <div class="flex justify-start">
-              <button type="button" onclick="backLetterStep()" aria-label="Назад" style="touch-action:manipulation" class="app-back-btn w-[38px] h-[38px] rounded-full bg-slate-800/90 hover:bg-slate-800 border border-slate-700/70 flex items-center justify-center text-slate-300 text-sm font-bold transition"><span style="font-size:26px;transform:translateY(-3px);pointer-events:none">←</span></button>
+              <button type="button" onclick="exitLetterGame()" aria-label="Назад" style="touch-action:manipulation" class="app-back-btn w-[38px] h-[38px] rounded-full bg-slate-800/90 hover:bg-slate-800 border border-slate-700/70 flex items-center justify-center text-slate-300 text-sm font-bold transition"><span style="font-size:26px;transform:translateY(-3px);pointer-events:none">←</span></button>
             </div>
             <div class="flex justify-center">${renderLogoHeader()}</div>
             <div class="w-9"></div>
@@ -7586,7 +7585,7 @@
         <div class="flex-1 flex flex-col px-4 pt-3 pb-4 safe-bottom min-h-screen">
           <div class="grid grid-cols-3 items-center mb-4">
             <div class="flex justify-start">
-              <button type="button" onclick="backSentenceBuilderStep()" aria-label="Назад" class="app-back-btn w-[38px] h-[38px] rounded-full bg-slate-800/90 hover:bg-slate-800 border border-slate-700/70 flex items-center justify-center text-slate-300 text-sm font-bold transition"><span style="font-size:26px;transform:translateY(-3px)">←</span></button>
+              <button type="button" onclick="exitSentenceBuilderGame()" aria-label="Назад" class="app-back-btn w-[38px] h-[38px] rounded-full bg-slate-800/90 hover:bg-slate-800 border border-slate-700/70 flex items-center justify-center text-slate-300 text-sm font-bold transition"><span style="font-size:26px;transform:translateY(-3px)">←</span></button>
             </div>
             <div class="flex justify-center">${renderLogoHeader()}</div>
             <div class="w-9"></div>

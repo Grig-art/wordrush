@@ -5424,7 +5424,15 @@
       letterCorrect: 0,
       letterAnswered: false,
       letterSelected: null,
-      letterAdvanceTimer: null
+      letterAdvanceTimer: null,
+      sentenceGameDifficulty: 'easy',
+      sentenceGameQuestions: [],
+      sentenceGameIndex: 0,
+      sentenceGamePlaced: [],
+      sentenceGameAnswered: false,
+      sentenceGameIsCorrect: false,
+      sentenceGameCorrect: 0,
+      sentenceGameAdvanceTimer: null
     };
 
     function findWordInBank(en, preferredLevel) {
@@ -5884,6 +5892,10 @@
           root.innerHTML = renderLetterGame();
         } else if (state.screen === 'letterResult') {
           root.innerHTML = renderLetterGameResult();
+        } else if (state.screen === 'sentenceGame') {
+          root.innerHTML = renderSentenceBuilderGame();
+        } else if (state.screen === 'sentenceResult') {
+          root.innerHTML = renderSentenceBuilderResult();
         }
       } catch (err) {
         root.innerHTML = `<div class="p-4 text-sm text-rose-300">Ошибка отрисовки: ${err.message}</div>`;
@@ -5924,7 +5936,7 @@
 
                 <div class="space-y-2.5 pt-1">
                 <div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">
-                  Игровые задания
+                  Игровая практика
                 </div>
                 <button type="button" onclick="openWordCatchGame()" class="level-card w-full rounded-2xl px-4 py-[14px] text-left flex items-center justify-between gap-3">
                   <div class="flex items-center gap-3 min-w-0">
@@ -5969,6 +5981,23 @@
                     </div>
                     <div class="min-w-0">
                       <div class="text-base font-extrabold text-white leading-tight">Угадай слово по картинке</div>
+                    </div>
+                  </div>
+                  <span class="text-slate-400 text-base font-extrabold">→</span>
+                </button>
+                <button type="button" onclick="openSentenceBuilderGame()" class="level-card w-full rounded-2xl px-4 py-[14px] text-left flex items-center justify-between gap-3">
+                  <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-11 h-11 rounded-xl bg-blue-500/15 border border-blue-400/20 flex items-center justify-center shrink-0">
+                      <svg viewBox="0 0 40 40" width="34" height="34" fill="none" aria-hidden="true">
+                        <rect x="4" y="7" width="32" height="26" rx="6" fill="#1E293B" stroke="#60A5FA" stroke-width="1.5"/>
+                        <rect x="8" y="13" width="10" height="5" rx="2" fill="#FBBF24"/>
+                        <rect x="20" y="13" width="12" height="5" rx="2" fill="#93C5FD"/>
+                        <rect x="8" y="22" width="14" height="5" rx="2" fill="#E2E8F0"/>
+                        <rect x="24" y="22" width="8" height="5" rx="2" fill="#34D399"/>
+                      </svg>
+                    </div>
+                    <div class="min-w-0">
+                      <div class="text-base font-extrabold text-white leading-tight">Собери предложение</div>
                     </div>
                   </div>
                   <span class="text-slate-400 text-base font-extrabold">→</span>
@@ -6883,7 +6912,7 @@
             <div class="flex justify-start">
               <button
                 type="button"
-                onclick="closeMiniApp()"
+                onclick="backToCategoryFromQuiz()"
                 class="app-back-btn w-[38px] h-[38px] rounded-full bg-slate-800/90 hover:bg-slate-800 border border-slate-700/70 flex items-center justify-center text-slate-300 text-sm font-bold transition"
                 aria-label="Назад"
               >
@@ -6967,7 +6996,7 @@
         <div class="picture-theme min-h-screen px-4 pt-[10px] pb-8 safe-bottom flex flex-col">
           <div class="relative flex items-center justify-between mb-3">
             <div class="flex justify-start"><button onclick="exitPictureGameSetup()" class="picture-back-btn w-[38px] h-[38px] rounded-full inline-flex items-center justify-center leading-none font-extrabold transition"><span style="width:100%;height:100%;box-sizing:border-box;font-size:26px;line-height:1;display:flex;align-items:center;justify-content:center;transform:translateY(-3px);">←</span></button></div>
-            <div class="absolute left-1/2 -translate-x-1/2 whitespace-nowrap text-xs font-extrabold tracking-widest text-slate-300 text-center">ИГРОВЫЕ ЗАДАНИЯ</div>
+            <div class="absolute left-1/2 -translate-x-1/2 whitespace-nowrap text-xs font-extrabold tracking-widest text-slate-300 text-center">ИГРОВАЯ ПРАКТИКА</div>
             <div class="w-[35px]"></div>
           </div>
 
@@ -7096,7 +7125,48 @@
       </div>`;
     }
     function renderPictureGameResult() {
-      return `<div class="picture-theme min-h-screen px-5 py-6 flex flex-col safe-bottom"><button onclick="backPictureStep()" class="picture-back-btn w-[38px] h-[38px] rounded-full inline-flex items-center justify-center"><span style="font-size:26px;transform:translateY(-3px)">←</span></button><div class="flex-1 flex flex-col items-center justify-center text-center"><div class="text-5xl mb-5">🎉</div><h2 class="text-2xl font-black text-white">Раунд завершён!</h2><p class="text-base font-bold text-slate-300 mt-3">Правильных ответов: ${state.pictureCorrectCount} из ${state.pictureQuestions.length}.</p></div><div style="margin-bottom:24px"><button onclick="startPictureGame()" class="picture-primary-btn w-full rounded-2xl py-4 font-extrabold">СЫГРАТЬ ЕЩЁ РАЗ</button><button onclick="exitPictureGame()" class="picture-secondary-btn w-full rounded-2xl py-3 mt-3 font-bold">В МЕНЮ</button></div></div>`;
+      const total = state.pictureQuestions.length;
+      const accuracy = total > 0 ? Math.round((state.pictureCorrectCount / total) * 100) : 0;
+      const { emoji, headline, motivation } = getHeadlineAndMotivation(state.pictureCorrectCount, total);
+      return `
+        <div class="picture-theme flex-1 flex flex-col px-4 pt-3 pb-4 safe-bottom min-h-screen">
+          <div class="grid grid-cols-3 items-center mb-4">
+            <div class="flex justify-start">
+              <button type="button" onclick="backPictureStep()" class="picture-back-btn w-[38px] h-[38px] rounded-full inline-flex items-center justify-center transition" aria-label="Назад"><span style="font-size:26px;transform:translateY(-3px)">←</span></button>
+            </div>
+            <div class="flex justify-center">${renderLogoHeader()}</div>
+            <div class="w-9"></div>
+          </div>
+
+          <div class="flex-1 flex flex-col justify-center gap-[20px]">
+            <div class="rounded-[28px] bg-gradient-to-b from-[#182538] to-[#111827] border border-slate-700/70 px-4 pt-5 pb-4 text-center shadow-xl relative overflow-hidden">
+              <div class="absolute -top-14 left-1/2 -translate-x-1/2 w-44 h-44 rounded-full bg-cyan-400/5 blur-2xl pointer-events-none"></div>
+              <div class="relative">
+                <div class="text-3xl leading-none mb-2">${emoji}</div>
+                <div class="text-xl font-black text-white tracking-tight leading-snug">${headline}</div>
+                <p class="text-xs text-slate-400 leading-relaxed mt-1 max-w-xs mx-auto">${motivation}</p>
+                <div class="grid grid-cols-2 gap-2.5 mt-4">
+                  <div class="rounded-2xl bg-[#0b101b]/90 border border-slate-700/70 py-3 px-2">
+                    <div class="text-[10px] font-extrabold uppercase tracking-widest text-slate-400 mb-1">Правильно</div>
+                    <div class="text-3xl font-black tracking-tight leading-none">
+                      <span class="text-[#22D3A8]">${state.pictureCorrectCount}</span><span class="text-[#8290A5]">/${total}</span>
+                    </div>
+                  </div>
+                  <div class="rounded-2xl bg-[#0b101b]/90 border border-slate-700/70 py-3 px-2">
+                    <div class="text-[10px] font-extrabold uppercase tracking-widest text-slate-400 mb-1">Точность</div>
+                    <div class="text-3xl font-black tracking-tight leading-none ${accuracy >= 50 ? 'text-[#22D3A8]' : 'text-[#FB7185]'}">${accuracy}%</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="space-y-2">
+              <button type="button" onclick="startPictureGame()" class="picture-primary-btn w-full py-3.5 rounded-2xl font-extrabold text-sm tracking-wide transition">СЫГРАТЬ ЕЩЁ РАЗ</button>
+              <button type="button" onclick="exitPictureGame()" class="picture-secondary-btn w-full py-3 rounded-2xl border text-sm font-bold transition">В МЕНЮ</button>
+            </div>
+          </div>
+        </div>
+      `;
     }
 
     // Игра «Заполни пропущенную букву»: запускается сразу при нажатии на карточку.
@@ -7167,7 +7237,6 @@
         q.wrong=letter;
         q.filled=[...q.answers];
         state.letterAnswered=true;
-        state.letterCorrect++;
         render();
       }
     }
@@ -7177,6 +7246,18 @@
       state.letterIndex++; state.letterSelected=null;
       if(state.letterIndex>=state.letterQuestions.length){state.screen='letterResult';render();}
       else {state.letterAnswered=false;render();}
+    }
+    function backLetterStep(){
+      if(state.letterAdvanceTimer) clearTimeout(state.letterAdvanceTimer);
+      state.letterAdvanceTimer=null;
+      if (state.screen === 'letterResult') {
+        state.screen = 'letterGame';
+        state.letterIndex = Math.max(0, state.letterQuestions.length - 1);
+        state.letterAnswered = true;
+        render();
+      } else {
+        exitLetterGame();
+      }
     }
     function exitLetterGame(){
       if(state.letterAdvanceTimer) clearTimeout(state.letterAdvanceTimer);
@@ -7194,9 +7275,10 @@
       return `<div class="min-h-screen flex flex-col px-4 pt-4 pb-6 safe-bottom">
         <div class="relative flex items-center justify-center mb-5 min-h-[35px]">
           <button onclick="exitLetterGame()" class="app-back-btn absolute left-0 top-1/2 -translate-y-1/2 z-30 w-[38px] h-[38px] min-w-[38px] min-h-[38px] shrink-0 p-0 rounded-full bg-[#111827] hover:bg-[#172033] border border-slate-800 inline-flex items-center justify-center text-slate-300 leading-none font-extrabold cursor-pointer pointer-events-auto" aria-label="Назад" style="touch-action:manipulation"><span style="font-size:26px;transform:translateY(-3px);pointer-events:none">←</span></button>
-          <div class="text-xs font-extrabold tracking-widest text-slate-300 text-center">ИГРОВЫЕ ЗАДАНИЯ</div>
+          <div class="text-xs font-extrabold tracking-widest text-slate-300 text-center">ИГРОВАЯ ПРАКТИКА</div>
         </div>
         <div class="relative -top-[50px] flex flex-1 w-full flex-col items-center justify-center text-center">
+          <div class="w-full max-w-sm mb-3 text-center text-xs leading-relaxed text-slate-400">Игра тренирует память, внимание и орфографию 🧠</div>
           <div class="relative flex justify-center w-full mb-[5px]">
             <div class="relative grid grid-cols-3 w-full max-w-sm rounded-xl bg-[#111827] border border-slate-700 p-1 overflow-hidden">
               <div class="absolute top-1 bottom-1 left-1 rounded-lg bg-[#14B8A6] shadow-[0_0_14px_rgba(20,184,166,0.28)] transition-transform duration-300 ease-in-out" style="width:calc((100% - 8px)/3);transform:translateX(${activeIndex*100}%)"></div>
@@ -7212,12 +7294,333 @@
           </div>
           ${q.wrong?`<button type="button" onclick="nextLetterQuestion()" class="w-full max-w-sm rounded-xl py-3 mt-4 font-extrabold text-sm text-white bg-[#14B8A6] border border-[#0D9488] shadow-[0_0_14px_rgba(20,184,166,0.22)] hover:bg-[#0D9488] transition-colors duration-300">СЛЕДУЮЩЕЕ</button>`:''}
         </div>
-        <div class="mt-auto pt-2 pb-1 text-center text-xs leading-relaxed text-slate-400">Игра тренирует память, внимание и орфографию 🧠</div>
       </div>`;
     }
     function renderLetterGameResult(){
-      const total=state.letterQuestions.length;
-      return `<div class="min-h-screen px-5 py-6 flex flex-col safe-bottom"><button onclick="exitLetterGame()" aria-label="Назад" style="touch-action:manipulation" class="app-back-btn relative z-30 w-[38px] h-[38px] min-w-[38px] min-h-[38px] shrink-0 p-0 rounded-full bg-[#111827] border border-slate-800 inline-flex items-center justify-center text-slate-300 cursor-pointer pointer-events-auto"><span style="font-size:26px;transform:translateY(-3px);pointer-events:none">←</span></button><div class="flex-1 flex flex-col items-center justify-center text-center"><div class="text-5xl mb-5">🎉</div><h2 class="text-2xl font-black text-white">Раунд завершён!</h2></div><button onclick="openLetterGame()" class="wr-game-yellow w-full rounded-2xl py-4 font-extrabold">СЫГРАТЬ ЕЩЁ РАЗ</button><button onclick="exitLetterGame()" class="w-full rounded-2xl py-3 mt-3 bg-[#111827] border border-slate-800 text-slate-200 font-bold">В МЕНЮ</button></div>`;
+      const total = state.letterQuestions.length;
+      const accuracy = total > 0 ? Math.round((state.letterCorrect / total) * 100) : 0;
+      const { emoji, headline, motivation } = getHeadlineAndMotivation(state.letterCorrect, total);
+      return `
+        <div class="flex-1 flex flex-col px-4 pt-3 pb-4 safe-bottom min-h-screen">
+          <div class="grid grid-cols-3 items-center mb-4">
+            <div class="flex justify-start">
+              <button type="button" onclick="backLetterStep()" aria-label="Назад" style="touch-action:manipulation" class="app-back-btn w-[38px] h-[38px] rounded-full bg-slate-800/90 hover:bg-slate-800 border border-slate-700/70 flex items-center justify-center text-slate-300 text-sm font-bold transition"><span style="font-size:26px;transform:translateY(-3px);pointer-events:none">←</span></button>
+            </div>
+            <div class="flex justify-center">${renderLogoHeader()}</div>
+            <div class="w-9"></div>
+          </div>
+
+          <div class="flex-1 flex flex-col justify-center gap-[20px]">
+            <div class="rounded-[28px] bg-gradient-to-b from-[#182538] to-[#111827] border border-slate-700/70 px-4 pt-5 pb-4 text-center shadow-xl relative overflow-hidden">
+              <div class="absolute -top-14 left-1/2 -translate-x-1/2 w-44 h-44 rounded-full bg-cyan-400/5 blur-2xl pointer-events-none"></div>
+              <div class="relative">
+                <div class="text-3xl leading-none mb-2">${emoji}</div>
+                <div class="text-xl font-black text-white tracking-tight leading-snug">${headline}</div>
+                <p class="text-xs text-slate-400 leading-relaxed mt-1 max-w-xs mx-auto">${motivation}</p>
+                <div class="grid grid-cols-2 gap-2.5 mt-4">
+                  <div class="rounded-2xl bg-[#0b101b]/90 border border-slate-700/70 py-3 px-2">
+                    <div class="text-[10px] font-extrabold uppercase tracking-widest text-slate-400 mb-1">Правильно</div>
+                    <div class="text-3xl font-black tracking-tight leading-none">
+                      <span class="text-[#22D3A8]">${state.letterCorrect}</span><span class="text-[#8290A5]">/${total}</span>
+                    </div>
+                  </div>
+                  <div class="rounded-2xl bg-[#0b101b]/90 border border-slate-700/70 py-3 px-2">
+                    <div class="text-[10px] font-extrabold uppercase tracking-widest text-slate-400 mb-1">Точность</div>
+                    <div class="text-3xl font-black tracking-tight leading-none ${accuracy >= 50 ? 'text-[#22D3A8]' : 'text-[#FB7185]'}">${accuracy}%</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="space-y-2">
+              <button type="button" onclick="openLetterGame()" class="wr-game-yellow w-full py-3.5 rounded-2xl font-extrabold text-sm tracking-wide transition">СЫГРАТЬ ЕЩЁ РАЗ</button>
+              <button type="button" onclick="exitLetterGame()" class="w-full py-3 rounded-2xl bg-[#111827] hover:bg-[#172033] border border-slate-800 text-sm font-bold text-slate-200 transition">В МЕНЮ</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+    const SENTENCE_BUILDER_BANK = {
+      easy: [
+        { en: 'I drink coffee every morning.', ru: 'Я пью кофе каждое утро.' },
+        { en: 'She is reading a book.', ru: 'Она читает книгу.' },
+        { en: 'We live in a big city.', ru: 'Мы живём в большом городе.' },
+        { en: 'They play tennis on Sundays.', ru: 'Они играют в теннис по воскресеньям.' },
+        { en: 'He works in an office.', ru: 'Он работает в офисе.' },
+        { en: 'The sun rises in the east.', ru: 'Солнце встаёт на востоке.' },
+        { en: 'I need a cup of tea.', ru: 'Мне нужна чашка чая.' },
+        { en: 'She speaks English very well.', ru: 'Она очень хорошо говорит по-английски.' },
+        { en: 'We had lunch at noon.', ru: 'Мы пообедали в полдень.' },
+        { en: 'My brother likes Italian food.', ru: 'Мой брат любит итальянскую еду.' },
+        { en: 'Open the window, please.', ru: 'Открой окно, пожалуйста.' },
+        { en: 'He bought a new phone.', ru: 'Он купил новый телефон.' },
+        { en: 'The train arrives at eight.', ru: 'Поезд прибывает в восемь.' },
+        { en: 'I left my keys at home.', ru: 'Я оставил ключи дома.' },
+        { en: 'Cats like to sleep all day.', ru: 'Кошки любят спать весь день.' }
+      ],
+      medium: [
+        { en: 'We are going to the cinema tonight.', ru: 'Мы идём в кино сегодня вечером.' },
+        { en: 'Did you finish your homework yesterday?', ru: 'Ты закончил домашнее задание вчера?' },
+        { en: 'She has been waiting for two hours.', ru: 'Она ждёт уже два часа.' },
+        { en: 'Could you tell me where the station is?', ru: 'Не подскажете, где находится станция?' },
+        { en: 'I usually walk to work in summer.', ru: 'Летом я обычно хожу на работу пешком.' },
+        { en: 'They decided to book a quiet hotel.', ru: 'Они решили забронировать тихий отель.' },
+        { en: 'He forgot to take his umbrella today.', ru: 'Он забыл взять сегодня зонт.' },
+        { en: 'We will call you as soon as possible.', ru: 'Мы позвоним тебе как можно скорее.' },
+        { en: 'She was cooking dinner when I arrived.', ru: 'Она готовила ужин, когда я пришёл.' },
+        { en: 'How long have you lived in this town?', ru: 'Как давно ты живёшь в этом городе?' },
+        { en: 'Please turn off the lights before leaving.', ru: 'Пожалуйста, выключи свет перед уходом.' },
+        { en: 'I enjoy listening to music while driving.', ru: 'Мне нравится слушать музыку за рулём.' },
+        { en: 'This bridge was built a century ago.', ru: 'Этот мост построили век назад.' },
+        { en: 'He promised to help us with the boxes.', ru: 'Он пообещал помочь нам с коробками.' },
+        { en: 'There is a nice café around the corner.', ru: 'За углом есть хорошее кафе.' }
+      ],
+      hard: [
+        { en: 'Although it was raining, we went for a long walk.', ru: 'Хотя шёл дождь, мы пошли на долгую прогулку.' },
+        { en: 'If I had more free time, I would learn Spanish.', ru: 'Если бы у меня было больше времени, я бы выучил испанский.' },
+        { en: 'She asked me where I had bought that warm coat.', ru: 'Она спросила меня, где я купил это тёплое пальто.' },
+        { en: 'By the time we arrived, the train had already left.', ru: 'К тому времени как мы приехали, поезд уже ушёл.' },
+        { en: 'I am looking forward to seeing you next week.', ru: 'Я с нетерпением жду встречи с тобой на следующей неделе.' },
+        { en: 'The woman who lives next door is a surgeon.', ru: 'Женщина, которая живёт по соседству, — хирург.' },
+        { en: 'If we had left earlier, we would have caught it.', ru: 'Если бы мы вышли раньше, мы бы успели на него.' },
+        { en: 'He stopped drinking coffee because it affected his sleep.', ru: 'Он перестал пить кофе, потому что тот мешал ему спать.' },
+        { en: 'Not only was he late, he also forgot the keys.', ru: 'Он не только опоздал, но ещё и забыл ключи.' },
+        { en: 'Despite the heavy traffic, they arrived right on time.', ru: 'Несмотря на сильные пробки, они прибыли точно вовремя.' },
+        { en: 'She told him not to make so much noise.', ru: 'Она попросила его не шуметь так сильно.' },
+        { en: 'We wouldn’t have got lost if we had taken a map.', ru: 'Мы бы не заблудились, если бы взяли карту.' },
+        { en: 'I’ll never forget visiting Rome for the first time.', ru: 'Я никогда не забуду, как впервые посетил Рим.' },
+        { en: 'He’s the colleague who helped me finish the report.', ru: 'Это коллега, который помог мне закончить отчёт.' },
+        { en: 'You won’t improve unless you practice a little every day.', ru: 'Ты не улучшишь результат, если не будешь заниматься каждый день.' }
+      ]
+    };
+
+    function openSentenceBuilderGame(difficulty) {
+      if (state.sentenceGameAdvanceTimer) clearTimeout(state.sentenceGameAdvanceTimer);
+      state.sentenceGameAdvanceTimer = null;
+      if (difficulty) state.sentenceGameDifficulty = difficulty;
+      if (!state.sentenceGameDifficulty) state.sentenceGameDifficulty = 'easy';
+      const pool = SENTENCE_BUILDER_BANK[state.sentenceGameDifficulty] || SENTENCE_BUILDER_BANK.easy;
+      state.sentenceGameQuestions = shuffleArray(pool).slice(0, 10).map((item) => {
+        const words = item.en.split(' ');
+        const indexedWords = words.map((word, idx) => ({ id: idx, word }));
+        let shuffledWords = shuffleArray(indexedWords);
+        if (words.length > 1 && shuffledWords.every((w, i) => w.id === i)) {
+          shuffledWords = [...shuffledWords.slice(1), shuffledWords[0]];
+        }
+        return { ...item, words, shuffledWords };
+      });
+      state.sentenceGameIndex = 0;
+      state.sentenceGamePlaced = [];
+      state.sentenceGameAnswered = false;
+      state.sentenceGameIsCorrect = false;
+      state.sentenceGameCorrect = 0;
+      state.screen = 'sentenceGame';
+      render();
+    }
+
+    function setSentenceBuilderDifficulty(difficulty) {
+      if (state.sentenceGameDifficulty === difficulty) return;
+      openSentenceBuilderGame(difficulty);
+    }
+
+    function pickSentenceWord(wordId) {
+      if (state.sentenceGameAnswered) return;
+      if (state.sentenceGamePlaced.includes(wordId)) return;
+      state.sentenceGamePlaced.push(wordId);
+      render();
+    }
+
+    function removeSentenceWord(posIndex) {
+      if (state.sentenceGameAnswered) return;
+      state.sentenceGamePlaced.splice(posIndex, 1);
+      render();
+    }
+
+    function clearSentenceWords() {
+      if (state.sentenceGameAnswered) return;
+      state.sentenceGamePlaced = [];
+      render();
+    }
+
+    function checkSentenceBuilderAnswer() {
+      if (state.sentenceGameAnswered) return;
+      const q = state.sentenceGameQuestions[state.sentenceGameIndex];
+      if (!q || state.sentenceGamePlaced.length < q.words.length) return;
+      const built = state.sentenceGamePlaced.map(id => q.words[id]).join(' ');
+      const isCorrect = built === q.en;
+      state.sentenceGameAnswered = true;
+      state.sentenceGameIsCorrect = isCorrect;
+      if (isCorrect) {
+        state.sentenceGameCorrect += 1;
+        render();
+        state.sentenceGameAdvanceTimer = setTimeout(() => {
+          nextSentenceBuilderQuestion();
+        }, 950);
+      } else {
+        render();
+      }
+    }
+
+    function nextSentenceBuilderQuestion() {
+      if (state.sentenceGameAdvanceTimer) clearTimeout(state.sentenceGameAdvanceTimer);
+      state.sentenceGameAdvanceTimer = null;
+      state.sentenceGameIndex += 1;
+      state.sentenceGamePlaced = [];
+      state.sentenceGameAnswered = false;
+      state.sentenceGameIsCorrect = false;
+      if (state.sentenceGameIndex >= state.sentenceGameQuestions.length) {
+        state.screen = 'sentenceResult';
+      }
+      render();
+    }
+
+    function backSentenceBuilderStep() {
+      if (state.sentenceGameAdvanceTimer) clearTimeout(state.sentenceGameAdvanceTimer);
+      state.sentenceGameAdvanceTimer = null;
+      if (state.screen === 'sentenceResult') {
+        state.screen = 'sentenceGame';
+        state.sentenceGameIndex = Math.max(0, state.sentenceGameQuestions.length - 1);
+        state.sentenceGameAnswered = true;
+        render();
+      } else {
+        exitSentenceBuilderGame();
+      }
+    }
+
+    function exitSentenceBuilderGame() {
+      if (state.sentenceGameAdvanceTimer) clearTimeout(state.sentenceGameAdvanceTimer);
+      state.sentenceGameAdvanceTimer = null;
+      state.screen = 'home';
+      state.homeView = 'sections';
+      render();
+    }
+
+    function renderSentenceBuilderGame() {
+      const q = state.sentenceGameQuestions[state.sentenceGameIndex];
+      if (!q) return '';
+      const difficultyButtons = [['easy', 'Лёгкий'], ['medium', 'Средний'], ['hard', 'Сложный']];
+      const activeIndex = difficultyButtons.findIndex(([key]) => key === state.sentenceGameDifficulty);
+      const allPlaced = state.sentenceGamePlaced.length === q.words.length;
+
+      const placedHtml = state.sentenceGamePlaced.length > 0
+        ? state.sentenceGamePlaced.map((wordId, posIndex) => {
+            let chipStyle = 'bg-[#1e293b] border-slate-600 text-white hover:border-slate-500';
+            if (state.sentenceGameAnswered) {
+              chipStyle = state.sentenceGameIsCorrect
+                ? 'bg-[#065f46] border-[#10b981] text-emerald-50'
+                : 'bg-[#9f1239] border-[#e11d48] text-rose-50';
+            }
+            return `<button type="button" ${state.sentenceGameAnswered ? 'disabled' : ''} onclick="removeSentenceWord(${posIndex})" class="rounded-xl border px-3 py-2 text-sm font-bold transition ${chipStyle}">${q.words[wordId]}</button>`;
+          }).join('')
+        : ``;
+
+      const bankHtml = q.shuffledWords.map(({ id, word }) => {
+        const used = state.sentenceGamePlaced.includes(id);
+        return `
+          <button
+            type="button"
+            ${used || state.sentenceGameAnswered ? 'disabled' : ''}
+            onclick="pickSentenceWord(${id})"
+            class="rounded-xl border px-3.5 py-2.5 text-sm font-bold transition ${
+              used
+                ? 'bg-[#0f172a] border-slate-800 text-slate-600 opacity-30'
+                : 'bg-[#111827] border-slate-700 text-white hover:border-slate-500 active:scale-95'
+            }"
+          >${word}</button>
+        `;
+      }).join('');
+
+      const actionHtml = state.sentenceGameAnswered
+        ? (!state.sentenceGameIsCorrect
+          ? `<button type="button" onclick="nextSentenceBuilderQuestion()" class="w-full mt-4 py-3.5 rounded-2xl text-white bg-[#14B8A6] border border-[#0D9488] shadow-[0_0_14px_rgba(20,184,166,0.22)] hover:bg-[#0D9488] font-extrabold text-sm tracking-wide transition animate-pop">${state.sentenceGameIndex + 1 < state.sentenceGameQuestions.length ? 'ДАЛЬШЕ' : 'ЗАВЕРШИТЬ'}</button>`
+          : '')
+        : `
+          <div class="grid grid-cols-3 gap-2 mt-4">
+            <button type="button" onclick="clearSentenceWords()" ${state.sentenceGamePlaced.length === 0 ? 'disabled' : ''} class="col-span-1 py-3.5 rounded-2xl bg-[#111827] border border-slate-800 text-xs font-extrabold text-slate-300 disabled:opacity-40 transition">Очистить</button>
+            <button type="button" onclick="checkSentenceBuilderAnswer()" ${!allPlaced ? 'disabled' : ''} class="col-span-2 py-3.5 rounded-2xl text-white bg-[#14B8A6] border border-[#0D9488] shadow-[0_0_14px_rgba(20,184,166,0.22)] hover:bg-[#0D9488] font-extrabold text-sm tracking-wide disabled:opacity-40 transition">Проверить</button>
+          </div>
+        `;
+
+      return `
+        <div class="min-h-screen flex flex-col px-4 pt-4 pb-6 safe-bottom">
+          <div class="relative flex items-center justify-between mb-5 min-h-[38px]">
+            <button onclick="exitSentenceBuilderGame()" class="app-back-btn w-[38px] h-[38px] rounded-full bg-[#111827] hover:bg-[#172033] border border-slate-800 inline-flex items-center justify-center text-slate-300 leading-none font-extrabold transition" aria-label="Назад"><span style="font-size:26px;transform:translateY(-3px)">←</span></button>
+            <div class="text-xs font-extrabold tracking-widest text-slate-300 text-center">ИГРОВАЯ ПРАКТИКА</div>
+            <span class="px-2.5 py-1 rounded-full bg-slate-800/90 border border-slate-700/70 text-xs font-extrabold text-slate-200 tabular-nums">${state.sentenceGameIndex + 1} / ${state.sentenceGameQuestions.length}</span>
+          </div>
+
+          <div class="flex-1 flex flex-col justify-center w-full max-w-sm mx-auto">
+            <div class="mb-3 text-center text-xs leading-relaxed text-slate-400">Собирай слова в правильном порядке и тренируй структуру фраз 🧩</div>
+            <div class="flex justify-center w-full mb-[5px]">
+              <div class="relative grid grid-cols-3 w-full rounded-xl bg-[#111827] border border-slate-700 p-1 overflow-hidden">
+                <div class="absolute top-1 bottom-1 left-1 rounded-lg bg-[#14B8A6] shadow-[0_0_14px_rgba(20,184,166,0.28)] transition-transform duration-300 ease-in-out" style="width:calc((100% - 8px)/3);transform:translateX(${activeIndex * 100}%)"></div>
+                ${difficultyButtons.map(([key, label]) => `<button type="button" onclick="setSentenceBuilderDifficulty('${key}')" class="relative z-10 rounded-lg py-2.5 text-xs font-extrabold transition-colors duration-300 ${state.sentenceGameDifficulty === key ? 'text-white' : 'text-slate-300'}">${label}</button>`).join('')}
+              </div>
+            </div>
+
+            <div class="rounded-2xl border border-slate-700 bg-[#111827] px-4 py-4 shadow-sm mb-4">
+              <div class="text-sm font-bold text-slate-300 text-center mb-3">${q.ru}</div>
+              <div class="min-h-[68px] rounded-xl bg-[#0b101b] border border-slate-800 p-2.5 flex flex-wrap items-center justify-center gap-2">
+                ${placedHtml}
+              </div>
+              ${state.sentenceGameAnswered && !state.sentenceGameIsCorrect
+                ? `<div class="mt-3 text-xs text-center text-emerald-400 font-bold leading-snug">Правильно: ${q.en}</div>`
+                : ''}
+            </div>
+
+            <div class="flex flex-wrap justify-center gap-2">
+              ${bankHtml}
+            </div>
+
+            ${actionHtml}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderSentenceBuilderResult() {
+      const total = state.sentenceGameQuestions.length;
+      const accuracy = total > 0 ? Math.round((state.sentenceGameCorrect / total) * 100) : 0;
+      const { emoji, headline, motivation } = getHeadlineAndMotivation(state.sentenceGameCorrect, total);
+      return `
+        <div class="flex-1 flex flex-col px-4 pt-3 pb-4 safe-bottom min-h-screen">
+          <div class="grid grid-cols-3 items-center mb-4">
+            <div class="flex justify-start">
+              <button type="button" onclick="backSentenceBuilderStep()" aria-label="Назад" class="app-back-btn w-[38px] h-[38px] rounded-full bg-slate-800/90 hover:bg-slate-800 border border-slate-700/70 flex items-center justify-center text-slate-300 text-sm font-bold transition"><span style="font-size:26px;transform:translateY(-3px)">←</span></button>
+            </div>
+            <div class="flex justify-center">${renderLogoHeader()}</div>
+            <div class="w-9"></div>
+          </div>
+
+          <div class="flex-1 flex flex-col justify-center gap-[20px]">
+            <div class="rounded-[28px] bg-gradient-to-b from-[#182538] to-[#111827] border border-slate-700/70 px-4 pt-5 pb-4 text-center shadow-xl relative overflow-hidden">
+              <div class="absolute -top-14 left-1/2 -translate-x-1/2 w-44 h-44 rounded-full bg-cyan-400/5 blur-2xl pointer-events-none"></div>
+              <div class="relative">
+                <div class="text-3xl leading-none mb-2">${emoji}</div>
+                <div class="text-xl font-black text-white tracking-tight leading-snug">${headline}</div>
+                <p class="text-xs text-slate-400 leading-relaxed mt-1 max-w-xs mx-auto">${motivation}</p>
+                <div class="grid grid-cols-2 gap-2.5 mt-4">
+                  <div class="rounded-2xl bg-[#0b101b]/90 border border-slate-700/70 py-3 px-2">
+                    <div class="text-[10px] font-extrabold uppercase tracking-widest text-slate-400 mb-1">Правильно</div>
+                    <div class="text-3xl font-black tracking-tight leading-none">
+                      <span class="text-[#22D3A8]">${state.sentenceGameCorrect}</span><span class="text-[#8290A5]">/${total}</span>
+                    </div>
+                  </div>
+                  <div class="rounded-2xl bg-[#0b101b]/90 border border-slate-700/70 py-3 px-2">
+                    <div class="text-[10px] font-extrabold uppercase tracking-widest text-slate-400 mb-1">Точность</div>
+                    <div class="text-3xl font-black tracking-tight leading-none ${accuracy >= 50 ? 'text-[#22D3A8]' : 'text-[#FB7185]'}">${accuracy}%</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="space-y-2">
+              <button type="button" onclick="openSentenceBuilderGame()" class="text-white bg-[#14B8A6] border border-[#0D9488] shadow-[0_0_14px_rgba(20,184,166,0.22)] hover:bg-[#0D9488] w-full py-3.5 rounded-2xl font-extrabold text-sm tracking-wide transition">СЫГРАТЬ ЕЩЁ РАЗ</button>
+              <button type="button" onclick="exitSentenceBuilderGame()" class="w-full py-3 rounded-2xl bg-[#111827] hover:bg-[#172033] border border-slate-800 text-sm font-bold text-slate-200 transition">В МЕНЮ</button>
+            </div>
+          </div>
+        </div>
+      `;
     }
 
     function openWordCatchGame() {
@@ -7251,7 +7654,7 @@
           <div class="min-h-screen px-4 pt-[10px] pb-8 safe-bottom flex flex-col">
             <div class="relative flex items-center justify-between mb-8">
               <div class="flex justify-start"><button onclick="exitWordCatchGame()" class="app-back-btn w-[38px] h-[38px] rounded-full bg-[#111827] hover:bg-[#172033] border border-slate-800 inline-flex items-center justify-center text-slate-300 leading-none font-extrabold transition"><span style="width: 100%; height: 100%; box-sizing: border-box; font-size: 26px; line-height: 1; display: flex; align-items: center; justify-content: center; transform: translateY(-3px);">←</span></button></div>
-              <div class="absolute left-1/2 -translate-x-1/2 whitespace-nowrap text-xs font-extrabold tracking-widest text-slate-400 text-center">ИГРОВЫЕ ЗАДАНИЯ</div>
+              <div class="absolute left-1/2 -translate-x-1/2 whitespace-nowrap text-xs font-extrabold tracking-widest text-slate-400 text-center">ИГРОВАЯ ПРАКТИКА</div>
               <div class="flex justify-end"><button type="button" onclick="openFriendsModal()" class="inline-flex items-center justify-center gap-1.5 px-2.5 py-1 rounded-full bg-[#111827] hover:bg-[#172033] border border-slate-800 text-slate-200 text-[11px] font-extrabold" aria-label="Список приглашённых друзей">
                 <svg viewBox="0 0 24 24" class="w-3.5 h-3.5 text-[#cbd5e1] shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
                 <span class="text-[#e5e7eb]">${state.invitedFriends}</span>
@@ -7353,7 +7756,7 @@
         return `
           <div class="min-h-screen flex flex-col px-4 pt-4 pb-4 safe-bottom">
             <div class="flex items-center justify-between">
-              <button onclick="exitWordCatchGame()" class="app-back-btn w-[38px] h-[38px] rounded-full bg-[#111827] hover:bg-[#172033] border border-slate-800 inline-flex items-center justify-center text-slate-300 leading-none font-extrabold transition"><span style="width: 100%; height: 100%; box-sizing: border-box; font-size: 26px; line-height: 1; display: flex; align-items: center; justify-content: center; transform: translateY(-3px);">←</span></button>
+              <button onclick="openWordCatchGame()" class="app-back-btn w-[38px] h-[38px] rounded-full bg-[#111827] hover:bg-[#172033] border border-slate-800 inline-flex items-center justify-center text-slate-300 leading-none font-extrabold transition"><span style="width: 100%; height: 100%; box-sizing: border-box; font-size: 26px; line-height: 1; display: flex; align-items: center; justify-content: center; transform: translateY(-3px);">←</span></button>
               
             </div>
             <div class="mt-4 mb-0 rounded-2xl bg-[#111827] border border-slate-800 px-4 py-3 shadow-lg flex items-center justify-center text-center">
@@ -7367,8 +7770,6 @@
       }
       const previousBest = Math.max(0, Number(state.gamePreviousBestScore) || 0);
       const scoreRatio = previousBest > 0 ? Math.max(0, Math.min(1, state.gameScore / previousBest)) : 1;
-      const scoreProgress = Math.round(scoreRatio * 100);
-      const scoreTone = scoreRatio >= 1 ? { ring: '#22C55E', glow: 'rgba(34,197,94,.20)' } : scoreRatio >= .5 ? { ring: '#FBBF24', glow: 'rgba(251,191,36,.18)' } : { ring: '#38BDF8', glow: 'rgba(56,189,248,.16)' };
       let resultMessage;
       if (state.gameScore <= 0) resultMessage = 'Первый раунд всегда разминка.';
       else if (state.gameScore <= 5) resultMessage = 'Неплохое начало.';
@@ -7533,30 +7934,31 @@
       node.style.visibility = '';
       node.style.animationDuration = `${3.8 + Math.random() * 1.5}s`;
 
-      node.onclick = () => {
-        if (state.gamePhase !== 'playing' || node.disabled) return;
+      let missHandled = false;
+      const handleWordTap = (e) => {
+        if (e) e.preventDefault();
+        if (state.gamePhase !== 'playing' || node.disabled || missHandled) return;
+        missHandled = true;
+        node.disabled = true;
         if (isCorrectWord && state.gameTarget?.en === targetEnglish) {
           state.gameScore += 10;
-          node.disabled = true;
           node.classList.add('wr-caught-correct');
           advanceWordCatchTarget();
           updateWordCatchHud();
-          // Оставляем правильное слово зелёным на короткое время, чтобы игрок увидел подтверждение.
-          setTimeout(() => node.remove(), 300);
+          setTimeout(() => node.remove(), 350);
         } else {
           state.gameScore = Math.max(0, state.gameScore - 3);
-          node.disabled = true;
           node.classList.add('wr-caught-wrong');
           advanceWordCatchTarget();
           updateWordCatchHud();
-          // Коротко показываем красную подсветку и сразу переключаем перевод.
-          setTimeout(() => node.remove(), 250);
+          setTimeout(() => node.remove(), 450);
         }
       };
+      node.onpointerdown = handleWordTap;
+      node.onclick = handleWordTap;
 
       // Отслеживаем реальную нижнюю границу игрового поля, а не animationend:
       // CSS-анимация уводит слово далеко за пределы поля, из-за чего штраф запаздывал.
-      let missHandled = false;
       const watchWordBoundary = () => {
         if (!node.isConnected || node.disabled || missHandled) return;
         if (state.gamePhase !== 'playing') { node.remove(); return; }
@@ -7680,7 +8082,7 @@
           <div class="flex items-center justify-between gap-2 mb-5">
             <button
               type="button"
-              onclick="quitToHome()"
+              onclick="backToCategoryFromQuiz()"
               class="app-back-btn w-[38px] h-[38px] rounded-full bg-slate-800/90 hover:bg-slate-800 border border-slate-700/70 flex items-center justify-center text-slate-300 text-sm font-bold transition"
               aria-label="Назад"
             >
@@ -7698,7 +8100,7 @@
           <div class="flex items-center justify-between gap-2 mb-3">
             <button
               type="button"
-              onclick="quitToHome()"
+              onclick="backToCategoryFromQuiz()"
               class="app-back-btn w-[38px] h-[38px] rounded-full bg-slate-800/90 hover:bg-slate-800 border border-slate-700/70 flex items-center justify-center text-slate-300 text-sm font-bold transition"
               aria-label="Назад"
             >
@@ -8315,6 +8717,46 @@
       state.timedOut = false;
       state.selectedOptionKey = null;
       state.screen = 'quiz';
+      render();
+    }
+
+    function backToCategoryFromQuiz() {
+      clearTimers();
+      state.isMistakesRound = false;
+      if (state.selectedLevel === MISTAKES_LEVEL_ID) {
+        if (state.activeCategory === 'tenses') {
+          state.selectedLevel = isLevelUnlocked(state.selectedTense) ? state.selectedTense : 'PS';
+        } else if (state.activeCategory === 'phrases') {
+          state.selectedLevel = isLevelUnlocked(state.selectedPhraseSet) ? state.selectedPhraseSet : 'PH_DAILY';
+        } else if (state.activeCategory === 'articles') {
+          state.selectedLevel = isLevelUnlocked(state.selectedArticleSet) ? state.selectedArticleSet : 'ART_A_AN';
+        } else if (state.activeCategory === 'pronouns') {
+          state.selectedLevel = isLevelUnlocked(state.selectedPronounSet) ? state.selectedPronounSet : 'PRON_PERSONAL';
+        } else if (state.activeCategory === 'modals') {
+          state.selectedLevel = isLevelUnlocked(state.selectedModalSet) ? state.selectedModalSet : 'MOD_CAN';
+        } else if (state.activeCategory === 'prepositions') {
+          state.selectedLevel = isLevelUnlocked(state.selectedPrepSet) ? state.selectedPrepSet : 'PREP_TIME';
+        } else if (state.activeCategory === 'gerunds') {
+          state.selectedLevel = isLevelUnlocked(state.selectedGerundSet) ? state.selectedGerundSet : 'GER_ING';
+        } else if (state.activeCategory === 'passives') {
+          state.selectedLevel = isLevelUnlocked(state.selectedPassiveSet) ? state.selectedPassiveSet : 'PAS_PRES';
+        } else if (state.activeCategory === 'conditionals') {
+          state.selectedLevel = isLevelUnlocked(state.selectedConditionalSet) ? state.selectedConditionalSet : 'COND_0';
+        } else if (state.activeCategory === 'reporteds') {
+          state.selectedLevel = isLevelUnlocked(state.selectedReportedSet) ? state.selectedReportedSet : 'REP_STATEMENTS';
+        } else if (state.activeCategory === 'sentences') {
+          state.selectedLevel = isLevelUnlocked(state.selectedSentenceSet) ? state.selectedSentenceSet : 'SENT_ORDER';
+        } else if (state.activeCategory === 'relatives') {
+          state.selectedLevel = isLevelUnlocked(state.selectedRelativeSet) ? state.selectedRelativeSet : 'REL_PEOPLE_THINGS';
+        } else if (state.activeCategory === 'phrasals') {
+          state.selectedLevel = isLevelUnlocked(state.selectedPhrasalSet) ? state.selectedPhrasalSet : 'PHRV_EVERYDAY';
+        } else {
+          state.selectedLevel = isLevelUnlocked('A2') ? 'A2' : 'A1';
+        }
+        saveState();
+      }
+      state.screen = 'home';
+      state.homeView = 'category';
       render();
     }
 

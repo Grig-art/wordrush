@@ -288,7 +288,8 @@
 <!-- Picture quiz database embedded from picture_data.js; remote Pixabay photos load directly. -->
 </head>
 <body class="grid-bg min-h-screen text-slate-100 flex flex-col">
-  <div id="app" class="w-full max-w-md mx-auto flex-1 flex flex-col relative"></div>
+  <canvas id="snow-canvas" class="fixed inset-0 w-full h-full pointer-events-none z-[1]" aria-hidden="true"></canvas>
+  <div id="app" class="w-full max-w-md mx-auto flex-1 flex flex-col relative z-[2]"></div>
 
   <!-- Модальное окно списка приглашённых друзей -->
   <div id="friends-list-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-3">
@@ -9100,8 +9101,71 @@
       }, 1800);
     }
 
+    function initSnowfall() {
+      const canvas = document.getElementById('snow-canvas');
+      if (!canvas || !canvas.getContext) return;
+      const ctx = canvas.getContext('2d');
+      let w = 0, h = 0;
+      const flakes = [];
+      const COUNT = 52;
+
+      function resize() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        w = window.innerWidth;
+        h = window.innerHeight;
+        canvas.width = Math.floor(w * dpr);
+        canvas.height = Math.floor(h * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function createFlake(randomY) {
+        return {
+          x: Math.random() * (w || window.innerWidth),
+          y: randomY ? Math.random() * (h || window.innerHeight) : -8,
+          r: 1.1 + Math.random() * 2.4,
+          vy: 0.45 + Math.random() * 0.85,
+          vx: (Math.random() - 0.5) * 0.25,
+          phase: Math.random() * Math.PI * 2,
+          alpha: 0.18 + Math.random() * 0.42
+        };
+      }
+
+      resize();
+      for (let i = 0; i < COUNT; i++) {
+        flakes.push(createFlake(true));
+      }
+      window.addEventListener('resize', resize);
+
+      let tick = 0;
+      function frame() {
+        if (document.visibilityState !== 'hidden') {
+          ctx.clearRect(0, 0, w, h);
+          tick += 0.015;
+          for (let i = 0; i < flakes.length; i++) {
+            const f = flakes[i];
+            f.y += f.vy;
+            f.x += f.vx + Math.sin(tick + f.phase) * 0.28;
+            if (f.y > h + 8) {
+              flakes[i] = createFlake(false);
+            } else if (f.x > w + 8) {
+              f.x = -8;
+            } else if (f.x < -8) {
+              f.x = w + 8;
+            }
+            ctx.beginPath();
+            ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(226, 232, 240, ${f.alpha})`;
+            ctx.fill();
+          }
+        }
+        requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+    }
+
     // [SUPABASE-REF-START] Запуск с подгрузкой данных друзей из Supabase
     (async function initApp() {
+      initSnowfall();
       render();
       startHeartbeat();
       try {

@@ -7332,11 +7332,11 @@
       const difficultyButtons = [['easy','Лёгкий'],['medium','Средний'],['hard','Сложный']];
       const activeIndex = difficultyButtons.findIndex(([key])=>key===state.letterDifficulty);
       return `<div class="min-h-screen flex flex-col px-4 pt-4 pb-6 safe-bottom">
-        <div class="relative flex items-center justify-center mb-5 min-h-[35px]">
+        <div class="relative flex items-center justify-center mb-[30px] min-h-[35px]">
           <button onclick="exitLetterGame()" class="app-back-btn absolute left-0 top-1/2 -translate-y-1/2 z-30 w-[38px] h-[38px] min-w-[38px] min-h-[38px] shrink-0 p-0 rounded-full bg-[#111827] hover:bg-[#172033] border border-slate-800 inline-flex items-center justify-center text-slate-300 leading-none font-extrabold cursor-pointer pointer-events-auto" aria-label="Назад" style="touch-action:manipulation"><span style="font-size:26px;transform:translateY(-3px);pointer-events:none">←</span></button>
           <div class="text-xs font-extrabold tracking-widest text-slate-300 text-center">ИГРОВАЯ ПРАКТИКА</div>
         </div>
-        <div class="relative -top-[90px] flex flex-1 w-full flex-col items-center justify-center text-center">
+        <div class="flex flex-1 w-full flex-col items-center justify-start text-center">
           <div class="w-full max-w-sm mb-3 text-center text-xs leading-relaxed text-slate-400">Игра тренирует память, внимание и орфографию 🧠</div>
           <div class="relative flex justify-center w-full mb-[5px]">
             <div class="relative grid grid-cols-3 w-full max-w-sm rounded-xl bg-[#111827] border border-slate-700 p-1 overflow-hidden">
@@ -7565,12 +7565,12 @@
 
       return `
         <div class="min-h-screen flex flex-col px-4 pt-4 pb-6 safe-bottom">
-          <div class="relative flex items-center justify-center mb-5 min-h-[38px]">
+          <div class="relative flex items-center justify-center mb-[30px] min-h-[38px]">
             <button onclick="exitSentenceBuilderGame()" class="app-back-btn absolute left-0 top-1/2 -translate-y-1/2 w-[38px] h-[38px] rounded-full bg-[#111827] hover:bg-[#172033] border border-slate-800 inline-flex items-center justify-center text-slate-300 leading-none font-extrabold transition" aria-label="Назад"><span style="font-size:26px;transform:translateY(-3px)">←</span></button>
             <div class="text-xs font-extrabold tracking-widest text-slate-300 text-center">ИГРОВАЯ ПРАКТИКА</div>
           </div>
 
-          <div class="relative -top-[40px] flex-1 flex flex-col justify-center w-full max-w-sm mx-auto">
+          <div class="flex-1 flex flex-col justify-start w-full max-w-sm mx-auto">
             <div class="mb-3 text-center text-xs leading-relaxed text-slate-400">Тренируй логику, развивай языковое мышление и учись правильно строить английские предложения 🧩</div>
             <div class="flex justify-center w-full mb-[5px]">
               <div class="relative grid grid-cols-3 w-full rounded-xl bg-[#111827] border border-slate-700 p-1 overflow-hidden">

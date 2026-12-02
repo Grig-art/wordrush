@@ -413,6 +413,37 @@
     }
     // [SUPABASE-REF-END]
 
+    // [SUPABASE-HEARTBEAT-START] Пульс: онлайн сейчас и время в приложении
+    const SESSION_ID = (window.crypto && crypto.randomUUID)
+      ? crypto.randomUUID()
+      : "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => {
+          const r = (Math.random() * 16) | 0;
+          return (c === "x" ? r : (r & 0x3) | 0x8).toString(16);
+        });
+
+    function sendHeartbeat() {
+      if (document.visibilityState !== "visible") return;
+      const tgClient = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+      const initData = tgClient && typeof tgClient.initData === "string" ? tgClient.initData : "";
+      if (!initData) return;
+      fetch(SUPABASE_FUNCTION_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "heartbeat",
+          session_id: SESSION_ID,
+          init_data: initData,
+        }),
+      }).catch(() => {});
+    }
+
+    function startHeartbeat() {
+      sendHeartbeat();
+      setInterval(sendHeartbeat, 30000);
+      document.addEventListener("visibilitychange", sendHeartbeat);
+    }
+    // [SUPABASE-HEARTBEAT-END]
+
     const LEVELS = [
       { id: 'A1', title: 'A1', subtitle: 'Начальный', requiredFriends: 0 },
       { id: 'A2', title: 'A2', subtitle: 'Базовый', requiredFriends: 0 },
@@ -5756,6 +5787,7 @@
     // [SUPABASE-REF-START] Запуск с подгрузкой данных друзей из Supabase
     (async function initApp() {
       render();
+      startHeartbeat();
       try {
         await syncFriendsWithSupabase();
       } catch (e) {}

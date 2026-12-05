@@ -6866,9 +6866,9 @@
 
       const headerBlockHtml = isMistakesMode
         ? `
-          <div class="mb-2 max-w-xs mx-auto">
-            <p class="text-sm text-slate-200 italic leading-snug">«${randomQuote.text}»</p>
-            <p class="text-xs font-bold text-lime-400 mt-1">${randomQuote.author}</p>
+          <div class="mb-3 max-w-xs mx-auto">
+            <p class="text-base sm:text-lg font-semibold text-slate-100 italic leading-snug">«${randomQuote.text}»</p>
+            <p class="text-sm font-bold text-lime-400 mt-1.5">${randomQuote.author}</p>
           </div>
         `
         : `
@@ -6883,8 +6883,8 @@
 
       const wordsHtml = state.history.map((item, index) => {
         const cardStyle = item.isCorrect
-          ? 'bg-[#0D2926]/80 border-[#16A878]/35'
-          : 'bg-[#2B1720]/80 border-[#D95770]/35';
+          ? 'bg-[#0D2926] border-[#16A878]/35'
+          : 'bg-[#2B1720] border-[#D95770]/35';
         const status = item.isCorrect
           ? '<span class="text-[10px] font-extrabold uppercase tracking-wider text-[#22D3A8]">Верно</span>'
           : '<span class="text-[10px] font-extrabold uppercase tracking-wider text-[#FB7185]">Неверно</span>';
@@ -6917,7 +6917,7 @@
               <button
                 type="button"
                 onclick="backToCategoryFromQuiz()"
-                class="app-back-btn w-[38px] h-[38px] rounded-full bg-slate-800/90 hover:bg-slate-800 border border-slate-700/70 flex items-center justify-center text-slate-300 text-sm font-bold transition"
+                class="app-back-btn w-[38px] h-[38px] rounded-full bg-slate-800 hover:bg-slate-800 border border-slate-700/70 flex items-center justify-center text-slate-300 text-sm font-bold transition"
                 aria-label="Назад"
               >
                 <span style="font-size:26px;line-height:1;font-weight:400;transform:translateY(-3px);pointer-events:none;display:inline-flex;align-items:center;justify-content:center">←</span>
@@ -6932,15 +6932,15 @@
             <div class="relative">
               ${headerBlockHtml}
               <div class="grid grid-cols-2 gap-2.5 mt-4">
-                <div class="rounded-2xl bg-[#0b101b]/90 border border-slate-700/70 py-3 px-2">
-                  <div class="text-[10px] font-extrabold uppercase tracking-widest text-slate-400 mb-1">Правильно</div>
-                  <div class="text-3xl font-black tracking-tight leading-none">
+                <div class="rounded-xl bg-[#0b101b] border border-slate-700/70 py-2 px-2">
+                  <div class="text-[9px] font-extrabold uppercase tracking-widest text-slate-400 mb-0.5">Правильно</div>
+                  <div class="text-xl font-black tracking-tight leading-none">
                     <span class="text-[#22D3A8]">${state.score}</span><span class="text-[#8290A5]">/${total}</span>
                   </div>
                 </div>
-                <div class="rounded-2xl bg-[#0b101b]/90 border border-slate-700/70 py-3 px-2">
-                  <div class="text-[10px] font-extrabold uppercase tracking-widest text-slate-400 mb-1">Точность</div>
-                  <div class="text-3xl font-black tracking-tight leading-none ${accuracy >= 50 ? 'text-[#22D3A8]' : 'text-[#FB7185]'}">${accuracy}%</div>
+                <div class="rounded-xl bg-[#0b101b] border border-slate-700/70 py-2 px-2">
+                  <div class="text-[9px] font-extrabold uppercase tracking-widest text-slate-400 mb-0.5">Точность</div>
+                  <div class="text-xl font-black tracking-tight leading-none ${accuracy >= 50 ? 'text-[#22D3A8]' : 'text-[#FB7185]'}">${accuracy}%</div>
                 </div>
               </div>
             </div>
@@ -7151,15 +7151,15 @@
                 <div class="text-xl font-black text-white tracking-tight leading-snug">${headline}</div>
                 <p class="text-xs text-slate-400 leading-relaxed mt-1 max-w-xs mx-auto">${motivation}</p>
                 <div class="grid grid-cols-2 gap-2.5 mt-4">
-                  <div class="rounded-2xl bg-[#0b101b]/90 border border-slate-700/70 py-3 px-2">
-                    <div class="text-[10px] font-extrabold uppercase tracking-widest text-slate-400 mb-1">Правильно</div>
-                    <div class="text-3xl font-black tracking-tight leading-none">
+                  <div class="rounded-xl bg-[#0b101b] border border-slate-700/70 py-2 px-2">
+                    <div class="text-[9px] font-extrabold uppercase tracking-widest text-slate-400 mb-0.5">Правильно</div>
+                    <div class="text-xl font-black tracking-tight leading-none">
                       <span class="text-[#22D3A8]">${state.pictureCorrectCount}</span><span class="text-[#8290A5]">/${total}</span>
                     </div>
                   </div>
-                  <div class="rounded-2xl bg-[#0b101b]/90 border border-slate-700/70 py-3 px-2">
-                    <div class="text-[10px] font-extrabold uppercase tracking-widest text-slate-400 mb-1">Точность</div>
-                    <div class="text-3xl font-black tracking-tight leading-none ${accuracy >= 50 ? 'text-[#22D3A8]' : 'text-[#FB7185]'}">${accuracy}%</div>
+                  <div class="rounded-xl bg-[#0b101b] border border-slate-700/70 py-2 px-2">
+                    <div class="text-[9px] font-extrabold uppercase tracking-widest text-slate-400 mb-0.5">Точность</div>
+                    <div class="text-xl font-black tracking-tight leading-none ${accuracy >= 50 ? 'text-[#22D3A8]' : 'text-[#FB7185]'}">${accuracy}%</div>
                   </div>
                 </div>
               </div>
@@ -7363,7 +7363,7 @@
         <div class="flex-1 flex flex-col px-4 pt-3 pb-4 safe-bottom min-h-screen">
           <div class="grid grid-cols-3 items-center mb-4">
             <div class="flex justify-start">
-              <button type="button" onclick="exitLetterGame()" aria-label="Назад" style="touch-action:manipulation" class="app-back-btn w-[38px] h-[38px] rounded-full bg-slate-800/90 hover:bg-slate-800 border border-slate-700/70 flex items-center justify-center text-slate-300 text-sm font-bold transition"><span style="font-size:26px;line-height:1;font-weight:400;transform:translateY(-3px);pointer-events:none;display:inline-flex;align-items:center;justify-content:center">←</span></button>
+              <button type="button" onclick="exitLetterGame()" aria-label="Назад" style="touch-action:manipulation" class="app-back-btn w-[38px] h-[38px] rounded-full bg-slate-800 hover:bg-slate-800 border border-slate-700/70 flex items-center justify-center text-slate-300 text-sm font-bold transition"><span style="font-size:26px;line-height:1;font-weight:400;transform:translateY(-3px);pointer-events:none;display:inline-flex;align-items:center;justify-content:center">←</span></button>
             </div>
             <div class="flex justify-center">${renderLogoHeader()}</div>
             <div class="w-9"></div>
@@ -7377,15 +7377,15 @@
                 <div class="text-xl font-black text-white tracking-tight leading-snug">${headline}</div>
                 <p class="text-xs text-slate-400 leading-relaxed mt-1 max-w-xs mx-auto">${motivation}</p>
                 <div class="grid grid-cols-2 gap-2.5 mt-4">
-                  <div class="rounded-2xl bg-[#0b101b]/90 border border-slate-700/70 py-3 px-2">
-                    <div class="text-[10px] font-extrabold uppercase tracking-widest text-slate-400 mb-1">Правильно</div>
-                    <div class="text-3xl font-black tracking-tight leading-none">
+                  <div class="rounded-xl bg-[#0b101b] border border-slate-700/70 py-2 px-2">
+                    <div class="text-[9px] font-extrabold uppercase tracking-widest text-slate-400 mb-0.5">Правильно</div>
+                    <div class="text-xl font-black tracking-tight leading-none">
                       <span class="text-[#22D3A8]">${state.letterCorrect}</span><span class="text-[#8290A5]">/${total}</span>
                     </div>
                   </div>
-                  <div class="rounded-2xl bg-[#0b101b]/90 border border-slate-700/70 py-3 px-2">
-                    <div class="text-[10px] font-extrabold uppercase tracking-widest text-slate-400 mb-1">Точность</div>
-                    <div class="text-3xl font-black tracking-tight leading-none ${accuracy >= 50 ? 'text-[#22D3A8]' : 'text-[#FB7185]'}">${accuracy}%</div>
+                  <div class="rounded-xl bg-[#0b101b] border border-slate-700/70 py-2 px-2">
+                    <div class="text-[9px] font-extrabold uppercase tracking-widest text-slate-400 mb-0.5">Точность</div>
+                    <div class="text-xl font-black tracking-tight leading-none ${accuracy >= 50 ? 'text-[#22D3A8]' : 'text-[#FB7185]'}">${accuracy}%</div>
                   </div>
                 </div>
               </div>
@@ -7607,7 +7607,7 @@
         <div class="flex-1 flex flex-col px-4 pt-3 pb-4 safe-bottom min-h-screen">
           <div class="grid grid-cols-3 items-center mb-4">
             <div class="flex justify-start">
-              <button type="button" onclick="exitSentenceBuilderGame()" aria-label="Назад" class="app-back-btn w-[38px] h-[38px] rounded-full bg-slate-800/90 hover:bg-slate-800 border border-slate-700/70 flex items-center justify-center text-slate-300 text-sm font-bold transition"><span style="font-size:26px;line-height:1;font-weight:400;transform:translateY(-3px);pointer-events:none;display:inline-flex;align-items:center;justify-content:center">←</span></button>
+              <button type="button" onclick="exitSentenceBuilderGame()" aria-label="Назад" class="app-back-btn w-[38px] h-[38px] rounded-full bg-slate-800 hover:bg-slate-800 border border-slate-700/70 flex items-center justify-center text-slate-300 text-sm font-bold transition"><span style="font-size:26px;line-height:1;font-weight:400;transform:translateY(-3px);pointer-events:none;display:inline-flex;align-items:center;justify-content:center">←</span></button>
             </div>
             <div class="flex justify-center">${renderLogoHeader()}</div>
             <div class="w-9"></div>
@@ -7621,15 +7621,15 @@
                 <div class="text-xl font-black text-white tracking-tight leading-snug">${headline}</div>
                 <p class="text-xs text-slate-400 leading-relaxed mt-1 max-w-xs mx-auto">${motivation}</p>
                 <div class="grid grid-cols-2 gap-2.5 mt-4">
-                  <div class="rounded-2xl bg-[#0b101b]/90 border border-slate-700/70 py-3 px-2">
-                    <div class="text-[10px] font-extrabold uppercase tracking-widest text-slate-400 mb-1">Правильно</div>
-                    <div class="text-3xl font-black tracking-tight leading-none">
+                  <div class="rounded-xl bg-[#0b101b] border border-slate-700/70 py-2 px-2">
+                    <div class="text-[9px] font-extrabold uppercase tracking-widest text-slate-400 mb-0.5">Правильно</div>
+                    <div class="text-xl font-black tracking-tight leading-none">
                       <span class="text-[#22D3A8]">${state.sentenceGameCorrect}</span><span class="text-[#8290A5]">/${total}</span>
                     </div>
                   </div>
-                  <div class="rounded-2xl bg-[#0b101b]/90 border border-slate-700/70 py-3 px-2">
-                    <div class="text-[10px] font-extrabold uppercase tracking-widest text-slate-400 mb-1">Точность</div>
-                    <div class="text-3xl font-black tracking-tight leading-none ${accuracy >= 50 ? 'text-[#22D3A8]' : 'text-[#FB7185]'}">${accuracy}%</div>
+                  <div class="rounded-xl bg-[#0b101b] border border-slate-700/70 py-2 px-2">
+                    <div class="text-[9px] font-extrabold uppercase tracking-widest text-slate-400 mb-0.5">Точность</div>
+                    <div class="text-xl font-black tracking-tight leading-none ${accuracy >= 50 ? 'text-[#22D3A8]' : 'text-[#FB7185]'}">${accuracy}%</div>
                   </div>
                 </div>
               </div>
@@ -8104,14 +8104,14 @@
             <button
               type="button"
               onclick="backToCategoryFromQuiz()"
-              class="app-back-btn w-[38px] h-[38px] rounded-full bg-slate-800/90 hover:bg-slate-800 border border-slate-700/70 flex items-center justify-center text-slate-300 text-sm font-bold transition"
+              class="app-back-btn w-[38px] h-[38px] rounded-full bg-slate-800 hover:bg-slate-800 border border-slate-700/70 flex items-center justify-center text-slate-300 text-sm font-bold transition"
               aria-label="Назад"
             >
               <span style="font-size:26px;line-height:1;font-weight:400;transform:translateY(-3px);pointer-events:none;display:inline-flex;align-items:center;justify-content:center">←</span>
             </button>
 
             <div class="flex items-center gap-2">
-              <span class="px-2.5 py-1 rounded-full bg-slate-800/90 border border-slate-700/70 text-xs font-extrabold text-slate-200">
+              <span class="px-2.5 py-1 rounded-full bg-slate-800 border border-slate-700/70 text-xs font-extrabold text-slate-200">
                 ${state.currentIndex + 1} / ${state.questions.length}
               </span>
             </div>
@@ -8122,21 +8122,21 @@
             <button
               type="button"
               onclick="backToCategoryFromQuiz()"
-              class="app-back-btn w-[38px] h-[38px] rounded-full bg-slate-800/90 hover:bg-slate-800 border border-slate-700/70 flex items-center justify-center text-slate-300 text-sm font-bold transition"
+              class="app-back-btn w-[38px] h-[38px] rounded-full bg-slate-800 hover:bg-slate-800 border border-slate-700/70 flex items-center justify-center text-slate-300 text-sm font-bold transition"
               aria-label="Назад"
             >
               <span style="font-size:26px;line-height:1;font-weight:400;transform:translateY(-3px);pointer-events:none;display:inline-flex;align-items:center;justify-content:center">←</span>
             </button>
 
             <div class="flex items-center gap-2">
-              <span class="px-2.5 py-1 rounded-full bg-slate-800/90 border border-slate-700/70 text-xs font-extrabold text-slate-200">
+              <span class="px-2.5 py-1 rounded-full bg-slate-800 border border-slate-700/70 text-xs font-extrabold text-slate-200">
                 ${state.currentIndex + 1} / ${state.questions.length}
               </span>
             </div>
           </div>
 
           <!-- Полоса таймера -->
-          <div class="w-full h-2 rounded-full bg-slate-800/90 overflow-hidden mb-5">
+          <div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden mb-5">
             <div id="timer-bar" class="timer-bar-fill h-full rounded-full" style="width: 100%; background-color: #3b82f6;"></div>
           </div>
         `;

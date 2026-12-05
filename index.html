@@ -7112,6 +7112,8 @@
       const q=state.pictureQuestions[state.pictureIndex];
       if (!q) return '';
       const progress=state.pictureIndex+1;
+      const nextPic = state.pictureQuestions[state.pictureIndex + 1];
+      if (nextPic && nextPic.img) { const preload = new Image(); preload.src = nextPic.img; }
       return `<div class="picture-theme min-h-screen px-4 pt-4 pb-8 safe-bottom flex flex-col">
         <div class="flex items-center justify-between mb-7">
           <button onclick="backPictureStep()" class="picture-back-btn w-[38px] h-[38px] rounded-full inline-flex items-center justify-center" aria-label="Назад"><span style="font-size:26px;transform:translateY(-3px)">←</span></button>
@@ -7119,9 +7121,9 @@
         </div>
         <div class="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden"><div class="h-full rounded-full" style="width:${progress/state.pictureQuestions.length*100}%;background:#10b981"></div></div>
         <div class="flex-1 flex flex-col items-center justify-start pt-[30px] gap-0">
-          <div class="w-full flex items-center justify-center">
-            ${q.img ? `<img src="${q.img}" alt="${q.en}" loading="eager" referrerpolicy="no-referrer" style="display:block;width:100%;max-width:100%;height:auto;max-height:42vh;object-fit:contain;border-radius:18px" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">` : ''}
-            <div style="${q.img ? 'display:none;' : 'display:flex;'}width:100%;min-height:230px;align-items:center;justify-content:center;color:#94a3b8;font-size:72px;">🖼️</div>
+          <div class="w-full flex items-center justify-center" style="height:clamp(230px,38vh,320px);flex-shrink:0;">
+            ${q.img ? `<img src="${q.img}" alt="${q.en}" loading="eager" referrerpolicy="no-referrer" style="display:block;width:100%;height:100%;object-fit:contain;border-radius:18px" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">` : ''}
+            <div style="${q.img ? 'display:none;' : 'display:flex;'}width:100%;height:100%;align-items:center;justify-content:center;color:#94a3b8;font-size:72px;">🖼️</div>
           </div>
           <div class="grid grid-cols-1 gap-2.5 w-full mt-[30px]">
             ${q.options.map((opt,i)=>{const correct=opt.en===q.en; const selected=state.pictureAnswered&&state.pictureSelected===i; let cls=''; if(state.pictureAnswered&&correct) cls='picture-correct'; else if(selected) cls='picture-wrong'; return `<button ${state.pictureAnswered?'disabled':''} onclick="state.pictureSelected=${i};choosePictureAnswer(${i})" class="picture-answer-btn ${cls} w-full rounded-2xl border py-4 px-4 text-base font-extrabold transition">${opt.en}</button>`;}).join('')}

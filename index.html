@@ -292,7 +292,7 @@
   <div id="app" class="w-full max-w-md mx-auto flex-1 flex flex-col relative z-[2]"></div>
 
   <!-- Модальное окно списка приглашённых друзей -->
-  <div id="friends-list-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-3">
+  <div id="friends-list-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-3 overscroll-contain touch-none">
     <div class="w-full max-w-md rounded-3xl bg-[#111827] border border-slate-700/70 p-4 shadow-2xl animate-pop">
       <div class="flex items-center justify-between gap-2 pb-2.5 mb-3 border-b border-slate-800">
         <div class="flex items-center gap-2">
@@ -302,7 +302,7 @@
         <button type="button" onclick="closeFriendsModal()" class="p-0.5 text-slate-400 hover:text-white inline-flex items-center justify-center w-7 h-7 text-3xl leading-none font-bold transition -translate-y-[5px]" aria-label="Закрыть">✕</button>
       </div>
 
-      <div id="friends-list-content" class="max-h-64 overflow-y-auto space-y-2 mb-3 text-xs"></div>
+      <div id="friends-list-content" class="max-h-64 overflow-y-auto overscroll-contain touch-pan-y space-y-2 mb-3 text-xs"></div>
 
       <div class="rounded-xl bg-slate-900/90 border border-slate-800 px-3 py-2.5 mb-3 flex items-center justify-between gap-2">
         <span id="friends-referral-link-preview" class="text-[11px] text-slate-400 truncate font-mono">https://t.me/angliyskibystro_bot/rush</span>
@@ -319,7 +319,7 @@
   </div>
 
   <!-- Модальное окно приглашения друзей -->
-  <div id="invite-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-3">
+  <div id="invite-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-3 overscroll-contain touch-none">
     <div class="w-full max-w-md rounded-3xl bg-[#111827] border border-slate-700/70 pt-2 px-4 pb-4 shadow-2xl animate-pop">
       <div class="flex items-center justify-end mb-2">
         <button type="button" onclick="closeInviteModal()" class="p-0.5 text-slate-400 hover:text-white flex items-center justify-center w-7 h-7 text-3xl leading-none font-bold transition -translate-y-[3px]" aria-label="Закрыть">✕</button>
@@ -5943,7 +5943,7 @@
 
                 <div class="space-y-2.5 pt-1">
                 <div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">
-                  Игровая практика
+                  Игры
                 </div>
                 <button type="button" onclick="openWordCatchGame()" class="level-card w-full rounded-2xl px-4 py-[14px] text-left flex items-center justify-between gap-3">
                   <div class="flex items-center gap-3 min-w-0">
@@ -7003,7 +7003,7 @@
         <div class="picture-theme min-h-screen px-4 pt-[10px] pb-8 safe-bottom flex flex-col">
           <div class="relative flex items-center justify-between mb-3">
             <div class="flex justify-start"><button onclick="exitPictureGameSetup()" class="picture-back-btn w-[38px] h-[38px] rounded-full inline-flex items-center justify-center leading-none font-extrabold transition"><span style="width:100%;height:100%;box-sizing:border-box;font-size:26px;line-height:1;display:flex;align-items:center;justify-content:center;transform:translateY(-3px);">←</span></button></div>
-            <div class="absolute left-1/2 -translate-x-1/2 whitespace-nowrap text-xs font-extrabold tracking-widest text-slate-300 text-center">ИГРОВАЯ ПРАКТИКА</div>
+            <div class="absolute left-1/2 -translate-x-1/2 whitespace-nowrap text-xs font-extrabold tracking-widest text-slate-300 text-center">ИГРЫ</div>
             <div class="w-[35px]"></div>
           </div>
 
@@ -7120,7 +7120,7 @@
         <div class="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden"><div class="h-full rounded-full" style="width:${progress/state.pictureQuestions.length*100}%;background:#10b981"></div></div>
         <div class="flex-1 flex flex-col items-center justify-start pt-[30px] gap-0">
           <div class="w-full flex items-center justify-center">
-            ${q.img ? `<img src="${q.img}" alt="${q.en}" loading="eager" referrerpolicy="no-referrer" style="display:block;width:auto;max-width:100%;height:auto;max-height:36vh;object-fit:contain;border-radius:18px" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">` : ''}
+            ${q.img ? `<img src="${q.img}" alt="${q.en}" loading="eager" referrerpolicy="no-referrer" style="display:block;width:100%;max-width:100%;height:auto;max-height:42vh;object-fit:contain;border-radius:18px" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">` : ''}
             <div style="${q.img ? 'display:none;' : 'display:flex;'}width:100%;min-height:230px;align-items:center;justify-content:center;color:#94a3b8;font-size:72px;">🖼️</div>
           </div>
           <div class="grid grid-cols-1 gap-2.5 w-full mt-[30px]">
@@ -7335,7 +7335,7 @@
       return `<div class="min-h-screen flex flex-col px-4 pt-4 pb-6 safe-bottom">
         <div class="relative flex items-center justify-center mb-[30px] min-h-[35px]">
           <button onclick="exitLetterGame()" class="app-back-btn absolute left-0 top-1/2 -translate-y-1/2 z-30 w-[38px] h-[38px] min-w-[38px] min-h-[38px] shrink-0 p-0 rounded-full bg-[#111827] hover:bg-[#172033] border border-slate-800 inline-flex items-center justify-center text-slate-300 leading-none font-extrabold cursor-pointer pointer-events-auto" aria-label="Назад" style="touch-action:manipulation"><span style="font-size:26px;transform:translateY(-3px);pointer-events:none">←</span></button>
-          <div class="text-xs font-extrabold tracking-widest text-slate-300 text-center">ИГРОВАЯ ПРАКТИКА</div>
+          <div class="text-xs font-extrabold tracking-widest text-slate-300 text-center">ИГРЫ</div>
         </div>
         <div class="flex flex-1 w-full flex-col items-center justify-start text-center">
           <div class="w-full max-w-sm mb-3 text-center text-xs leading-relaxed text-slate-400">Игра тренирует память, внимание и орфографию 🧠</div>
@@ -7568,7 +7568,7 @@
         <div class="min-h-screen flex flex-col px-4 pt-4 pb-6 safe-bottom">
           <div class="relative flex items-center justify-center mb-[30px] min-h-[38px]">
             <button onclick="exitSentenceBuilderGame()" class="app-back-btn absolute left-0 top-1/2 -translate-y-1/2 w-[38px] h-[38px] rounded-full bg-[#111827] hover:bg-[#172033] border border-slate-800 inline-flex items-center justify-center text-slate-300 leading-none font-extrabold transition" aria-label="Назад"><span style="font-size:26px;transform:translateY(-3px)">←</span></button>
-            <div class="text-xs font-extrabold tracking-widest text-slate-300 text-center">ИГРОВАЯ ПРАКТИКА</div>
+            <div class="text-xs font-extrabold tracking-widest text-slate-300 text-center">ИГРЫ</div>
           </div>
 
           <div class="flex-1 flex flex-col justify-start w-full max-w-sm mx-auto">
@@ -7676,7 +7676,7 @@
           <div class="min-h-screen px-4 pt-[10px] pb-8 safe-bottom flex flex-col">
             <div class="relative flex items-center justify-between mb-8">
               <div class="flex justify-start"><button onclick="exitWordCatchGame()" class="app-back-btn w-[38px] h-[38px] rounded-full bg-[#111827] hover:bg-[#172033] border border-slate-800 inline-flex items-center justify-center text-slate-300 leading-none font-extrabold transition"><span style="width: 100%; height: 100%; box-sizing: border-box; font-size: 26px; line-height: 1; display: flex; align-items: center; justify-content: center; transform: translateY(-3px);">←</span></button></div>
-              <div class="absolute left-1/2 -translate-x-1/2 whitespace-nowrap text-xs font-extrabold tracking-widest text-slate-400 text-center">ИГРОВАЯ ПРАКТИКА</div>
+              <div class="absolute left-1/2 -translate-x-1/2 whitespace-nowrap text-xs font-extrabold tracking-widest text-slate-400 text-center">ИГРЫ</div>
               <div class="flex justify-end"><button type="button" onclick="openFriendsModal()" class="inline-flex items-center justify-center gap-1.5 px-2.5 py-1 rounded-full bg-[#111827] hover:bg-[#172033] border border-slate-800 text-slate-200 text-[11px] font-extrabold" aria-label="Список приглашённых друзей">
                 <svg viewBox="0 0 24 24" class="w-3.5 h-3.5 text-[#cbd5e1] shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
                 <span class="text-[#e5e7eb]">${state.invitedFriends}</span>
@@ -8882,6 +8882,19 @@
       }
     }
 
+    function setBackgroundLocked(locked) {
+      const appEl = document.getElementById('app');
+      if (locked) {
+        document.documentElement.style.overflow = 'hidden';
+        document.body.style.overflow = 'hidden';
+        if (appEl) appEl.classList.add('pointer-events-none');
+      } else {
+        document.documentElement.style.overflow = '';
+        document.body.style.overflow = '';
+        if (appEl) appEl.classList.remove('pointer-events-none');
+      }
+    }
+
     function openInviteModal(source = 'words', itemId = '') {
       const modal = document.getElementById('invite-modal');
       if (!modal) return;
@@ -8919,12 +8932,14 @@
       }
       modal.classList.remove('hidden');
       modal.classList.add('flex');
+      setBackgroundLocked(true);
     }
 
     function closeInviteModal() {
       const modal = document.getElementById('invite-modal');
       modal.classList.add('hidden');
       modal.classList.remove('flex');
+      setBackgroundLocked(false);
     }
 
     function escapeHtml(str) {
@@ -8970,6 +8985,7 @@
 
       modal.classList.remove('hidden');
       modal.classList.add('flex');
+      setBackgroundLocked(true);
     }
 
     function closeFriendsModal() {
@@ -8977,6 +8993,7 @@
       if (!modal) return;
       modal.classList.add('hidden');
       modal.classList.remove('flex');
+      setBackgroundLocked(false);
     }
 
     function openInviteModalFromFriends() {
